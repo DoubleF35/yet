@@ -1,42 +1,43 @@
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+/* =========================================================================
+   NON C'E' ANCORA NIENTE: un riquadro tratteggiato, cioe' un posto che
+   aspetta di essere riempito, con la frase al centro.
 
-  padding: clamp(var(--space-7), 8vw, var(--space-10)) var(--space-5);
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
+   Vale la pena curarlo: su un sito appena nato e' lo stato che si vede di
+   piu', e uno spazio vuoto senza spiegazioni sembra un caricamento rotto.
+   ========================================================================= */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: 40px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
 }
 
-.mark {
-  block-size: clamp(44px, 8vw, 64px);
-  inline-size: auto;
-  /* Sbiadito: deve accompagnare il messaggio, non rubargli l'attenzione. */
-  opacity: 0.55;
-  transform: rotate(-8deg);
-  margin-block-end: var(--space-5);
+@media (min-width: 40rem) {
+  .empty {
+    padding: 56px 32px;
+  }
 }
 
 .title {
-  font-size: var(--step-2);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
-  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
   text-wrap: balance;
 }
 
 .text {
-  margin-block: var(--space-3) 0;
   max-inline-size: 46ch;
-  color: var(--muted);
-  font-size: var(--step-0);
-  line-height: var(--lh-relaxed);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
 .action {
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-4);
 }

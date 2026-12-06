@@ -1,5 +1,3 @@
-import { MANI } from '../lib/marchio.js'
-
 import s from './EmptyState.module.css'
 
 /**
@@ -13,12 +11,8 @@ import s from './EmptyState.module.css'
  * @param {node}   [action]   un Link o un bottone già pronto
  */
 export default function EmptyState({ title, children, action, className = '' }) {
-  const hands = MANI
-
   return (
     <div className={`${s.empty} ${className}`.trim()}>
-      <img className={s.mark} src={hands} alt="" aria-hidden="true" width="162" height="291" />
-
       {/* Volutamente un <p> e non un titolo: infilare un h2 qui dentro
           sfonderebbe la gerarchia della pagina che ospita il componente. */}
       <p className={s.title}>{title}</p>

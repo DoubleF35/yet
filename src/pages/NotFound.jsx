@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
-import HandsDivider from '../components/HandsDivider.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 
 import s from './NotFound.module.css'
 
 /**
- * La pagina per una rotta che non esiste, tipo /#/qualcosa-di-sbagliato.
+ * La pagina per una rotta che non esiste, tipo /qualcosa-di-sbagliato.
  *
  * PERCHE' NON E' PIU' UN REDIRECT. Prima la rotta `*` mandava alla home con
  * `<Navigate replace />`, e sembrava una scelta gentile: l'utente finisce
@@ -53,7 +52,7 @@ export default function NotFound() {
       {/* L'indirizzo che ha portato qui. `<code>` e non un paragrafo: e' una
           stringa tecnica da copiare, e va letta carattere per carattere. */}
       <p className={s.wrong}>
-        {t('notFound.haiChiesto')} <code className={s.path}>#{pathname}</code>
+        {t('notFound.haiChiesto')} <code className={s.path}>{pathname}</code>
       </p>
 
       <div className={s.actions}>
@@ -79,8 +78,6 @@ export default function NotFound() {
           ))}
         </ul>
       </nav>
-
-      <HandsDivider />
     </div>
   )
 }
