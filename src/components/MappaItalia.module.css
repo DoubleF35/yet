@@ -212,3 +212,25 @@
     scale: none;
   }
 }
+
+/* --- la mappa con un posto solo (Contatti) ------------------------------- */
+
+/* Una figura: niente reagisce al puntatore. */
+.figura {
+  pointer-events: none;
+}
+
+/* Il nome accanto al puntino, scuro come il fumetto ma sempre acceso. */
+.etichettaFissa {
+  position: absolute;
+  z-index: 1;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--dark);
+  color: var(--on-dark);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: 12px -50%;
+}

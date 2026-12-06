@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useI18n } from '../lib/i18n.jsx'
 import { CAMPI_PUNTINO, MAPPA, caricaComuni, luoghiDeiMembri } from '../lib/mappa.js'
+import { normalizza } from '../lib/slug.js'
 import s from './MappaItalia.module.css'
 
 /* Il raggio dei puntini, in celle. Quelli di confine sono più piccoli: la
@@ -242,6 +243,66 @@ export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = t
           </li>
         </ul>
       )}
+    </div>
+  )
+}
+
+/**
+ * La mappa con un posto solo acceso e il suo nome accanto: quella della
+ * pagina Contatti, "Nati a Torino". Stesso disegno della vetrina, ma e' una
+ * figura e non uno strumento: niente bottoni, niente fumetti, e per uno
+ * screen reader non c'e' (il testo accanto dice gia' tutto).
+ *
+ * Il puntino arriva col dizionario dei comuni, che si carica a parte: fino
+ * ad allora si vede l'Italia senza luci. Chi e' gia' passato dalla vetrina
+ * ce l'ha gia'.
+ *
+ * @param citta     il comune da accendere, come si scrive in italiano
+ * @param etichetta il nome da scriverci accanto, nella lingua della pagina
+ */
+export function MappaConUnPosto({ citta, etichetta, className = '' }) {
+  const [punto, setPunto] = useState(null)
+
+  useEffect(() => {
+    let vivo = true
+    caricaComuni()
+      .then((comuni) => {
+        const indice = comuni[normalizza(citta)]
+        if (!vivo || indice === undefined) return
+        const base = indice * CAMPI_PUNTINO
+        setPunto({ c: MAPPA.puntini[base], r: MAPPA.puntini[base + 1], regione: MAPPA.puntini[base + 2] })
+      })
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [citta])
+
+  const classeDi = useCallback(
+    (i) => [s.regione, punto && i === punto.regione && s.abitata].filter(Boolean).join(' '),
+    [punto],
+  )
+
+  const dove = punto && {
+    left: `${((punto.c + 0.5) / MAPPA.colonne) * 100}%`,
+    top: `${((punto.r + 0.5) / MAPPA.righe) * 100}%`,
+  }
+
+  return (
+    <div className={`${s.mappa} ${s.figura} ${className}`.trim()} aria-hidden="true">
+      <div className={s.tela} style={{ aspectRatio: `${MAPPA.colonne} / ${MAPPA.righe}` }}>
+        <svg className={s.puntini} viewBox={`0 0 ${MAPPA.colonne} ${MAPPA.righe}`} focusable="false">
+          <Strati classeDi={classeDi} />
+        </svg>
+        {dove && (
+          <>
+            <span className={s.posto} style={{ ...dove, '--persone': 1 }} />
+            <span className={s.etichettaFissa} style={dove}>
+              {etichetta}
+            </span>
+          </>
+        )}
+      </div>
     </div>
   )
 }

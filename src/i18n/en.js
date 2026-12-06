@@ -854,12 +854,11 @@ export default {
 
   /* --- contact ----------------------------------------------------------- */
   contatti: {
-    eyebrow: 'Contact',
-    titolo1: 'Let us talk.',
-    titolo2: 'Pick a channel.',
+    titolo: 'Let us talk.',
     lead:
       'An idea to build, a question, or just curiosity: here is every way to reach us. We answer as soon as we can.',
     mailTitolo: 'Send us an email',
+    scrivi: 'Write an email',
     copia: 'Copy',
     copiaAria: 'Copy the address {email}',
     copiato: 'Address copied to the clipboard.',
@@ -868,11 +867,10 @@ export default {
     mailMancante:
       'The address is not configured. In the meantime, write to us on one of the channels below.',
     doveCiTrovi: 'Where to find us',
-    nessunCanaleTitolo: 'No public channel yet',
     nessunCanaleTesto:
       'We are still setting up our profiles. In the meantime the email above works perfectly.',
     doveSiamo: 'Where we are',
-    partenza: 'Born in {citta}, active all over Italy',
+    partenza: 'Born in {citta}, active all over Italy.',
     raggio:
       'We run events all over Italy: if you live in Palermo or in Udine, you can find people from your own city and help run events right where you are.',
     caffe: 'And of course: if you are passing through {citta}, write to us and we will grab a coffee.',

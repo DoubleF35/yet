@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
-import EmptyState from '../components/EmptyState.jsx'
-import HandsDivider from '../components/HandsDivider.jsx'
+import Icona from '../components/Icona.jsx'
+import { MappaConUnPosto } from '../components/MappaItalia.jsx'
 import { CONTACT_EMAIL } from '../config/socials.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { useSocials } from '../lib/socials.jsx'
@@ -11,6 +11,11 @@ import s from './Contatti.module.css'
 /* Quanto resta a schermo il messaggio dopo il tentativo di copia.
    Abbastanza per leggerlo, non tanto da restare lì a distrarre. */
 const FEEDBACK_MS = 3000
+
+/* Il comune acceso sulla mappa, come lo chiama il dizionario dei comuni:
+   in italiano anche quando la pagina è in inglese. Il nome scritto accanto
+   invece arriva dal catalogo ("Turin"). */
+const SEDE = 'Torino'
 
 /**
  * Copia `text` negli appunti e dice se ci è riuscita.
@@ -57,6 +62,14 @@ async function copyToClipboard(text) {
   }
 }
 
+/**
+ * Tutti i modi per scriverci, come la tavola "Contatti — computer".
+ *
+ * La mail è la cosa principale: grande, con Scrivi e Copia. Accanto i
+ * social col loro nome utente, così si sa dove si finisce prima di
+ * cliccare. Sotto, da dove veniamo, con la mappa della vetrina e solo
+ * Torino acceso.
+ */
 export default function Contatti() {
   const { t } = useI18n()
   const tuttiISocial = useSocials()
@@ -115,11 +128,15 @@ export default function Contatti() {
     feedbackTimer.current = setTimeout(() => setCopyState('idle'), FEEDBACK_MS)
   }, [])
 
-  /* Difensivo di proposito: questa pagina non deve andare in bianco se il file
-     di configurazione è momentaneamente vuoto o mal formato. Scartiamo le voci
-     senza href, che renderebbero un link che non porta da nessuna parte. */
+  /* I canali vengono TUTTI da src/config/socials.js: aggiungerne uno è una
+     riga in quel file, questa pagina non si tocca. La mail no: ha il suo
+     riquadro qui accanto, e ripeterla nell'elenco sarebbe rumore.
+
+     Difensivo di proposito: la pagina non deve andare in bianco se il file
+     di configurazione è momentaneamente vuoto o mal formato. Solo http(s):
+     sono link che si aprono in una scheda nuova. */
   const socials = (Array.isArray(tuttiISocial) ? tuttiISocial : []).filter(
-    (item) => item && item.href,
+    (item) => item && item.id !== 'email' && /^https?:\/\//i.test(item.href ?? ''),
   )
 
   /* Dal catalogo e non da config: in inglese la città si chiama "Turin", e un
@@ -127,54 +144,39 @@ export default function Contatti() {
   const city = t('community.citta')
 
   return (
-    <div className={s.page}>
-      <div className="container">
-        <header className={s.head}>
-          <p className={s.eyebrow}>{t('contatti.eyebrow')}</p>
-          <h1 className={s.title}>
-            {t('contatti.titolo1')}
-            <br />
-            <span className={s.titleAccent}>{t('contatti.titolo2')}</span>
-          </h1>
-          <p className={s.lead}>{t('contatti.lead')}</p>
-        </header>
+    <>
+      <header className={`${s.intestazione} container`}>
+        <h1 className={s.titolo}>{t('contatti.titolo')}</h1>
+        <p className={s.lead}>{t('contatti.lead')}</p>
+      </header>
 
-        {/* ------------------------------------------------------------------
-            La mail. È il canale che vogliamo far notare di più, quindi è
-            fuori dall'elenco dei social e ha un blocco tutto suo.
-            ------------------------------------------------------------------ */}
-        <section className={s.mailBlock} aria-labelledby={mailHeadingId}>
-          <h2 className={s.mailLabel} id={mailHeadingId}>
+      <div className={`${s.canali} container`}>
+        {/* La mail: il canale che vogliamo far notare di più. */}
+        <section className={s.mail} aria-labelledby={mailHeadingId}>
+          <h2 className={s.etichetta} id={mailHeadingId}>
+            <Icona nome="email" size={18} />
             {t('contatti.mailTitolo')}
           </h2>
 
           {CONTACT_EMAIL ? (
             <>
-              <div className={s.mailRow}>
-                <a className={s.mailLink} href={`mailto:${CONTACT_EMAIL}`} ref={emailRef}>
+              <p className={s.indirizzo}>
+                <a className={s.indirizzoLink} href={`mailto:${CONTACT_EMAIL}`} ref={emailRef}>
                   {CONTACT_EMAIL}
                 </a>
+              </p>
 
+              <div className={s.azioni}>
+                <a className={s.scrivi} href={`mailto:${CONTACT_EMAIL}`}>
+                  {t('contatti.scrivi')}
+                </a>
                 <button
                   type="button"
-                  className={s.copyButton}
+                  className={s.copia}
                   onClick={handleCopy}
                   aria-label={t('contatti.copiaAria', { email: CONTACT_EMAIL })}
                 >
-                  <svg
-                    className={s.copyIcon}
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path
-                      d="M9 3h9a2 2 0 0 1 2 2v11M6 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="square"
-                    />
-                  </svg>
+                  <Icona nome="copia" size={18} />
                   {t('contatti.copia')}
                 </button>
               </div>
@@ -186,13 +188,7 @@ export default function Contatti() {
                   un'altezza minima: il messaggio che appare non deve far
                   saltare in giù il resto della pagina. */}
               <p
-                className={[
-                  s.feedback,
-                  copyState === 'ok' ? s.feedbackOk : '',
-                  copyState === 'error' ? s.feedbackError : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                className={`${s.esito} ${copyState === 'error' ? s.esitoErrore : ''}`.trim()}
                 role="status"
                 aria-live="polite"
               >
@@ -201,111 +197,54 @@ export default function Contatti() {
               </p>
             </>
           ) : (
-            <p className={s.mailMissing}>{t('contatti.mailMancante')}</p>
+            <p className={s.mancante}>{t('contatti.mailMancante')}</p>
           )}
         </section>
 
-        {/* ------------------------------------------------------------------
-            I social. Vengono TUTTI da src/config/socials.js: aggiungere un
-            canale è una riga in quel file, questo componente non si tocca.
-            ------------------------------------------------------------------ */}
-        <section className={s.section} aria-labelledby={socialsHeadingId}>
-          <h2 className={s.sectionTitle} id={socialsHeadingId}>
+        <section className={s.social} aria-labelledby={socialsHeadingId}>
+          <h2 className={s.etichetta} id={socialsHeadingId}>
             {t('contatti.doveCiTrovi')}
           </h2>
 
           {socials.length > 0 ? (
-            <ul className={s.list}>
-              {socials.map((item, index) => {
-                /* Solo http(s) apre una scheda nuova: su mailto: o tel:
-                   target="_blank" lascerebbe una scheda vuota aperta. */
-                const isExternal = /^https?:\/\//i.test(item.href)
-                const key = item.id || item.href || index
-
-                return (
-                  <li className={s.item} key={key}>
-                    <a
-                      className={s.row}
-                      href={item.href}
-                      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : null)}
-                    >
-                      {/* L'icona arriva dal config come solo attributo `d`.
-                          fillRule/clipRule evenodd servono ai loghi che hanno
-                          dei buchi (la fotocamera di Instagram): senza, i
-                          fori si riempiono e il segno diventa una macchia. */}
-                      <span className={s.iconWrap}>
-                        {item.icon ? (
-                          <svg
-                            className={s.icon}
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                            focusable="false"
-                          >
-                            <path
-                              d={item.icon}
-                              fill="currentColor"
-                              fillRule="evenodd"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        ) : (
-                          /* Nessuna icona nel config: un quadratino coral
-                             tiene la colonna allineata invece di far
-                             collassare la griglia su quella riga. */
-                          <span className={s.iconFallback} aria-hidden="true" />
-                        )}
-                      </span>
-
-                      <span className={s.rowText}>
-                        <span className={s.rowLabel}>{item.label || item.id}</span>
-                        {item.handle && <span className={s.rowHandle}>{item.handle}</span>}
-                      </span>
-
-                      {isExternal && <span className="sr-only">{t('stati.nuovaScheda')}</span>}
-
-                      <svg
-                        className={s.arrow}
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                        focusable="false"
-                      >
-                        <path
-                          d="M5 12h13M12 5l7 7-7 7"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="square"
-                        />
-                      </svg>
-                    </a>
-                  </li>
-                )
-              })}
+            <ul className={s.lista}>
+              {socials.map((item) => (
+                <li key={item.id}>
+                  <a className={s.riga} href={item.href} target="_blank" rel="noopener noreferrer">
+                    <span className={s.rigaIcona}>
+                      <Icona nome={item.id} size={20} />
+                    </span>
+                    <span className={s.rigaTesto}>
+                      <span className={s.rigaNome}>{item.label || item.id}</span>
+                      {item.handle && <span className={s.rigaHandle}>{item.handle}</span>}
+                    </span>
+                    <Icona nome="freccia-esterna" size={16} className={s.rigaFreccia} />
+                    <span className="sr-only">{t('stati.nuovaScheda')}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           ) : (
-            <EmptyState title={t('contatti.nessunCanaleTitolo')}>
-              {t('contatti.nessunCanaleTesto')}
-            </EmptyState>
+            <p className={s.mancante}>{t('contatti.nessunCanaleTesto')}</p>
           )}
         </section>
-
-        <HandsDivider />
-
-        {/* ------------------------------------------------------------------
-            Dove siamo. Città e nulla più: un indirizzo preciso non ce l'ha
-            dato nessuno e inventarlo sarebbe peggio che ometterlo.
-            La città da sola, però, si legge come un filtro all'ingresso
-            quindi il raggio va detto nella stessa schermata, non altrove.
-            ------------------------------------------------------------------ */}
-        <section className={s.place} aria-labelledby={placeHeadingId}>
-          <h2 className={s.sectionTitle} id={placeHeadingId}>
-            {t('contatti.doveSiamo')}
-          </h2>
-          <p className={s.placeCity}>{t('contatti.partenza', { citta: city })}</p>
-          <p className={s.placeNote}>{t('contatti.raggio', { citta: city })}</p>
-          <p className={s.placeNote}>{t('contatti.caffe', { citta: city })}</p>
-        </section>
       </div>
-    </div>
+
+      {/* Dove siamo. Città e nulla più: un indirizzo preciso non c'è, e
+          inventarlo sarebbe peggio che ometterlo. La città da sola però si
+          legge come un filtro all'ingresso, quindi il raggio va detto nella
+          stessa schermata. */}
+      <section className={`${s.dove} container`} aria-labelledby={placeHeadingId}>
+        <div className={s.doveTesto}>
+          <p className={s.etichetta}>{t('contatti.doveSiamo')}</p>
+          <h2 className={s.doveTitolo} id={placeHeadingId}>
+            {t('contatti.partenza', { citta: city })}
+          </h2>
+          <p className={s.doveParagrafo}>{t('contatti.raggio', { citta: city })}</p>
+          <p className={s.doveParagrafo}>{t('contatti.caffe', { citta: city })}</p>
+        </div>
+        <MappaConUnPosto citta={SEDE} etichetta={city} className={s.doveMappa} />
+      </section>
+    </>
   )
 }

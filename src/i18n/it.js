@@ -923,12 +923,11 @@ export default {
 
   /* --- contatti ---------------------------------------------------------- */
   contatti: {
-    eyebrow: 'Contatti',
-    titolo1: 'Parliamone.',
-    titolo2: 'Scegli il canale.',
+    titolo: 'Parliamone.',
     lead:
       'Che sia un’idea da costruire, una domanda o solo curiosità: qui trovi tutti i modi per raggiungerci. Rispondiamo appena possibile.',
     mailTitolo: 'Scrivici una mail',
+    scrivi: 'Scrivi una mail',
     copia: 'Copia',
     copiaAria: 'Copia l’indirizzo {email}',
     copiato: 'Indirizzo copiato negli appunti.',
@@ -937,11 +936,10 @@ export default {
     mailMancante:
       'L’indirizzo non è configurato. Nel frattempo scrivici su uno dei canali qui sotto.',
     doveCiTrovi: 'Dove ci trovi',
-    nessunCanaleTitolo: 'Nessun canale pubblico, per ora',
     nessunCanaleTesto:
       'Stiamo sistemando i nostri profili. Nel frattempo la mail qui sopra funziona benissimo.',
     doveSiamo: 'Dove siamo',
-    partenza: 'Nati a {citta}, presenti in tutta Italia',
+    partenza: 'Nati a {citta}, presenti in tutta Italia.',
     raggio:
       'Facciamo eventi in tutta Italia: se vivi a Palermo o a Udine, puoi trovare gente della tua stessa città e contribuire a fare eventi proprio dove sei tu.',
     caffe: 'E, ovvio: se sei di passaggio a {citta}, scrivici e ci prendiamo un caffè.',
