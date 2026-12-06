@@ -3,17 +3,23 @@ import { Link, useParams } from 'react-router-dom'
 
 import Avatar from '../components/Avatar.jsx'
 import ErrorState from '../components/ErrorState.jsx'
-import Skeleton from '../components/Skeleton.jsx'
+import Icona from '../components/Icona.jsx'
 import { useAuth } from '../lib/auth.jsx'
+import { etichettaRuolo } from '../lib/citta.js'
 import { formatDate, getMemberProfile, listUsers } from '../lib/db.js'
+import { isFirebaseConfigured } from '../lib/firebase.js'
 import { messaggioErrore, useI18n } from '../lib/i18n.jsx'
 import { findMemberByKey, memberLinks, memberName, memberPath } from '../lib/members.jsx'
 import { condividi } from '../lib/share.js'
-import { isFirebaseConfigured } from '../lib/firebase.js'
+
 import s from './Profilo.module.css'
 
 /**
- * La pagina di un singolo membro: /vetrina/federicofassio
+ * La pagina di un singolo membro: /vetrina/federicofassio. Come la tavola
+ * "Profilo" in Figma: la foto a sinistra e la persona a destra sul computer,
+ * una sotto l'altra sul telefono. Sotto, la presentazione come una scheda,
+ * con le etichette in prima persona ("Chi sono", "Cosa cerco") a sinistra e
+ * il testo a destra.
  *
  * Il pezzo nell'indirizzo puo' essere lo SLUG (il nome ridotto a lettere e
  * numeri) oppure il vecchio UID. Si prova prima la strada diretta, poi quella
@@ -26,69 +32,31 @@ import s from './Profilo.module.css'
  *    non sa imporre l'unicita' di un campo fra documenti, quindi garantirla
  *    richiederebbe una seconda collection di prenotazione e una migrazione.
  *
- * Esiste perché la tessera della vetrina non è il posto dove si legge una
- * presentazione: è larga un terzo di schermo e la bio ci sta su due righe.
- * Qui invece c'è spazio, e la bio può arrivare a 2500 battute.
- *
- * NON è una pagina protetta, e non deve esserlo: la vetrina è pubblica. La
+ * NON e' una pagina protetta, e non deve esserlo: la vetrina e' pubblica. La
  * riservatezza sta a monte, nelle regole del database, che concedono la
- * lettura ai soli profili approvati (più il proprietario e gli admin). Se un
- * profilo non è leggibile, getMemberProfile torna null e qui si vede "questo
- * profilo non c'è": è la risposta giusta anche quando il profilo esiste ma è
- * in attesa, perché il contrario direbbe a chiunque che una certa persona si
- * è iscritta.
+ * lettura ai soli profili approvati (piu' il proprietario e gli admin). Se un
+ * profilo non e' leggibile, getMemberProfile torna null e qui si vede "questo
+ * profilo non c'e'": e' la risposta giusta anche quando il profilo esiste ma
+ * e' in attesa, perche' il contrario direbbe a chiunque che una certa persona
+ * si e' iscritta.
+ *
+ * NIENTE TELEFONO NE' EMAIL, nemmeno se un domani finissero nel documento:
+ * solo i link che la persona ha scelto di mettere (vedi memberLinks).
  */
 
-/* I tre campi del profilo esteso. In un array e non tre blocchi copiati:
-   l'ordine è una decisione di contenuto e si legge in un punto solo.
-   `chiave` è il nome del campo sul documento E il pezzo finale della chiave di
-   traduzione (`profilo.project`): un nome solo per le due cose evita che
-   aggiungendo un campo si aggiorni una lista e non l'altra. */
-const SEZIONI = [{ chiave: 'project' }, { chiave: 'looking' }, { chiave: 'skills' }]
+/* I tre campi del profilo esteso, dopo "Chi sono". In un array e non tre
+   blocchi copiati: l'ordine e' una decisione di contenuto e si legge in un
+   punto solo. `chiave` e' il nome del campo sul documento E il pezzo finale
+   della chiave di traduzione (`profilo.project`). */
+const SEZIONI = ['project', 'looking', 'skills']
 
-function testo(value) {
-  return typeof value === 'string' ? value.trim() : ''
+/* Il segno accanto a ogni link: i loghi pieni di LinkedIn e Instagram (gli
+   stessi del piede della pagina), una maglia di catena per il sito. */
+const ICONA_DEL_LINK = { linkedin: 'linkedin', instagram: 'instagram', other: 'link' }
+
+function testo(valore) {
+  return typeof valore === 'string' ? valore.trim() : ''
 }
-
-/* --------------------------------------------------------------------------
-   Stati della pagina
--------------------------------------------------------------------------- */
-
-function Caricamento() {
-  const { t } = useI18n()
-
-  return (
-    <div className="container-narrow">
-      <div className={s.loading} aria-hidden="true">
-        <Skeleton height="clamp(11rem, 40vw, 18rem)" />
-        <Skeleton height="2rem" width="60%" />
-        <Skeleton height="1rem" width="35%" />
-        <Skeleton count={4} height="0.8rem" />
-      </div>
-      <p className="sr-only" role="status">
-        {t('profilo.caricamento')}
-      </p>
-    </div>
-  )
-}
-
-function NonTrovato() {
-  const { t } = useI18n()
-
-  return (
-    <div className="container-narrow">
-      <h1 className={s.title}>{t('profilo.nonTrovatoTitolo')}</h1>
-      <p className={s.lead}>{t('profilo.nonTrovatoTesto')}</p>
-      <Link className={s.back} to="/vetrina">
-        {t('profilo.tornaVetrina')}
-      </Link>
-    </div>
-  )
-}
-
-/* --------------------------------------------------------------------------
-   La pagina
--------------------------------------------------------------------------- */
 
 /**
  * Da quel che c'e' nell'indirizzo al profilo.
@@ -114,6 +82,71 @@ async function risolviMembro(chiave) {
   return sembraUid ? null : getMemberProfile(chiave)
 }
 
+/* --------------------------------------------------------------------------
+   Il ritorno alla vetrina e gli stati senza profilo
+-------------------------------------------------------------------------- */
+
+/* Il ritorno sta in cima e non in fondo: chi apre un profilo per sbaglio non
+   deve scorrere tutta la pagina per uscirne. */
+function Indietro() {
+  const { t } = useI18n()
+  return (
+    <Link className={s.indietro} to="/vetrina">
+      <Icona nome="freccia-sx" size={18} />
+      {t('profilo.vetrina')}
+    </Link>
+  )
+}
+
+/* Una pagina con un titolo, due righe e la strada per tornare: profilo che
+   non c'e', o Firebase non configurato. */
+function Avviso({ titolo, children }) {
+  const { t } = useI18n()
+  return (
+    <section className={`${s.pagina} container`}>
+      <Indietro />
+      <div className={s.avviso}>
+        <h1 className={s.avvisoTitolo}>{titolo}</h1>
+        <p className={s.avvisoTesto}>{children}</p>
+        <Link className={s.avvisoAzione} to="/vetrina">
+          {t('profilo.tornaVetrina')}
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+/* La sagoma della pagina mentre arriva il profilo: la foto e le righe al
+   loro posto, cosi' all'arrivo dei dati niente salta. */
+function Caricamento() {
+  const { t } = useI18n()
+  return (
+    <section className={`${s.pagina} container`}>
+      <Indietro />
+      <div className={s.profilo} aria-hidden="true">
+        <div className={`${s.foto} ${s.sagoma}`} />
+        <div className={s.colonna}>
+          <div className={s.chi}>
+            <span className={`${s.sagoma} ${s.sagomaNome}`} />
+            <span className={`${s.sagoma} ${s.sagomaRiga}`} />
+          </div>
+          <div className={s.voce}>
+            <span className={`${s.sagoma} ${s.sagomaRiga}`} />
+            <span className={`${s.sagoma} ${s.sagomaTesto}`} />
+          </div>
+        </div>
+      </div>
+      <p className="sr-only" role="status">
+        {t('profilo.caricamento')}
+      </p>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+   La pagina
+-------------------------------------------------------------------------- */
+
 export default function Profilo() {
   const { uid: chiave } = useParams()
   const { user } = useAuth()
@@ -131,18 +164,16 @@ export default function Profilo() {
      offrire e' riprovare dopo aver toccato l'impostazione. */
   const [tentativo, setTentativo] = useState(0)
 
-  /* `chiave` nelle dipendenze: senza, passando da un profilo all'altro senza
-     ricaricare la pagina (succede se un domani due profili si linkano fra
-     loro) resterebbe a schermo il membro precedente. */
+  /* `chiave` nelle dipendenze: passando da un profilo all'altro senza
+     ricaricare la pagina non deve restare a schermo il membro precedente. */
   useEffect(() => {
     if (!configured) {
       setStato('unconfigured')
       return undefined
     }
 
-    /* La guardia sullo smontaggio: la risposta può arrivare dopo che l'utente
-       è già andato altrove, e uno setState su un componente smontato è un
-       aggiornamento buttato che in sviluppo diventa un avviso in console. */
+    /* La guardia sullo smontaggio: la risposta puo' arrivare dopo che
+       l'utente e' gia' andato altrove. */
     let vivo = true
     setStato('loading')
     setErrore(null)
@@ -167,12 +198,10 @@ export default function Profilo() {
 
   const riprova = useCallback(() => setTentativo((n) => n + 1), [])
 
-  /* Il titolo della scheda.
-     Il guscio generato dal build lo porta gia' giusto per chi apre il link da
-     fuori, ma non basta in due casi: chi arriva dalla vetrina cliccando (la
-     pagina non viene ricaricata, e il titolo resterebbe "Membri · YET") e chi
-     e' stato approvato dopo l'ultima pubblicazione, che passa dal recupero e
-     quindi parte dal guscio della vetrina. E' anche il nome che finisce nel
+  /* Il titolo della scheda del browser. Il guscio generato dal build lo porta
+     gia' giusto per chi apre il link da fuori, ma non per chi arriva dalla
+     vetrina cliccando (la pagina non si ricarica) ne' per chi e' stato
+     approvato dopo l'ultima pubblicazione. E' anche il nome che finisce nel
      segnalibro e nella cronologia. */
   useEffect(() => {
     if (stato !== 'ok' || !membro) return undefined
@@ -184,53 +213,30 @@ export default function Profilo() {
   }, [stato, membro])
 
   if (stato === 'unconfigured') {
-    return (
-      <section className={s.page}>
-        <div className="container-narrow">
-          <h1 className={s.title}>{t('profilo.spentoTitolo')}</h1>
-          <p className={s.lead}>{t('profilo.spentoTesto')}</p>
-          <Link className={s.back} to="/vetrina">
-            {t('profilo.tornaVetrina')}
-          </Link>
-        </div>
-      </section>
-    )
+    return <Avviso titolo={t('profilo.spentoTitolo')}>{t('profilo.spentoTesto')}</Avviso>
   }
 
-  if (stato === 'loading') {
-    return (
-      <section className={s.page}>
-        <Caricamento />
-      </section>
-    )
+  if (stato === 'missing') {
+    return <Avviso titolo={t('profilo.nonTrovatoTitolo')}>{t('profilo.nonTrovatoTesto')}</Avviso>
   }
+
+  if (stato === 'loading') return <Caricamento />
 
   if (stato === 'error') {
     return (
-      <section className={s.page}>
-        <div className="container-narrow">
+      <section className={`${s.pagina} container`}>
+        <Indietro />
+        <div className={s.avviso}>
           {/* messaggioErrore e non errore.message: gli errori che nascono
               dentro lib/ portano con se' la CHIAVE della frase da mostrare
-              (vedi esigiRisposta in lib/db.js), e stampare `message` grezzo
-              metteva a schermo testo scritto per chi programma, tipo
-              "[YET] Firestore non raggiungibile". */}
+              (vedi esigiRisposta in lib/db.js), e il `message` grezzo e'
+              scritto per chi programma. */}
           <ErrorState
             title={t('profilo.erroreTitolo')}
             message={messaggioErrore(t, errore, 'profilo.erroreTesto')}
             onRetry={riprova}
           />
-          <Link className={s.back} to="/vetrina">
-            {t('profilo.tornaVetrina')}
-          </Link>
         </div>
-      </section>
-    )
-  }
-
-  if (stato === 'missing') {
-    return (
-      <section className={s.page}>
-        <NonTrovato />
       </section>
     )
   }
@@ -238,18 +244,28 @@ export default function Profilo() {
   const nome = memberName(membro, t('vetrina.nomeRipiego'))
   const links = memberLinks(membro)
   const bio = testo(membro.bio)
-  const sezioni = SEZIONI.map((sez) => ({ ...sez, valore: testo(membro[sez.chiave]) })).filter(
+  const sezioni = SEZIONI.map((campo) => ({ campo, valore: testo(membro[campo]) })).filter(
     (sez) => sez.valore,
   )
   const sonoIo = Boolean(user && user.uid === membro.uid)
-  const organizza = membro.role === 'admin'
   const inAttesa = membro.status !== 'approved'
+  const ruolo = etichettaRuolo(membro, t)
+  const dove = testo(membro.location)
+
+  /* "Roma · Nel club dal 13 settembre 2026". La data c'e' solo se c'e':
+     createdAt torna dal server un istante dopo la creazione del profilo, e
+     "nel club dal" senza data non vuol dire niente. */
+  const meta = [
+    dove,
+    membro.createdAt ? t('profilo.nelClubDal', { data: formatDate(membro.createdAt, lang) }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   /* Si condivide sempre l'indirizzo CON IL NOME, anche se questa pagina e'
      stata aperta con l'identificativo interno: chi riceve il link deve
-     ricevere quello leggibile, non quello che per caso aveva in barra chi
-     l'ha mandato. `origin` e non un dominio scritto a mano, cosi' in prova
-     locale si condivide l'indirizzo locale invece di uno che non esiste. */
+     ricevere quello leggibile. `origin` e non un dominio scritto a mano, cosi'
+     in prova locale si condivide l'indirizzo locale. */
   const indirizzo = `${window.location.origin}${memberPath(membro)}`
 
   async function condividiProfilo() {
@@ -270,129 +286,110 @@ export default function Profilo() {
   }
 
   return (
-    <section className={s.page} aria-labelledby="profilo-nome">
-      <div className="container-narrow">
-        {/* Il ritorno sta in cima e non in fondo: chi apre un profilo per
-            sbaglio non deve scorrere tutta la pagina per uscirne. */}
-        <Link className={s.back} to="/vetrina">
-          <span aria-hidden="true">←</span> {t('profilo.vetrina')}
-        </Link>
+    <section className={`${s.pagina} container`} aria-labelledby="profilo-nome">
+      {/* Solo il proprietario e gli admin possono leggere un profilo non
+          approvato (lo dicono le regole), quindi questo avviso lo vede
+          soltanto chi ha senso che lo veda. */}
+      {inAttesa && (
+        <div className={s.attesa} role="note">
+          <p className={s.attesaTitolo}>{t('profilo.attesaTitolo')}</p>
+          <p className={s.attesaTesto}>{t('profilo.attesaTesto')}</p>
+        </div>
+      )}
 
-        {/* Solo il proprietario e gli admin possono leggere un profilo non
-            approvato (lo dicono le regole), quindi questo avviso lo vede
-            soltanto chi ha senso che lo veda. */}
-        {inAttesa && (
-          <p className={s.pending} role="note">
-            <strong>{t('profilo.attesaTitolo')}</strong> {t('profilo.attesaTesto')}
-          </p>
-        )}
+      <Indietro />
 
-        <header className={s.head}>
-          <div className={s.photo}>
-            <Avatar src={membro.photoURL} name={nome} fill />
-          </div>
+      <div className={s.profilo}>
+        <div className={s.foto}>
+          <Avatar src={membro.photoURL} name={nome} fill />
+        </div>
 
-          <div className={s.identity}>
-            <h1 className={s.name} id="profilo-nome">
+        <div className={s.colonna}>
+          <header className={s.chi}>
+            {(ruolo || sonoIo) && (
+              <p className={s.etichette}>
+                {ruolo && <span className={s.etichetta}>{ruolo}</span>}
+                {sonoIo && (
+                  /* Ambra mentre aspetta, come l'avviso qui sopra; coral
+                     quando e' in vetrina, come la sua scheda la'. */
+                  <span className={`${s.etichetta} ${inAttesa ? s.etichettaAttesa : s.etichettaTua}`}>
+                    {t('vetrina.tuoProfilo')}
+                  </span>
+                )}
+              </p>
+            )}
+
+            <h1 className={s.nome} id="profilo-nome">
               {nome}
             </h1>
 
-            <p className={s.meta}>
-              {membro.location ? <span className={s.place}>{membro.location}</span> : null}
-              {/* La riga compare solo se la data c'è: createdAt torna dal
-                  server un istante dopo la creazione del profilo, e "nel club
-                  dal ..." senza data non vuol dire niente. */}
-              {membro.createdAt ? (
-                <span className={s.since}>
-                  {t('profilo.nelClubDal', { data: formatDate(membro.createdAt, lang) })}
-                </span>
-              ) : null}
-            </p>
-
-            <div className={s.badges}>
-              {organizza && <span className={s.badge}>{t('vetrina.organizza')}</span>}
-              {sonoIo && (
-                <span className={`${s.badge} ${s.badgeMe}`}>{t('vetrina.tuoProfilo')}</span>
-              )}
-            </div>
+            {meta && <p className={s.meta}>{meta}</p>}
 
             <div className={s.azioni}>
-              <button type="button" className={s.condividi} onClick={condividiProfilo}>
-                {/* L'icona e' decorativa: il testo accanto dice gia' tutto, e
-                    un'icona annunciata a voce sarebbe una ripetizione. */}
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-                  <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" strokeWidth="2" fill="none" />
-                </svg>
-                {t('profilo.condividi')}
-              </button>
-
               {sonoIo && (
-                <Link className={s.edit} to="/join">
+                <Link className={s.modifica} to="/join">
                   {t('profilo.modifica')}
                 </Link>
               )}
+              <button type="button" className={s.condividi} onClick={condividiProfilo}>
+                <Icona nome="condividi" size={18} />
+                {t('profilo.condividi')}
+              </button>
             </div>
 
-            {/* L'esito sotto al bottone e non in un avviso che sparisce da solo:
-                chi usa uno screen reader deve poterlo rileggere, e `role`
-                "status" lo annuncia senza rubare il fuoco. */}
-            {esitoCondivisione ? (
+            {/* L'esito sotto al bottone e non in un avviso che sparisce da
+                solo e basta: `role="status"` lo annuncia senza rubare il
+                fuoco. */}
+            {esitoCondivisione && (
               <p className={s.esito} role="status">
                 {t(`profilo.condivisione.${esitoCondivisione}`)}
               </p>
-            ) : null}
-          </div>
-        </header>
+            )}
+          </header>
 
-        {bio ? (
-          <div className={s.block}>
-            <h2 className={s.blockTitle}>{t('profilo.chiSono')}</h2>
-            {/* pre-wrap: i ritorni a capo che la persona ha scritto sono parte
-                di come si è presentata, e schiacciarli in un blocco unico
-                cambia quello che ha scritto. */}
-            <p className={s.text}>{bio}</p>
+          <div className={s.voce}>
+            <h2 className={s.voceTitolo}>{t('profilo.chiSono')}</h2>
+            {bio ? (
+              /* pre-line: i ritorni a capo che la persona ha scritto sono
+                 parte di come si e' presentata. */
+              <p className={`${s.voceTesto} ${s.voceTestoGrande}`}>{bio}</p>
+            ) : (
+              <p className={`${s.voceTesto} ${s.voceVuota}`}>
+                {t('profilo.presentazioneVuota', { nome })}
+              </p>
+            )}
           </div>
-        ) : (
-          <p className={s.empty}>{t('profilo.presentazioneVuota', { nome })}</p>
-        )}
 
-        {sezioni.map((sez) => (
-          <div className={s.block} key={sez.chiave}>
-            <h2 className={s.blockTitle}>{t(`profilo.${sez.chiave}`)}</h2>
-            <p className={s.text}>{sez.valore}</p>
-          </div>
-        ))}
+          {sezioni.map(({ campo, valore }) => (
+            <div className={s.voce} key={campo}>
+              <h2 className={s.voceTitolo}>{t(`profilo.${campo}`)}</h2>
+              <p className={s.voceTesto}>{valore}</p>
+            </div>
+          ))}
 
-        {links.length > 0 && (
-          <div className={s.block}>
-            <h2 className={s.blockTitle}>{t('profilo.doveTrovarlo')}</h2>
-            <ul className={s.socials}>
-              {links.map((link) => (
-                <li key={link.key}>
-                  <a
-                    className={s.social}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t('social.aria', { social: t(link.chiaveEtichetta), nome })}
-                  >
-                    <svg className={s.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      {link.glyph}
-                    </svg>
-                    <span>{t(link.chiaveEtichetta)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Chi arriva su un profilo dai social sta guardando una persona, non
-            il club: l'invito al gruppo è l'unico modo che ha di entrarci in
-            contatto senza aspettare un'approvazione. */}
+          {links.length > 0 && (
+            <div className={s.voce}>
+              <h2 className={s.voceTitolo}>{t('profilo.doveTrovarmi')}</h2>
+              <ul className={s.link}>
+                {links.map((link) => (
+                  <li key={link.key}>
+                    <a
+                      className={s.linkVoce}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('social.aria', { social: t(link.chiaveEtichetta), nome })}
+                    >
+                      <Icona nome={ICONA_DEL_LINK[link.key] ?? 'link'} size={18} />
+                      {t(link.chiaveEtichetta)}
+                      <Icona nome="freccia-esterna" size={14} className={s.linkFuori} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

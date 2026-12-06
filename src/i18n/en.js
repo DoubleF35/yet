@@ -730,6 +730,8 @@ export default {
     legendaPosto: 'Someone from YET is here',
     legendaRegione: 'Region with members',
     legendaVuota: 'Nobody yet',
+    toccaPerFiltrare: 'tap to filter',
+    suggerimento: 'Tap a dot to filter',
   },
 
   vetrina: {
@@ -779,6 +781,15 @@ export default {
     laCommunity: 'The community',
     profiloUno: 'profile',
     profiliTanti: 'profiles',
+    numeroPersona: 'person',
+    numeroPersone: 'people',
+    numeroCitta: 'cities',
+    numeroRegioni: 'regions out of {totale}',
+    numeroRegione: 'region out of {totale}',
+    numeriTitolo: 'The showcase in numbers',
+    altreCitta: '{n} more cities',
+    mostraAltri: 'Show more profiles',
+    mostrati: '{n} of {tot}',
   },
 
   /* --- a single profile page --------------------------------------------- */
@@ -807,7 +818,7 @@ export default {
     modifica: 'Edit the profile',
     chiSono: 'About me',
     presentazioneVuota: '{nome} has not written an introduction yet.',
-    doveTrovarlo: 'Where to find them',
+    doveTrovarmi: 'Where to find me',
     project: 'What I am building',
     looking: 'What I am looking for',
     skills: 'What I can do',

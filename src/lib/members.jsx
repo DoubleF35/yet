@@ -7,7 +7,8 @@
  * da un utente può finire dentro un href: quella non va duplicata, perché la
  * copia che qualcuno dimentica di aggiornare è esattamente il buco.
  *
- * I glifi sono JSX, quindi questo file è .jsx e non .js.
+ * Si chiama .jsx per ragioni storiche (conteneva i disegni delle icone): gli
+ * import lo nominano cosi' in tutto il sito.
  */
 
 /* Il nome di ripiego per chi non ne ha scritto uno. Resta una costante e non
@@ -24,66 +25,19 @@ export { memberSlug }
 
 export const FALLBACK_NAME = 'Membro YET'
 
-/* Tratto comune delle icone: nessun riempimento, spessore costante, spigoli
-   arrotondati solo nei raccordi. Coerente con lo stile del sito, che non ha
-   raggi sui riquadri ma neanche punte vive sui tratti. */
-const STROKE = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.7,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-}
+/* I tre campi social del profilo di un membro (socials.linkedin /
+   instagram / other), nell'ordine in cui si mostrano. Non arrivano da
+   config/socials.js di proposito: quel file descrive gli account della
+   community (handle e href fissi), qui sono i campi che ogni persona compila.
+   Le icone le sceglie chi li disegna (vedi Profilo.jsx), dal set del sito.
 
-/* Glifi dei social dei MEMBRI.
-   Non arrivano da config/socials.js di proposito: quel file descrive gli
-   account della community (handle e href fissi), qui invece servono i tre
-   campi del profilo utente (socials.linkedin / instagram / other). Sono JSX
-   e non semplici path 'd' perché l'icona di Instagram con un path unico
-   richiederebbe fill-rule evenodd scritto a mano: con rect + circle il
-   disegno è verificabile a occhio.
-
-   `chiaveEtichetta` e non `label`: "Sito" in inglese è "Website", e una
+   `chiaveEtichetta` e non `label`: "Sito" in inglese e' "Website", e una
    stringa scritta qui resterebbe italiana in tutto il sito. Chi mostra questi
    campi la passa a t(). */
 export const SOCIAL_FIELDS = [
-  {
-    key: 'linkedin',
-    chiaveEtichetta: 'social.linkedin',
-    glyph: (
-      <>
-        <rect x="2.9" y="2.9" width="18.2" height="18.2" {...STROKE} />
-        <circle cx="7.3" cy="7.6" r="1.25" fill="currentColor" />
-        <path d="M6.25 10.7h2.1v7.6h-2.1z" fill="currentColor" />
-        <path
-          d="M10.6 18.3v-7.6h2v1a3.1 3.1 0 0 1 2.6-1.2c2 0 3.1 1.3 3.1 3.6v4.2h-2.1v-3.9c0-1.2-.5-1.9-1.6-1.9s-1.9.8-1.9 2v3.8z"
-          fill="currentColor"
-        />
-      </>
-    ),
-  },
-  {
-    key: 'instagram',
-    chiaveEtichetta: 'social.instagram',
-    glyph: (
-      <>
-        <rect x="2.9" y="2.9" width="18.2" height="18.2" {...STROKE} />
-        <circle cx="12" cy="12" r="4.5" {...STROKE} />
-        <circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    key: 'other',
-    chiaveEtichetta: 'social.sito',
-    glyph: (
-      <>
-        <path d="M14 3.5h6.5V10" {...STROKE} />
-        <path d="M20.5 3.5 11.5 12.5" {...STROKE} />
-        <path d="M17.5 14v5.5a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1H10" {...STROKE} />
-      </>
-    ),
-  },
+  { key: 'linkedin', chiaveEtichetta: 'social.linkedin' },
+  { key: 'instagram', chiaveEtichetta: 'social.instagram' },
+  { key: 'other', chiaveEtichetta: 'social.sito' },
 ]
 
 export function memberName(member, ripiego = FALLBACK_NAME) {
@@ -116,11 +70,19 @@ export function toProfileUrl(key, raw) {
 
   if (/^https?:\/\//i.test(value)) return httpOnly(value)
 
-  // Handle nudo ("@mario", "mario.rossi" senza punti né slash): possiamo
-  // ricostruire l'URL solo per le piattaforme di cui conosciamo la forma.
+  // Handle nudo ("@mario"): possiamo ricostruire l'URL solo per le
+  // piattaforme di cui conosciamo la forma.
   const handle = value.replace(/^@+/, '')
+
+  /* Instagram ammette punti e trattini bassi nel nome, fino a 30 caratteri:
+     "@mario.rossi" e' un nome normalissimo, ed e' esattamente quello che il
+     segnaposto della pagina Join chiede di scrivere. Senza questa regola il
+     punto lo faceva scambiare per un dominio, e il link spariva dal profilo. */
+  if (key === 'instagram' && /^[\w.]{1,30}$/.test(handle) && !/instagram\.com$/i.test(handle)) {
+    return `https://www.instagram.com/${handle}`
+  }
+
   if (handle && !handle.includes('/') && !handle.includes('.') && !/\s/.test(handle)) {
-    if (key === 'instagram') return `https://www.instagram.com/${encodeURIComponent(handle)}`
     if (key === 'linkedin') return `https://www.linkedin.com/in/${encodeURIComponent(handle)}`
     return null // per "other" un handle senza dominio non porta da nessuna parte
   }

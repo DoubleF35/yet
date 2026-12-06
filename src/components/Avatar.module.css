@@ -51,7 +51,11 @@
   border-radius: var(--radius-lg);
 }
 
+/* Il corpo delle iniziali lo sceglie il contenitore, impostando
+   --avatar-fill-font: la scheda grande vuole 44px, il bollino di una riga
+   molto meno. */
 .fill.fallback {
+  font-size: var(--avatar-fill-font, 2.75rem);
   color: var(--ink-3);
   font-weight: var(--weight-black);
   letter-spacing: -0.01em;

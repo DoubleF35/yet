@@ -788,6 +788,8 @@ export default {
     legendaPosto: 'Qui c’è qualcuno di YET',
     legendaRegione: 'Regione con membri',
     legendaVuota: 'Ancora nessuno',
+    toccaPerFiltrare: 'tocca per filtrare',
+    suggerimento: 'Tocca un puntino per filtrare',
   },
 
   vetrina: {
@@ -841,6 +843,15 @@ export default {
     laCommunity: 'La community',
     profiloUno: 'profilo',
     profiliTanti: 'profili',
+    numeroPersona: 'persona',
+    numeroPersone: 'persone',
+    numeroCitta: 'città',
+    numeroRegioni: 'regioni su {totale}',
+    numeroRegione: 'regione su {totale}',
+    numeriTitolo: 'La vetrina in numeri',
+    altreCitta: 'Altre {n} città',
+    mostraAltri: 'Mostra altri profili',
+    mostrati: '{n} di {tot}',
   },
 
   /* --- pagina di un profilo ---------------------------------------------- */
@@ -869,7 +880,7 @@ export default {
     modifica: 'Modifica il profilo',
     chiSono: 'Chi sono',
     presentazioneVuota: '{nome} non ha ancora scritto la sua presentazione.',
-    doveTrovarlo: 'Dove trovarlo',
+    doveTrovarmi: 'Dove trovarmi',
     project: 'Cosa sto costruendo',
     looking: 'Cosa cerco',
     skills: 'Cosa so fare',

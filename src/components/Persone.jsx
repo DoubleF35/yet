@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import Avatar from './Avatar.jsx'
 import Icona from './Icona.jsx'
-import { etichettaRuolo } from '../lib/citta.js'
+import SchedaMembro from './SchedaMembro.jsx'
 import { useI18n } from '../lib/i18n.jsx'
-import { memberName, memberPath } from '../lib/members.jsx'
 
 import s from './Persone.module.css'
 
@@ -93,7 +91,7 @@ export default function Persone({ persone = [], profili = null }) {
       <ul className={s.pista} ref={pista} aria-label={t('persone.regione')}>
         {persone.map((persona) => (
           <li className={s.voce} key={persona.uid}>
-            <Scheda persona={persona} />
+            <SchedaMembro persona={persona} />
           </li>
         ))}
       </ul>
@@ -115,28 +113,5 @@ export default function Persone({ persone = [], profili = null }) {
         {tutti}
       </Link>
     </section>
-  )
-}
-
-function Scheda({ persona }) {
-  const { t } = useI18n()
-  const nome = memberName(persona)
-  const ruolo = etichettaRuolo(persona, t)
-  const dove = String(persona.location ?? '').trim()
-  const bio = String(persona.bio ?? '').trim()
-
-  return (
-    <Link className={s.scheda} to={memberPath(persona)}>
-      <span className={s.foto}>
-        <Avatar src={persona.photoURL} name={nome} fill />
-      </span>
-
-      <span className={s.testo}>
-        <h3 className={s.nome}>{nome}</h3>
-        {dove && <span className={s.dove}>{dove}</span>}
-        {ruolo && <span className={s.ruolo}>{ruolo}</span>}
-        {bio && <span className={s.bio}>{bio}</span>}
-      </span>
-    </Link>
   )
 }

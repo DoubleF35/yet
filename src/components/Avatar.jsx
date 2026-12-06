@@ -68,8 +68,12 @@ export default function Avatar({ src, name, size = 48, fill = false, className =
   /* In modalita' `fill` la dimensione la decide il contenitore, quindi non si
      scrive nessuna misura fissa: si passa solo il corpo delle iniziali, che
      resta proporzionato perche' e' espresso in unita' relative alla tessera. */
+  /* In modalita' `fill` niente misura scritta qui: il corpo delle iniziali
+     lo decide chi impagina, con --avatar-fill-font sul contenitore (vedi
+     Avatar.module.css). Uno stile inline invece non lo potrebbe correggere
+     nessuno, e la stessa scheda fa da quadrato grande e da bollino da 72. */
   const style = fill
-    ? { '--avatar-font': 'clamp(2rem, 14vw, 3.5rem)' }
+    ? undefined
     : { '--avatar-size': `${size}px`, '--avatar-font': `${Math.round(size * 0.38)}px` }
 
   if (showImage) {

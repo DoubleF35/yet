@@ -67,20 +67,78 @@ export function cittaDelReferente(membro) {
   return PER_UID.get(membro?.uid) ?? null
 }
 
+/* --- come si legge una citta' scritta a mano ------------------------------
+   Le stesse regole valgono per i filtri (qui) e per la mappa (lib/mappa.js):
+   se le due letture divergessero, il puntino di Torino direbbe 16 persone e
+   il filtro Torino ne mostrerebbe 15. */
+
+/** I nomi inglesi delle città che li hanno: il sito ha anche la versione
+    inglese, e chi la usa può aver scritto "Turin". */
+export const ESONIMI = {
+  turin: 'Torino',
+  milan: 'Milano',
+  rome: 'Roma',
+  naples: 'Napoli',
+  florence: 'Firenze',
+  venice: 'Venezia',
+  genoa: 'Genova',
+  padua: 'Padova',
+  mantua: 'Mantova',
+  syracuse: 'Siracusa',
+}
+
+/** Dove le persone mettono più di un posto ("Sondrio/Milano", "Torino e
+    Milano") o una sigla e il paese ("Moncalieri (TO)", "Torino, Italia"). */
+export const SEPARATORI = /[/,;|()+&]|\s+e\s+|\s+-\s+/i
+
+/* Quello che si scrive davanti al nome: "provincia di Torino", "zona Milano". */
+const PREFISSO = /^(?:provincia\s+di|provincia|prov\.|zona|area|hinterland(?:\s+di)?)\s+/i
+
+/* Pezzi che restano dopo la divisione ma non sono una città: il paese, le
+   parole di contorno rimaste sole ("Torino e provincia") e le sigle di
+   provincia, che sono le uniche parole di due lettere ("TO", "MI"). */
+const NON_CITTA = new Set(['italia', 'italy', 'provincia', 'prov', 'zona', 'area', 'hinterland', 'dintorni'])
+
+/**
+ * I posti scritti in un `location`: per ognuno la chiave confrontabile e la
+ * forma da mostrare. "Torino, Italia" -> Torino; "Moncalieri (TO)" ->
+ * Moncalieri; "Sondrio/Milano" -> Sondrio e Milano; "Turin" -> Torino.
+ *
+ * Qui non c'è il dizionario dei comuni (lo carica solo la mappa, ed è
+ * grande): un pezzo che non è una città vera resta com'è scritto, come
+ * prima. Si tolgono solo le cose che di sicuro città non sono.
+ */
+export function luoghiScritti(testo) {
+  const grezzo = typeof testo === 'string' ? testo.trim() : ''
+  if (!grezzo) return []
+
+  const luoghi = []
+  for (const pezzo of grezzo.split(SEPARATORI)) {
+    let scritta = pezzo.trim().replace(PREFISSO, '').trim()
+    const chiaveScritta = normalizza(scritta)
+    if (chiaveScritta.length <= 2 || NON_CITTA.has(chiaveScritta)) continue
+    if (ESONIMI[chiaveScritta]) scritta = ESONIMI[chiaveScritta]
+    const chiave = normalizza(scritta)
+    if (luoghi.some((l) => l.chiave === chiave)) continue
+    /* Solo la prima lettera: "dall'Olio" o "d'Asti" scritti dentro il nome
+       restano come li ha scritti la persona. */
+    luoghi.push({ chiave, scritta: scritta.charAt(0).toLocaleUpperCase('it') + scritta.slice(1) })
+  }
+  return luoghi
+}
+
 /**
  * Le città a cui questo membro appartiene, come chiavi confrontabili.
  *
- * Un insieme e non una stringa perché le due fonti possono contraddirsi: un
- * referente di Roma che nel profilo ha scritto "Milano" è un errore nei dati,
- * e in quel caso comparire in entrambe è meglio che sparire da una delle due
- * per una regola di precedenza che nessuno si ricorda. Normalmente ne
- * contiene una, o nessuna per chi la città non l'ha scritta.
+ * Un insieme e non una stringa perché le fonti possono essere più d'una: chi
+ * ha scritto "Sondrio/Milano" sta in tutte e due, e un referente di Roma che
+ * nel profilo ha scritto "Milano" è un errore nei dati, e in quel caso
+ * comparire in entrambe è meglio che sparire da una delle due per una regola
+ * di precedenza che nessuno si ricorda. Normalmente ne contiene una, o
+ * nessuna per chi la città non l'ha scritta.
  */
 export function chiaviDelMembro(membro) {
-  const chiavi = new Set()
-
-  const scritta = normalizza(membro?.location)
-  if (scritta) chiavi.add(scritta)
+  const chiavi = new Set(luoghiScritti(membro?.location).map((l) => l.chiave))
 
   const referente = PER_UID.get(membro?.uid)
   if (referente) chiavi.add(normalizza(referente))
@@ -160,6 +218,7 @@ export function tutteLeCitta(membri) {
   const gruppi = new Map()
 
   for (const membro of Array.isArray(membri) ? membri : []) {
+    const scritti = luoghiScritti(membro?.location)
     for (const chiave of chiaviDelMembro(membro)) {
       let gruppo = gruppi.get(chiave)
       if (!gruppo) {
@@ -168,13 +227,12 @@ export function tutteLeCitta(membri) {
       }
       gruppo.conteggio += 1
 
-      /* La forma grezza serve solo a scegliere l'etichetta. Si conta anche
-         quella vuota? No: un referente senza `location` non deve poter
-         diventare l'etichetta della propria città. */
-      const grezza = typeof membro?.location === 'string' ? membro.location.trim() : ''
-      if (grezza && normalizza(grezza) === chiave) {
-        gruppo.scritture.set(grezza, (gruppo.scritture.get(grezza) ?? 0) + 1)
-      }
+      /* La forma scritta serve solo a scegliere l'etichetta. Il referente
+         che la sua citta' non l'ha scritta non vota: non deve poter
+         diventare l'etichetta della propria citta' una chiave senza
+         maiuscole e senza accenti. */
+      const scritta = scritti.find((l) => l.chiave === chiave)?.scritta
+      if (scritta) gruppo.scritture.set(scritta, (gruppo.scritture.get(scritta) ?? 0) + 1)
     }
   }
 

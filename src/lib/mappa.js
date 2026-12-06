@@ -13,7 +13,7 @@
  */
 
 import MAPPA from '../data/italia-mappa.json'
-import { cittaDelReferente, chiaviDelMembro } from './citta.js'
+import { ESONIMI, SEPARATORI, cittaDelReferente, chiaviDelMembro } from './citta.js'
 import { normalizza } from './slug.js'
 
 export { MAPPA }
@@ -40,21 +40,6 @@ export function caricaComuni() {
   return comuniInArrivo
 }
 
-/* I nomi inglesi delle città che li hanno. Il sito ha anche la versione
-   inglese, e chi la usa può aver scritto "Turin": il dizionario è italiano. */
-const ESONIMI = {
-  turin: 'torino',
-  milan: 'milano',
-  rome: 'roma',
-  naples: 'napoli',
-  florence: 'firenze',
-  venice: 'venezia',
-  genoa: 'genova',
-  padua: 'padova',
-  mantua: 'mantova',
-  syracuse: 'siracusa',
-}
-
 /* Quello che le persone scrivono attorno al nome della città: "provincia di
    Torino", "zona Milano". Si toglie prima di cercare nel dizionario. */
 const PREFISSI = /^(provinciadi|provincia|prov|zona|area|hinterland)/
@@ -62,7 +47,9 @@ const PREFISSI = /^(provinciadi|provincia|prov|zona|area|hinterland)/
 function cerca(pezzo, comuni) {
   const chiave = normalizza(pezzo)
   if (!chiave) return null
-  const nome = ESONIMI[chiave] ?? chiave
+  /* "Turin" -> "torino": il dizionario è italiano. Gli esonimi sono gli
+     stessi dei filtri (lib/citta.js). */
+  const nome = ESONIMI[chiave] ? normalizza(ESONIMI[chiave]) : chiave
   if (nome in comuni) return nome
   const senzaPrefisso = nome.replace(PREFISSI, '')
   return senzaPrefisso !== nome && senzaPrefisso in comuni ? senzaPrefisso : null
@@ -86,7 +73,7 @@ function comuniScritti(testo, comuni) {
   if (intero) return [{ chiave: intero, scritta: grezzo }]
 
   const trovati = []
-  for (const pezzo of grezzo.split(/[/,;|()+&]|\s+e\s+|\s+-\s+/i)) {
+  for (const pezzo of grezzo.split(SEPARATORI)) {
     const chiave = cerca(pezzo, comuni)
     if (chiave && !trovati.some((t) => t.chiave === chiave)) {
       trovati.push({ chiave, scritta: pezzo.trim() })

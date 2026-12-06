@@ -152,7 +152,7 @@
      tavole mobili, il massimo quello delle tavole da 1440. Il termine fisso
      e' in rem, cosi' segue la dimensione del testo scelta nel browser. */
   --text-display-xl: clamp(2.75rem, 1.651rem + 4.695vw, 6rem); /* 44 -> 96 */
-  --text-display-l: clamp(2.5rem, 1.972rem + 2.254vw, 4rem); /* 40 -> 64 */
+  --text-display-l: clamp(2.75rem, 2.31rem + 1.878vw, 4rem); /* 44 -> 64 */
   --text-display-m: clamp(2rem, 1.736rem + 1.127vw, 2.75rem); /* 32 -> 44 */
   --text-heading-l: clamp(1.625rem, 1.493rem + 0.563vw, 2rem); /* 26 -> 32 */
   --text-heading-m: clamp(1.25rem, 1.162rem + 0.376vw, 1.5rem); /* 20 -> 24 */

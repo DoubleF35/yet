@@ -1,872 +1,448 @@
 /* =========================================================================
-   1. APERTURA
-   ====================================================================== */
+   Vetrina (rotta "/vetrina"), come le tavole "Vetrina — computer" e
+   "Vetrina — telefono" del file Figma.
 
-.hero {
-  padding-block: var(--space-10) var(--space-8);
+   Sul telefono: titolo, il riquadro bianco con la mappa piccola e i numeri,
+   i filtri che scorrono, le persone a righe. Dal computer in su: il testo a
+   sinistra e la mappa grande a destra, i filtri che vanno a capo, le
+   persone in schede da quattro per riga.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   APERTURA
+   ---------------------------------------------------------------------- */
+
+.apertura {
+  padding-block-start: 28px;
 }
 
-/* Testo e mappa. Una colonna sola fino ai 56rem, e la mappa scende sotto il
-   contatore; da lì in su stanno affiancati, centrati in altezza fra loro.
-   La mappa ha un tetto di larghezza perché è più alta che larga: senza, su
-   un monitor largo diventerebbe alta quanto due schermate. */
-.heroGrid {
-  display: grid;
-  gap: var(--space-8);
+.aperturaTesto {
+  min-inline-size: 0;
 }
 
-.heroGrid > figure {
-  inline-size: 100%;
-  max-inline-size: 26rem;
-}
-
-@media (min-width: 56rem) {
-  .heroGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-    align-items: center;
-    gap: var(--space-9);
-  }
-}
-
-.eyebrow {
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: var(--space-3);
-}
-
-.title {
-  font-size: var(--step-5);
-  font-weight: var(--weight-black);
-  line-height: var(--lh-display);
-  letter-spacing: var(--ls-display);
-  margin: 0;
+.titolo {
+  composes: ui-titolo-pagina from global;
 }
 
 .lead {
-  max-width: var(--measure);
-  margin-top: var(--space-5);
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
-  text-wrap: pretty;
+  margin-block-start: 14px;
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
 }
 
-/* =========================================================================
-   2. CORPO DELLA PAGINA
-   ====================================================================== */
-
-.body {
-  padding-bottom: var(--space-10);
+.leadSecondo {
+  display: none;
 }
 
-.count {
-  font-size: var(--step--1);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: var(--space-5);
+.numeriApertura {
+  display: none;
 }
 
-/* =========================================================================
-   FILTRI PER CITTA'
-
-   Una riga di interruttori sopra i due gruppi. Sostituisce l'idea di una
-   sezione per citta', che con tredici scritture distinte di `location` nel
-   database (otto delle quali con una persona sola) sarebbe costata piu' di
-   duemila pixel di sole intestazioni su telefono.
-
-   VANNO A CAPO, non scorrono in orizzontale. Uno scorrimento nasconde le
-   citta' che non entrano nella prima schermata, ed e' proprio la novita' che
-   si vuole far vedere; e un contenitore che scorre di lato dentro una pagina
-   che non deve scorrere di lato e' il difetto che questa vetrina ha gia'
-   avuto una volta, per lo scheletro di caricamento.
-   ====================================================================== */
-
-.filtri {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: clamp(var(--space-6), 5vw, var(--space-7));
-}
-
-.filtro {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-
-  /* 44px pieni di altezza: sono uno accanto all'altro, cioe' il caso in cui
-     sbagliare tocco col pollice e' piu' facile. */
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--ink);
-
-  background: none;
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition:
-    background-color var(--transition),
-    color var(--transition),
-    border-color var(--transition);
-}
-
-.filtro:hover {
-  border-color: var(--ink);
-}
-
-.filtro:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* La citta' scelta: riempimento pieno e invertito, come l'hover dei bottoni
-   social e di "Condividi". NON e' una differenza di solo colore, ed e'
-   voluto: chi i colori non li distingue vede comunque un rettangolo scuro
-   fra rettangoli chiari, e "quale filtro e' attivo" resta leggibile.
-   Il selettore usa [aria-pressed] invece di una classe in piu' perche' lo
-   stato accessibile e lo stato visibile devono essere la stessa cosa: cosi'
-   non possono andare fuori sincrono. */
-.filtro[aria-pressed='true'] {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-  cursor: default;
-}
-
-/* Il numero. Attenuato, ma sul filtro scelto va schiarito e non scurito: sul
-   fondo pieno un grigio scuro sparirebbe. */
-.filtroN {
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.filtro[aria-pressed='true'] .filtroN {
-  color: var(--bg);
-  opacity: 0.7;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .filtro {
-    transition: none;
-  }
-
-  /* global.css azzera gia' le transizioni, ma il sollevamento della tessera e'
-     una trasformazione e va tolta a parte: senza, resta uno scatto secco
-     invece di un movimento, che e' peggio del movimento. */
-  .card:hover {
-    transform: none;
-  }
-}
-
-/* =========================================================================
-   2. GRIGLIA
-
-   minmax(min(100%, 15rem), 1fr): il min() interno è la parte che conta.
-   Senza, a 375px una traccia da 240px più i gap sfonderebbe il contenitore e
-   comparirebbe lo scroll orizzontale. Con auto-fill invece di auto-fit le
-   colonne restano larghe uguali anche quando i membri sono due: auto-fit le
-   allargherebbe a mezza pagina ciascuna.
-   ====================================================================== */
-
-.grid {
-  list-style: none;
+.numeri {
   margin: 0;
   padding: 0;
+  list-style: none;
+}
 
+.numeroVoce {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.numero {
+  color: var(--ink);
+  font-size: var(--text-number-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.numeroEtichetta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+/* --- la mappa: sul telefono un riquadro con i numeri accanto -------------- */
+
+.mappaBlocco {
   display: grid;
-  /* 15rem e non 17rem, e cambia il conto delle colonne dove c'e' spazio:
-     a 1440px il contenitore e' 1040px, quindi con 240px di traccia minima e
-     20px di gap ne entrano QUATTRO invece di tre. La richiesta era vedere piu'
-     profili insieme, e su un monitor largo tre tessere da 330px lasciavano
-     mezza pagina di aria.
-     Sotto i 768px comanda comunque la media query piu' in basso, che impone
-     due colonne esatte: qui questo valore non ha effetto. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-5);
-  /* `stretch` e non `start`: e' questo che rende alte uguali le celle di una
-     stessa riga. Con `start` ogni card prendeva l'altezza del proprio
-     contenuto, e una bio lunga faceva sporgere la sua tessera dalle vicine.
-
-     `grid-auto-rows: 1fr` fa il passo che mancava: rende uguali anche le RIGHE
-     fra loro. Senza, la prima fila veniva 430px, la seconda 453 e la terza
-     442, perche' ognuna si adattava alla bio piu' lunga che conteneva, e la
-     griglia sembrava storta pur essendo allineata riga per riga. */
-  align-items: stretch;
-  grid-auto-rows: 1fr;
-}
-
-.item {
-  display: flex;
-}
-
-/* =========================================================================
-   3. LA CARD
-   ====================================================================== */
-
-.card {
-  /* `relative` perché il link del nome stende su tutta la tessera uno
-     pseudo-elemento in `absolute`: è quello a rendere cliccabile anche la
-     foto e la bio. Vedi .nameLink::after. */
-  position: relative;
-
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  /* Niente gap: la foto sta attaccata al bordo e i distacchi fra i blocchi di
-     testo li danno i loro margini. Un gap qui aprirebbe una fessura fra la
-     banda e il bordo della tessera. */
-  gap: 0;
-
-  inline-size: 100%;
-  /* NIENTE aspect-ratio qui, e la ragione l'ho vista misurando.
-     Con `aspect-ratio: 1/1` le tessere venivano 279x279 e sembravano perfette,
-     ma il contenuto ne serviva 303: i link social finivano DISEGNATI FUORI
-     dalla scatola, sopra le tessere vicine. Un quadrato che taglia il
-     contenuto non e' ordine, e' un difetto piu' difficile da vedere.
-     L'uniformita' la da' `grid-auto-rows: 1fr` sulla griglia: tutte le tessere
-     prendono l'altezza della piu' alta, quindi restano identiche fra loro e
-     nulla sporge. La proporzione che ne esce e' vicina al quadrato perche' la
-     bio e' tagliata a tre righe. */
-  block-size: 100%;
-
-  /* Nessun padding sulla card: la foto e' una banda che deve arrivare fino ai
-     bordi. Il respiro lo danno i blocchi di testo, che hanno il loro. */
-  padding: 0;
-  overflow: hidden;
-  /* Bordo tenue PIU' ombra, non bordo marcato: su foglio chiaro e' l'ombra a
-     dire che la tessera e' un oggetto posato, e il filetto serve solo a
-     chiuderne il contorno. Un bordo forte con l'ombra sotto fa sembrare la
-     tessera un francobollo incollato. */
-  border: var(--border-soft);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-2);
-  background-color: var(--surface);
-  transition: border-color var(--transition), box-shadow var(--transition),
-    transform var(--transition);
-}
-
-.card:hover {
-  border-color: var(--line);
-  box-shadow: var(--shadow-3);
-  transform: translateY(-2px);
-}
-
-/* Il proprio profilo si riconosce dal bordo coral: un segno, non solo un
-   colore di sfondo appena diverso. */
-.cardMe {
-  border: var(--border-coral);
-  /* --radius-lg come tutte le altre tessere, NON la pillola: la pillola vale
-     per le etichette, e su una scheda alta 400px un raggio da 999px la
-     trasforma in un ovale. */
-  border-radius: var(--radius-lg);
-}
-
-.head {
-  /* In colonna e non in riga: la foto e' sopra, a piena larghezza, e il nome
-     sta sotto. Prima erano affiancati e la foto era un bollino da 56px, in cui
-     il soggetto non si distingueva. */
-  display: flex;
-  flex-direction: column;
-  inline-size: 100%;
-}
-
-/* Il testo della tessera, tutto quello che sta sotto la foto.
-
-   `.body` NON va in questo elenco, ed e' un errore facile perche' il nome
-   sembra quello del corpo della tessera: `.body` e' invece la <section> di
-   TUTTA la pagina (vedi la regola in cima al file). Includendola, la sezione
-   prendeva 24px di rientro per lato sopra a quelli che il .container ha gia',
-   e la griglia perdeva 48px di larghezza su ogni schermo: su un telefono da
-   390px le tessere venivano 301px invece di 342. Dentro la tessera non
-   esiste nessun elemento con questa classe. */
-.identity,
-.bio,
-.bioEmpty,
-.more,
-.socials {
-  padding-inline: var(--space-5);
-}
-
-.identity {
-  padding-block-start: var(--space-4);
-}
-
-.identity {
-  /* min-width: 0 su un figlio flex è ciò che permette al testo di andare a
-     capo invece di allargare la card: senza, un nome lungo sfonda. */
-  min-width: 0;
-}
-
-.name {
-  font-size: var(--step-1);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-/* --- il nome è il link, e il link è tutta la tessera --------------------- */
-
-.nameLink {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Lo pseudo-elemento steso: un rettangolo trasparente sopra tutta la tessera,
-   così il tocco funziona anche sulla foto e sulla bio. È la tecnica che tiene
-   UN SOLO link nell'albero di accessibilità invece di rendere cliccabile un
-   <div>, che non si raggiunge col tab e non si apre in una scheda nuova.
-
-   z-index NON serve qui: essendo posizionato si disegna già sopra i contenuti
-   nel flusso. Serve invece ai social, che devono restare sopra di lui. */
-.nameLink::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.nameLink:hover {
-  color: var(--coral-dark);
-}
-
-/* L'anello di focus sul nome sarebbe un rettangolo intorno a due parole in
-   mezzo alla tessera: si vede meglio se lo prende la tessera intera, che è
-   anche l'area che il link attiva davvero. */
-.nameLink:focus-visible {
-  outline: none;
-}
-
-.card:has(.nameLink:focus-visible) {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* Ripiego per i browser senza :has() (Safari prima della 15.4): l'anello
-   torna sul nome. Meno bello, ma il focus non sparisce mai, che è la cosa
-   che conta. */
-@supports not selector(:has(a)) {
-  .nameLink:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-offset);
-  }
-}
-
-.badge {
-  display: inline-block;
-  margin-top: var(--space-1);
-  padding: 0 var(--space-2);
-  border: var(--border-coral);
-  border-radius: var(--radius-pill);
-  background-color: var(--coral-soft);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  /* Stretta, perche' due parole in maiuscolo spaziato NON stanno su una riga
-     in una tessera da 132px: "ORGANIZZA ROMA" ne chiede 138 e a 320px lo
-     spazio utile e' 96. Con l'interlinea del testo normale le due righe
-     sembrano un errore di impaginazione; strette sembrano quello che sono,
-     un'etichetta di due parole. Vale anche per "IL TUO PROFILO", che era
-     gia' su due righe prima che esistessero i referenti. */
-  line-height: 1.35;
-}
-
-.bio {
-  margin: var(--space-3) 0 0;
-  line-height: var(--lh-relaxed);
-  color: var(--ink);
-  /* I ritorni a capo scritti dall'utente contano anche qui. */
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-
-  /* NIENTE `flex: 1 1 auto` qui, e la ragione e' che rompeva il taglio a due
-     righe: -webkit-line-clamp mette i puntini alla riga indicata, ma se la
-     scatola e' PIU' ALTA di due righe le righe successive restano visibili
-     lo stesso. Con la bio che si allargava a riempire lo spazio libero si
-     vedeva "faccio video e ..." e poi il testo che continuava sotto: i
-     puntini in mezzo alla frase, che sembrano un errore di stampa.
-     A spingere i social in fondo basta il loro `margin-block-start: auto`,
-     che c'era gia': quel flex non serviva a niente. */
-
-  /* Tagliata a un numero fisso di righe, con i puntini. Il testo intero resta
-     nel DOM: si nasconde, non si tronca, quindi la ricerca del browser lo
-     trova comunque e il bottone "Mostra tutto" lo rivela per intero. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  /* Tre righe e non quattro: e' il numero che tiene la tessera vicina al
-     quadrato senza far sporgere i social. Cambiandolo cambia la proporzione di
-     tutta la griglia, perche' l'altezza comune si adatta alla piu' alta. */
-  /* Due righe: con la banda quadrata in cima lo spazio per il testo si e'
-     dimezzato, e tre righe rendevano la tessera troppo alta rispetto alla
-     foto. Il testo intero resta nel DOM e "Mostra tutto" lo apre. */
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-.bioEmpty {
-  margin: 0;
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
-  font-style: italic;
-}
-
-/* L'invito ad aprire il profilo. Coral e sottolineato: deve leggersi come
-   l'azione della tessera, non come una didascalia. Il tocco lo raccoglie
-   comunque il rettangolo steso del link, quindi qui non serve nessun
-   bersaglio: e' testo. */
-.more {
-  margin: var(--space-3) 0 0;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--coral-text);
-}
-
-.card:hover .more {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-/* =========================================================================
-   4. SOCIAL
-   ====================================================================== */
-
-.socials {
-  list-style: none;
-  /* auto in cima: spinge i social in fondo alla tessera, cosi' su tutte le
-     card stanno alla stessa altezza invece di seguire la lunghezza della bio. */
-  margin: auto 0 0;
-
-  /* Sopra il rettangolo steso del link del nome, altrimenti il tocco su una
-     pill aprirebbe il profilo invece del social. Basta essere posizionati e
-     avere uno z-index: sono l'unica eccezione all'area cliccabile. */
-  position: relative;
-  z-index: var(--z-base);
-
-  /* `padding-block` e non la coppia `padding-block-end` + `padding: 0`: quella
-     era scritta in quest'ordine, e la scorciatoia dopo la proprieta' specifica
-     azzerava sia il rientro in fondo sia il padding-inline che .socials prende
-     dalla regola condivisa qui sopra. Le pill finivano appiccicate al bordo
-     della tessera, in basso e a sinistra. Toccando solo l'asse di blocco il
-     rientro laterale resta quello condiviso. */
-  padding-block: 0 var(--space-5);
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.social {
-  display: inline-flex;
+  grid-template-columns: minmax(7rem, 132px) minmax(0, 1fr);
+  grid-template-areas: 'disegno info';
   align-items: center;
-  gap: var(--space-2);
-
-  /* 44px pieni di bersaglio: sono i link più piccoli della pagina e stanno
-     uno accanto all'altro, cioè il caso in cui sbagliare tocco è più facile. */
-  min-height: 2.75rem;
-  padding-inline: var(--space-3);
-
+  gap: var(--space-4);
+  margin-block-start: var(--space-5);
+  padding: var(--space-4);
   border: var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.mappaInfo {
+  grid-area: info;
+  display: grid;
+  gap: 10px;
+}
+
+.mappaDisegno {
+  grid-area: disegno;
+}
+
+/* La legenda sul telefono non ci sta: i colori si capiscono dai numeri
+   accanto, e il dettaglio lo dice il fumetto. */
+.mappaDisegno ul {
+  display: none;
+}
+
+.mappaTitolo {
   color: var(--ink);
-  text-decoration: none;
-  font-size: var(--step--1);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.numeriScheda {
+  display: grid;
+  gap: 10px;
+}
+
+.mappaSuggerimento {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-medium);
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  line-height: 1.3;
 }
 
-.social:hover {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.social:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.icon {
-  inline-size: 1em;
-  block-size: 1em;
-  font-size: var(--step-0);
-  flex: 0 0 auto;
-}
-
-/* =========================================================================
-   5. STATI
-   ====================================================================== */
-
-/* Lo scheletro ricalca la card vera, stesso bordo, stesso padding, stesso
-   ordine di blocchi, così quando i dati arrivano nulla si sposta. */
-/* Stessa forma della tessera vera: banda quadrata in cima, nessun rientro
-   sulla scatola, il testo con il suo. `overflow: hidden` come la tessera, cosi'
-   niente puo' sporgere e portarsi via la pagina. */
-.ghost {
-  display: flex;
-  flex-direction: column;
-
-  inline-size: 100%;
-  block-size: 100%;
-  border: var(--border);
-  background-color: var(--surface);
-  overflow: hidden;
-}
-
-.ghostPhoto {
-  aspect-ratio: 1 / 1;
-}
-
-.ghostText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-5);
-}
-
-/* Sempre presente nel DOM (vedi il commento nel JSX): se comparisse solo
-   durante il caricamento, il cambiamento non verrebbe annunciato. */
-.srStatus {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  padding-inline: var(--space-6);
-
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-
-  color: var(--bg);
-  background-color: var(--ink);
-  border: 2px solid var(--ink);
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.cta:hover {
-  background-color: var(--coral-dark);
-  border-color: var(--coral-dark);
-}
-
-/* Fondo scuro: serve l'anello chiaro, quello coral scuro ci sparirebbe sopra. */
-.cta:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
-}
-
-.notice {
-  padding: var(--space-6);
-  border: var(--border);
-  border-left: 4px solid var(--coral);
-  background-color: var(--surface);
-}
-
-.noticeTitle {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step-1);
-  font-weight: var(--weight-semibold);
-}
-
-.noticeText {
-  max-width: var(--measure);
-  margin: 0;
-  color: var(--muted);
-  line-height: var(--lh-relaxed);
-}
-
-.noticeText + .noticeText {
-  margin-top: var(--space-3);
-}
-
-/* =========================================================================
-   6. GRUPPI (chi organizza / i membri)
-   ====================================================================== */
-
-.group + .group {
-  margin-block-start: clamp(var(--space-8), 8vw, var(--space-10));
-  padding-block-start: clamp(var(--space-7), 7vw, var(--space-9));
-  border-block-start: var(--border);
-}
-
-.groupHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-4);
-  margin-block-end: var(--space-5);
-}
-
-.groupTitle {
-  font-size: var(--step-2);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
-  margin: 0;
-}
-
-.groupNote {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  /* Su schermo stretto la nota va sotto al titolo invece di stringerlo. */
-  flex: 1 1 18ch;
-}
-
-/* Chi organizza si distingue SOLLEVANDOSI di piu', non con un bordo pieno.
-   Il bordo da 2px era il trattamento giusto quando le tessere non avevano
-   ombra e il contorno era l'unico mezzo disponibile; ora e' la cosa piu' dura
-   della pagina e combatte con la foto che ha dentro. Il distintivo
-   "ORGANIZZA" dice gia' la stessa cosa a parole, quindi il bordo era anche
-   ridondante. Il coral resta al proprio profilo. */
-.cardAdmin {
-  box-shadow: var(--shadow-3);
-}
-
-.badgeAdmin {
-  border: var(--border);
-  background-color: var(--surface-sunken);
-}
-
-/* Provenienza, sotto al nome. Piccola e attenuata: è un contesto, non il
-   contenuto della card. */
-.place {
-  margin: var(--space-1) 0 0;
-  font-size: var(--step--1);
-  color: var(--muted);
-  letter-spacing: var(--ls-wide);
-  overflow-wrap: anywhere;
-}
-
-/* =========================================================================
-   7. CONTATORE
-   ====================================================================== */
-
-.tally {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin-top: clamp(var(--space-6), 6vw, var(--space-8));
-}
-
-.tallyNumber {
-  font-size: var(--step-6);
-  font-weight: var(--weight-black);
-  line-height: 1;
-  letter-spacing: var(--ls-display);
-  color: var(--coral-dark);
-  /* Le cifre a larghezza fissa: quando il numero cambia (da 9 a 10, da 99 a
-     100) l'etichetta accanto non salta di lato. */
-  font-variant-numeric: tabular-nums;
-}
-
-.tallyLabel {
-  font-size: var(--step-1);
-  font-weight: var(--weight-medium);
-  color: var(--muted);
-  text-wrap: balance;
-}
-
-/* Seconda riga del sommario: stesso stile della prima ma staccata, così le due
-   idee restano distinte a qualsiasi larghezza. */
-.leadSecond {
-  max-width: var(--measure);
-  margin-top: var(--space-3);
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
-  text-wrap: pretty;
-}
-
-/* Il wrapper della rivelazione dentro il <li>: deve occupare tutta la cella
-   della griglia, altrimenti la card si restringe al proprio contenuto e
-   l'allineamento salta. */
-.reveal {
-  display: flex;
-  width: 100%;
-  /* Deve riempire la cella in ALTEZZA, non solo in larghezza: senza, la card
-     dentro non ha da chi ereditare il 100% e la griglia a righe uguali non
-     serve a niente. */
-  height: 100%;
-}
-
-/* =========================================================================
-   7. TELEFONO: DUE TESSERE PER RIGA
-
-   La griglia usa auto-fill con 15rem di colonna minima, e 15rem su un telefono
-   non ci stanno due volte (a 390px lo spazio utile e' 342px): usciva UNA
-   tessera per riga, e con la banda della foto in cima alta quanto la tessera
-   e' larga faceva 600px, cioe' quasi uno schermo per profilo. La vetrina si
-   guardava un membro alla volta.
-
-   Le soglie sono due, ognuna misurata su dove un pezzo smette di starci:
-
-     768px  due colonne fisse al posto della griglia automatica
-     480px  i rientri interni scendono a 16px e le pill social perdono
-            l'etichetta, che con la tessera a 132px non ci sta piu'
-
-   Sul disegno di questa vetrina NON serve altro: la testata e' gia' in
-   colonna (la foto e' una banda, non un bollino accanto al nome) e la bio e'
-   gia' tagliata dal CSS. Erano le due cose che sul disegno precedente
-   andavano sistemate a mano.
-   ====================================================================== */
-
-@media (max-width: 47.9375rem) {
-  .grid {
-    /* `minmax(0, 1fr)` e non `1fr` secco: 1fr non scende sotto il contenuto
-       minimo, e un nome lungo allargherebbe la colonna oltre il bordo dello
-       schermo invece di andare a capo. */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
+@media (min-width: 60rem) {
+  .apertura {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) 330px;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-8);
+    padding-block-start: var(--space-9);
   }
 
-  /* ======================================================================
-     TIPOGRAFIA DELLA TESSERA STRETTA
-
-     Due colonne su un telefono vogliono dire tessere da circa 167px, meno
-     della metà di quelle su computer. I corpi del testo però erano rimasti
-     quelli larghi, e il risultato si vedeva: il nome occupava due righe, la
-     bio si fermava dopo tre parole con i puntini in mezzo a una frase, e
-     "Leggi il profilo" andava a capo spezzato in due.
-
-     Non è una questione di gusto ma di conto: a 167px con 16px di padding
-     per lato restano 135px di testo, e sedici lettere maiuscole a 15px con
-     la spaziatura larga ne chiedono circa 137. Mancavano due pixel, ed è
-     per questo che andava a capo.
-
-     I valori qui sotto sono stati verificati misurando le righe vere nel
-     browser, non a occhio: il criterio è che il nome stia su una riga per i
-     nomi normali e "Leggi il profilo" non vada mai a capo.
-     ====================================================================== */
-
-  .name {
-    font-size: var(--step-0);
+  .lead {
+    margin-block-start: 20px;
+    color: var(--ink);
+    font-size: var(--text-body-l);
+    line-height: 1.5;
+    letter-spacing: var(--ls-tight);
   }
 
-  .place,
-  .badge,
-  .more {
-    font-size: 0.75rem;
+  .leadSecondo {
+    display: block;
+    margin-block-start: 20px;
+    color: var(--ink-2);
+    font-size: var(--text-body-m);
+    line-height: 1.53;
   }
 
-  /* Spaziatura ridotta e non `--ls-wide`: su sedici lettere maiuscole quella
-     larga da sola vale otto pixel, ed erano esattamente quelli che mancavano.
-     Non azzerata del tutto perché un maiuscoletto senza aria si legge peggio:
-     0.03em costa tre pixel invece di otto e l'aspetto resta quello. */
-  .more {
-    letter-spacing: 0.03em;
+  .numeriApertura {
+    display: flex;
+    gap: var(--space-8);
+    margin-block-start: var(--space-8);
   }
 
-  .bio,
-  .bioEmpty {
-    font-size: 0.8125rem;
+  .numeriApertura .numeroVoce {
+    flex-direction: column;
+    gap: 2px;
   }
 
-  /* Tre righe invece di due: il testo ora è più piccolo, quindi tre righe
-     occupano meno spazio di quanto ne occupassero due prima, e una bio
-     tagliata a tre parole non dice niente di nessuno. */
-  .bio {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-}
-
-
-@media (max-width: 30rem) {
-  .identity,
-  .bio,
-  .bioEmpty,
-  .more,
-  .socials {
-    padding-inline: var(--space-4);
+  .numeriApertura .numero {
+    font-size: var(--text-number-l);
+    font-weight: var(--weight-black);
+    line-height: 1;
   }
 
-  /* Padding laterale ridotto SOLO qui, e serve a un conto preciso: tre pill
-     da 44px chiedono 132px, piu' due gap da 4px fanno 140. In una tessera da
-     160px, con 16px di padding per lato ne restavano 128 e la terza andava a
-     capo. Con 8px lo spazio disponibile veniva 140 e il fabbisogno 140:
-     ESATTAMENTE uguale, e con le larghezze frazionarie di una griglia a 1fr
-     il flex andava a capo comunque. Da qui 4px per lato, che lasciano 148
-     contro 140: otto pixel di margine vero. I bersagli restano di 44px.
-     L'alternativa era rimpicciolire le pill a 40px, ma sarebbe stato un passo
-     indietro sull'accessibilita' per guadagnare spazio che si poteva prendere
-     dal padding. E siccome le tessere hanno tutte la stessa altezza, quella
-     riga in piu' costava 44px a TUTTE, non solo a chi ha tre social. */
-  .socials {
-    padding-inline: var(--space-1);
-    padding-block-end: var(--space-4);
-    gap: var(--space-1);
+  .mappaBlocco {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
-  .ghostText {
-    padding: var(--space-4) var(--space-4) var(--space-4);
+  .mappaInfo {
+    margin-block-end: var(--space-4);
   }
 
-  .name {
-    font-size: var(--step-0);
-  }
-
-  /* Il distintivo e' maiuscolo e spaziato: "IL TUO PROFILO" a corpo pieno
-     riempie da solo tutta la larghezza della tessera. */
-  .badge {
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-  }
-
-  /* Le pill diventano SOLA ICONA. Con l'etichetta ce ne sta una per riga, e
-     tre social occupavano piu' spazio della bio.
-     Il nome del social non si perde: sta nell'aria-label del link, che c'e'
-     gia' e lo cita per esteso. La WCAG 2.5.3 (Label in Name) chiede che il
-     testo VISIBILE sia contenuto nel nome accessibile: senza testo visibile il
-     criterio non si applica, e il bersaglio resta di 44px. */
-  .social span {
+  .numeriScheda,
+  .mappaSuggerimento {
     display: none;
   }
 
-  .social {
-    /* Quadrata come il bersaglio minimo, cosi' tre pill stanno in una riga. */
-    inline-size: 2.75rem;
-    justify-content: center;
-    padding-inline: 0;
+  .mappaDisegno ul {
+    display: grid;
   }
 }
 
+/* -------------------------------------------------------------------------
+   FILTRI
+   Sul telefono una riga sola che scorre col dito fino al bordo dello
+   schermo; dal tablet in su vanno a capo, con l'etichetta sopra.
+   ---------------------------------------------------------------------- */
 
-/* NOTA SULL'ORDINE: questo blocco sta in fondo apposta. Le media query qui
-   sopra hanno la stessa specificita', quindi a parita' vince l'ultima scritta
-   e non la piu' stretta. Messo prima di quella a 30rem veniva annullato da
-   lei, in silenzio: il CSS era giusto e non faceva niente. */
-/* Schermi molto stretti (iPhone SE di prima generazione e simili, 320px).
-   Li' la tessera scende a 132px e restano 96px di testo, mentre "Leggi il
-   profilo" ne chiede 108: misurati, non stimati. Si recuperano riducendo il
-   padding di 4px per lato e il corpo di un pixel, che insieme valgono 17px e
-   lasciano un margine vero invece di un pareggio al limite. */
-@media (max-width: 20.5rem) {
-  .more {
-    padding-inline: var(--space-3);
-    font-size: 0.6875rem;
+.filtri {
+  padding-block-start: 20px;
+}
+
+/* L'etichetta sul telefono si nasconde alla vista ma resta il nome del
+   gruppo di bottoni per chi usa uno screen reader. */
+.filtriTitolo {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filtriRiga {
+  display: flex;
+  gap: var(--space-2);
+  margin: -4px calc(-1 * var(--container-pad));
+  padding: 4px var(--container-pad);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.filtriRiga::-webkit-scrollbar {
+  display: none;
+}
+
+.filtro {
+  composes: ui-filtro from global;
+  flex: none;
+}
+
+.conta {
+  composes: ui-conta from global;
+}
+
+@media (min-width: 48rem) {
+  .filtri {
+    padding-block-start: var(--space-8);
   }
+
+  .filtriTitolo {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    margin-block-end: var(--space-3);
+    color: var(--ink-2);
+    font-size: var(--text-ui-s);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+  }
+
+  .filtriRiga {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   I GRUPPI: CHI ORGANIZZA, I MEMBRI
+   ---------------------------------------------------------------------- */
+
+.gruppo {
+  padding-block-start: var(--space-9);
+}
+
+/* "I membri" sotto "Chi organizza" prende un po' piu' d'aria: sono due
+   elenchi diversi, e dal computer in su devono leggersi come due blocchi
+   (40px sul telefono come il primo, 72 sul computer invece di 64). */
+.gruppo + .gruppo {
+  padding-block-start: clamp(2.5rem, 1.796rem + 3.005vw, 4.5rem);
+}
+
+.gruppoTesta {
+  margin-block-end: var(--space-3);
+}
+
+.gruppoTestaRiga {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.gruppoTitolo {
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: var(--ls-heading);
+}
+
+.gruppoNota {
+  display: none;
+}
+
+.gruppoConta {
+  flex: none;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+/* Sul telefono un elenco di righe, ognuna col suo filetto sopra (lo mette
+   la scheda in modalita' riga); dal tablet in su una griglia di schede. */
+.griglia {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.altri {
+  margin-block-start: var(--space-3);
+  text-align: center;
+}
+
+.altriBottone {
+  composes: ui-bottone ui-secondario ui-pieno from global;
+}
+
+.altriConta {
+  margin-block-start: 10px;
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+@media (min-width: 48rem) {
+  .gruppoTesta {
+    margin-block-end: var(--space-5);
+  }
+
+  .gruppoNota {
+    display: block;
+    margin-block-start: 6px;
+    color: var(--ink-2);
+    font-size: var(--text-body-s);
+    line-height: 1.47;
+  }
+
+  .griglia {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7) var(--space-5);
+  }
+
+  .altri {
+    margin-block-start: var(--space-7);
+  }
+
+  .altriBottone {
+    inline-size: auto;
+  }
+}
+
+@media (min-width: 60rem) {
+  .griglia {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* -------------------------------------------------------------------------
+   CARICAMENTO, ERRORE, VUOTO
+   Le schede fantasma hanno la forma di quelle vere, righe sul telefono e
+   schede dal tablet in su: all'arrivo dei dati la pagina non salta.
+   ---------------------------------------------------------------------- */
+
+.grigliaCarica {
+  padding-block-start: var(--space-9);
+}
+
+.fantasma {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-block: var(--space-4);
+  border-block-start: var(--border);
+}
+
+.fantasmaFoto {
+  display: block;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: 50%;
+  background-color: var(--sunken);
+}
+
+.fantasmaTesto {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fantasmaRiga {
+  display: block;
+  inline-size: 70%;
+  block-size: 0.875rem;
+  border-radius: var(--radius-xs);
+  background-color: var(--sunken);
+}
+
+.fantasmaCorta {
+  inline-size: 40%;
+}
+
+@media (min-width: 48rem) {
+  .fantasma {
+    grid-template-columns: none;
+    align-items: start;
+    padding: 0;
+    border: 0;
+  }
+
+  .fantasmaFoto {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+  }
+}
+
+.stato {
+  padding-block-start: var(--space-9);
+}
+
+.avviso {
+  margin-block-start: var(--space-9);
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.avvisoTitolo {
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.37;
+}
+
+.avvisoTesto {
+  max-inline-size: 40rem;
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+}
+
+.cta {
+  composes: ui-bottone ui-primario from global;
 }

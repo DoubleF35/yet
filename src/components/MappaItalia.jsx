@@ -21,6 +21,9 @@ for (let i = 0; i < MAPPA.puntini.length; i += CAMPI_PUNTINO) {
   )
 }
 
+/** Quante sono le regioni: il "su 20" accanto al numero. */
+export const REGIONI_IN_TUTTO = MAPPA.regioni.length
+
 /* I puntini di ogni regione, disegnati UNA volta. Sono duemilacinquecento
    cerchi che non cambiano mai: quando cambia la regione evidenziata cambia
    solo la classe del <g> che li contiene, e React non li ripercorre. */
@@ -44,24 +47,19 @@ const Strati = memo(function Strati({ classeDi }) {
 })
 
 /**
- * L'Italia a puntini, con una luce dove c'è qualcuno di YET.
+ * Dove stanno i membri sulla mappa: i posti, le persone per regione, quante
+ * città e quante regioni.
  *
- * Ogni puntino coral è un posto da cui viene almeno una persona, e toccarlo
- * filtra la vetrina su quel posto: la mappa è anche un modo di navigare, non
- * solo un'illustrazione. Le regioni con qualcuno dentro sono più scure, e
- * passandoci sopra si legge il nome e quante persone ci sono.
+ * Sta fuori dal disegno perché i numeri servono anche alla pagina, che li
+ * scrive in cima ("15 città, 10 regioni su 20"). Il dizionario dei comuni
+ * arriva a parte e dopo: finché manca, il risultato è null.
  *
- * @param membri       i profili caricati ([] finché non arrivano)
- * @param pronto       se i profili sono arrivati: prima la mappa è solo il disegno
- * @param citta        tutte le città dei membri, per sapere quale filtro apre un puntino
- * @param cittaScelta  la chiave della città filtrata adesso, o ''
- * @param onScegli     riceve la chiave da filtrare, o '' per tornare a "Tutti"
+ * @param membri i profili caricati ([] finché non arrivano)
+ * @param pronto se i profili sono arrivati
+ * @param citta  tutte le città dei membri, per sapere quale filtro apre un posto
  */
-export default function MappaItalia({ membri, pronto, citta, cittaScelta, onScegli }) {
-  const { t } = useI18n()
+export function useLuoghi(membri, pronto, citta) {
   const [comuni, setComuni] = useState(null)
-  const [sopra, setSopra] = useState(null)
-  const svgRef = useRef(null)
 
   useEffect(() => {
     let vivo = true
@@ -76,10 +74,34 @@ export default function MappaItalia({ membri, pronto, citta, cittaScelta, onSceg
     }
   }, [])
 
-  const luoghi = useMemo(
+  return useMemo(
     () => (pronto && comuni ? luoghiDeiMembri(membri, comuni, citta) : null),
     [pronto, comuni, membri, citta],
   )
+}
+
+/**
+ * L'Italia a puntini, con una luce dove c'è qualcuno di YET.
+ *
+ * Ogni puntino coral è un posto da cui viene almeno una persona, e toccarlo
+ * filtra la vetrina su quel posto: la mappa è anche un modo di navigare, non
+ * solo un'illustrazione. Le regioni con qualcuno dentro sono più scure.
+ *
+ * IL FUMETTO. Passando sopra un posto o una regione compare accanto un
+ * fumetto scuro col nome e quante persone ci sono, come in Figma. Prima la
+ * stessa cosa stava in una riga sotto la mappa, lontana da dove guardavi.
+ * Il fumetto è solo per gli occhi: i posti sono bottoni col loro nome
+ * completo, ed è quello che legge uno screen reader.
+ *
+ * @param luoghi       il risultato di useLuoghi, o null finché non c'è
+ * @param cittaScelta  la chiave della città filtrata adesso, o ''
+ * @param onScegli     riceve la chiave da filtrare, o '' per tornare a "Tutti"
+ * @param legenda      se mostrare la legenda sotto (sul telefono non c'è posto)
+ */
+export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = true }) {
+  const { t } = useI18n()
+  const [sopra, setSopra] = useState(null)
+  const svgRef = useRef(null)
 
   const regioneSopra = sopra?.tipo === 'regione' ? sopra.regione : sopra?.punto.regione ?? -1
   const regioneScelta = luoghi?.punti.find((p) => p.filtro && p.filtro === cittaScelta)?.regione ?? -1
@@ -96,6 +118,9 @@ export default function MappaItalia({ membri, pronto, citta, cittaScelta, onSceg
     [luoghi, regioneSopra, regioneScelta],
   )
 
+  /* Sopra una regione il fumetto segue il puntatore, cella per cella. Sopra
+     un posto no: lì comanda il posto (vedi i bottoni sotto), e il movimento
+     del mouse non deve spostargli il fumetto da sotto il naso. */
   const muovi = useCallback((evento) => {
     const svg = svgRef.current
     if (!svg) return
@@ -104,45 +129,37 @@ export default function MappaItalia({ membri, pronto, citta, cittaScelta, onSceg
     const r = Math.floor(((evento.clientY - box.top) / box.height) * MAPPA.righe)
     const regione = REGIONE_DELLA_CELLA.get(c * 1000 + r)
     setSopra((prima) => {
-      if (regione === undefined) return prima?.tipo === 'regione' ? null : prima
-      if (prima?.tipo === 'regione' && prima.regione === regione) return prima
-      return { tipo: 'regione', regione }
+      if (prima?.tipo === 'punto') return prima
+      if (regione === undefined) return null
+      if (prima?.regione === regione && prima.c === c && prima.r === r) return prima
+      return { tipo: 'regione', regione, c, r }
     })
   }, [])
 
   const persone = (n) => t(n === 1 ? 'mappa.personaUna' : 'mappa.personeTante', { n })
 
-  /* La riga sotto la mappa. Dice cosa c'è sotto il puntatore, e quando il
-     puntatore non c'è dice il riassunto: è lo stesso posto, così su telefono,
-     dove il passaggio sopra non esiste, non manca niente di importante. */
-  let didascalia = null
+  let fumetto = null
   if (sopra?.tipo === 'punto') {
-    didascalia = (
-      <>
-        <strong>{sopra.punto.etichetta}</strong> · {persone(sopra.punto.persone)}
-      </>
-    )
+    fumetto = {
+      c: sopra.punto.c,
+      r: sopra.punto.r,
+      titolo: sopra.punto.etichetta,
+      testo: sopra.punto.filtro
+        ? `${persone(sopra.punto.persone)} · ${t('mappa.toccaPerFiltrare')}`
+        : persone(sopra.punto.persone),
+    }
   } else if (sopra?.tipo === 'regione') {
     const n = luoghi?.perRegione[sopra.regione] ?? 0
-    didascalia = (
-      <>
-        <strong>{MAPPA.regioni[sopra.regione]}</strong> ·{' '}
-        {n > 0 ? persone(n) : t('mappa.ancoraNessuno')}
-      </>
-    )
-  } else if (luoghi) {
-    didascalia = (
-      <>
-        {t(luoghi.citta === 1 ? 'mappa.cittaUna' : 'mappa.cittaTante', { n: luoghi.citta })}{' '}
-        {t('mappa.regioni', { n: luoghi.regioni, totale: MAPPA.regioni.length })}
-        {luoghi.fuori > 0 ? ` ${t('mappa.fuori', { n: luoghi.fuori })}` : ''}
-      </>
-    )
+    fumetto = {
+      c: sopra.c,
+      r: sopra.r,
+      titolo: MAPPA.regioni[sopra.regione],
+      testo: n > 0 ? persone(n) : t('mappa.ancoraNessuno'),
+    }
   }
 
   return (
-    <figure className={s.mappa}>
-      <p className={s.titolo}>{t('mappa.titolo')}</p>
+    <div className={s.mappa}>
       <div
         className={s.tela}
         style={{ aspectRatio: `${MAPPA.colonne} / ${MAPPA.righe}` }}
@@ -190,13 +207,26 @@ export default function MappaItalia({ membri, pronto, citta, cittaScelta, onSceg
             </button>
           )
         })}
+
+        {fumetto && (
+          <div
+            className={s.fumetto}
+            /* A sinistra del punto se il punto sta nella meta' destra, e
+               viceversa: cosi' non esce mai dal bordo della colonna. */
+            data-lato={fumetto.c / MAPPA.colonne > 0.5 ? 'sinistra' : 'destra'}
+            style={{
+              left: `${((fumetto.c + 0.5) / MAPPA.colonne) * 100}%`,
+              top: `${((fumetto.r + 0.5) / MAPPA.righe) * 100}%`,
+            }}
+            aria-hidden="true"
+          >
+            <strong className={s.fumettoTitolo}>{fumetto.titolo}</strong>
+            <span className={s.fumettoTesto}>{fumetto.testo}</span>
+          </div>
+        )}
       </div>
 
-      <figcaption className={s.didascalia}>
-        {/* Sempre presente e sempre di una riga: se comparisse solo a dati
-            arrivati, o cambiasse altezza passando sopra le regioni, la pagina
-            sotto sobbalzerebbe a ogni movimento del mouse. */}
-        <p className={s.riga}>{didascalia ?? ' '}</p>
+      {legenda && (
         <ul className={s.legenda}>
           <li>
             <span className={`${s.segno} ${s.segnoPosto}`} aria-hidden="true" />
@@ -211,7 +241,7 @@ export default function MappaItalia({ membri, pronto, citta, cittaScelta, onSceg
             {t('mappa.legendaVuota')}
           </li>
         </ul>
-      </figcaption>
-    </figure>
+      )}
+    </div>
   )
 }

@@ -1,0 +1,135 @@
+/* La scheda di una persona. Due forme dallo stesso markup:
+
+   - SCHEDA: foto quadrata sopra, e sotto nome, citta', ruolo, bio. L'ordine
+     lo da' `order`: nel markup il ruolo sta accanto al nome, perche' nella
+     riga del telefono gli sta accanto davvero.
+   - RIGA (con .riga, sotto i 48rem): il bollino da 72 a sinistra, il testo,
+     la freccia. */
+
+.scheda {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.scheda:hover {
+  color: var(--ink);
+}
+
+.scheda:hover .nome {
+  color: var(--coral-ink);
+}
+
+.foto {
+  --avatar-fill-font: 2.75rem;
+
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+}
+
+.testo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* Nella scheda l'intestazione si scioglie: nome e ruolo diventano voci della
+   colonna come le altre, e `order` li rimette nella sequenza della tavola. */
+.intestazione {
+  display: contents;
+}
+
+.nome {
+  order: 1;
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.37;
+  letter-spacing: var(--ls-heading);
+  transition: color var(--transition-fast);
+}
+
+.dove {
+  order: 2;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.etichetta {
+  composes: ui-etichetta from global;
+  order: 3;
+  margin-block: 2px;
+}
+
+.etichettaTua {
+  composes: ui-tono-coral from global;
+}
+
+/* Due righe al massimo: la presentazione intera sta nel profilo. */
+.bio {
+  order: 4;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.freccia {
+  display: none;
+}
+
+/* --- la riga, sul telefono ----------------------------------------------- */
+
+@media (max-width: 47.99rem) {
+  .riga {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 14px;
+    padding-block: var(--space-4);
+    border-block-start: var(--border);
+    border-radius: 0;
+  }
+
+  .riga .foto {
+    --avatar-fill-font: 1.5rem;
+
+    inline-size: 72px;
+    block-size: 72px;
+    border-radius: 50%;
+  }
+
+  .riga .intestazione {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .riga .nome {
+    font-size: var(--text-ui-m);
+    line-height: 1.25;
+    letter-spacing: var(--ls-tight);
+  }
+
+  .riga .etichetta {
+    margin-block: 0;
+  }
+
+  .riga .freccia {
+    display: block;
+    color: var(--ink-3);
+  }
+}
