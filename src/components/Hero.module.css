@@ -1,6 +1,6 @@
 /* L'apertura della home. Misure dalla tavola Figma: titolo in Display/XL,
-   la riga d'introduzione in Body/L, i bottoni grandi, il contatore a destra
-   allineato in basso. */
+   la riga d'introduzione in Body/L, i bottoni grandi. Dal computer a destra
+   la mappa e sotto il contatore, appoggiati in basso come i bottoni. */
 
 .apertura {
   padding-block-start: var(--space-6);
@@ -14,9 +14,7 @@
   letter-spacing: -0.04em;
 }
 
-.sotto {
-  display: grid;
-  gap: var(--space-5);
+.testo {
   margin-block-start: var(--space-5);
 }
 
@@ -41,13 +39,20 @@
   composes: ui-bottone ui-secondario from global;
 }
 
-/* --- il contatore -------------------------------------------------------- */
+/* --- a destra: la mappa e il contatore ----------------------------------- */
+
+/* Sul telefono qui c'e' solo il contatore, sotto i bottoni. */
+.lato {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+}
 
 .contatore {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  justify-self: start;
   border-radius: var(--radius-sm);
   color: var(--ink-2);
   text-decoration: none;
@@ -57,6 +62,11 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.contatore:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .volti {
@@ -118,17 +128,46 @@
     padding-block-start: 56px;
   }
 
-  .sotto {
-    grid-template-columns: minmax(0, 35rem) auto;
-    justify-content: space-between;
-    align-items: end;
+  /* Due colonne. A sinistra il titolo e sotto il testo; a destra una colonna
+     sola, alta quanto le due righe e appoggiata in basso, cosi' il contatore
+     finisce alla stessa altezza dei bottoni e la mappa sale accanto al
+     titolo, dove prima c'era il vuoto. */
+  .griglia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'titolo lato'
+      'testo  lato';
+    column-gap: clamp(2rem, 8vw - 2.75rem, 6rem);
+  }
+
+  .titolo {
+    grid-area: titolo;
+  }
+
+  .testo {
+    grid-area: testo;
     margin-block-start: var(--space-7);
+  }
+
+  .lato {
+    grid-area: lato;
+    align-self: end;
+    justify-items: end;
+    margin-block-start: 0;
+  }
+
+  /* La larghezza la decide la colonna; l'altezza viene dalle proporzioni
+     dell'Italia. Su 1440 sono 384 x 454: con il contatore sotto arriva a
+     filo del titolo, senza superare titolo e testo messi insieme, quindi la
+     mappa non spinge giu' niente. */
+  .conMappa {
+    inline-size: clamp(16rem, 27vw, 24rem);
   }
 
   .contatore {
     flex-direction: column;
     align-items: flex-end;
-    justify-self: end;
     gap: var(--space-3);
     text-align: end;
   }

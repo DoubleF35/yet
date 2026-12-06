@@ -58,11 +58,15 @@ const Strati = memo(function Strati({ classeDi }) {
  * @param membri i profili caricati ([] finché non arrivano)
  * @param pronto se i profili sono arrivati
  * @param citta  tutte le città dei membri, per sapere quale filtro apre un posto
+ * @param attivo se la mappa si vede: finché è falso il dizionario dei comuni
+ *               (150 kB) non si scarica. La home lo usa, perché la mostra
+ *               solo dal computer.
  */
-export function useLuoghi(membri, pronto, citta) {
+export function useLuoghi(membri, pronto, citta, attivo = true) {
   const [comuni, setComuni] = useState(null)
 
   useEffect(() => {
+    if (!attivo) return undefined
     let vivo = true
     caricaComuni()
       .then((dizionario) => vivo && setComuni(dizionario))
@@ -73,7 +77,7 @@ export function useLuoghi(membri, pronto, citta) {
     return () => {
       vivo = false
     }
-  }, [])
+  }, [attivo])
 
   return useMemo(
     () => (pronto && comuni ? luoghiDeiMembri(membri, comuni, citta) : null),
@@ -95,11 +99,17 @@ export function useLuoghi(membri, pronto, citta) {
  * completo, ed è quello che legge uno screen reader.
  *
  * @param luoghi       il risultato di useLuoghi, o null finché non c'è
- * @param cittaScelta  la chiave della città filtrata adesso, o ''
+ * @param cittaScelta  la chiave della città filtrata adesso, o ''. Null
+ *                     quando la mappa non filtra niente ma porta altrove,
+ *                     come nella home: allora i posti sono bottoni semplici
+ *                     e non interruttori, perché non restano mai premuti.
  * @param onScegli     riceve la chiave da filtrare, o '' per tornare a "Tutti"
  * @param legenda      se mostrare la legenda sotto (sul telefono non c'è posto)
+ * @param invito       cosa succede toccando un posto, scritto nel fumetto.
+ *                     Di norma "tocca per filtrare"; la home, che porta alla
+ *                     vetrina, dice un'altra cosa.
  */
-export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = true }) {
+export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = true, invito = null }) {
   const { t } = useI18n()
   const [sopra, setSopra] = useState(null)
   const svgRef = useRef(null)
@@ -146,7 +156,7 @@ export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = t
       r: sopra.punto.r,
       titolo: sopra.punto.etichetta,
       testo: sopra.punto.filtro
-        ? `${persone(sopra.punto.persone)} · ${t('mappa.toccaPerFiltrare')}`
+        ? `${persone(sopra.punto.persone)} · ${invito ?? t('mappa.toccaPerFiltrare')}`
         : persone(sopra.punto.persone),
     }
   } else if (sopra?.tipo === 'regione') {
@@ -193,7 +203,7 @@ export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = t
                 top: `${((punto.r + 0.5) / MAPPA.righe) * 100}%`,
                 '--persone': punto.persone,
               }}
-              aria-pressed={scelto}
+              aria-pressed={cittaScelta === null ? undefined : scelto}
               aria-label={t(scelto ? 'mappa.postoAriaScelto' : 'mappa.postoAria', {
                 citta: punto.etichetta,
                 persone: persone(punto.persone),

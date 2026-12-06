@@ -1,15 +1,24 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { Foto } from '../components/Galleria.jsx'
 import Hero from '../components/Hero.jsx'
 import Icona from '../components/Icona.jsx'
+import MappaItalia, { useLuoghi } from '../components/MappaItalia.jsx'
 import Ospiti from '../components/Ospiti.jsx'
 import Persone from '../components/Persone.jsx'
 import Serate from '../components/Serate.jsx'
 import { EVENTI, eventoDiSlug } from '../config/eventi.js'
+import { conProfiliDelCodice } from '../config/profili.js'
 import gallerie from '../data/gallerie.json'
-import { contaMembriEProfili, formatDate, listenNews, listUsers } from '../lib/db.js'
+import { tutteLeCitta } from '../lib/citta.js'
+import {
+  contaMembriEProfili,
+  formatDate,
+  listenNews,
+  listLuoghiMembri,
+  listUsers,
+} from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { useIncontri } from '../lib/serate.js'
@@ -19,9 +28,9 @@ import s from './Home.module.css'
 /* =========================================================================
    La home, come la tavola "Home" del file Figma.
 
-   Dall'alto: la frase e il contatore, tre foto di una serata vera, quattro
-   numeri, le ultime serate, qualche persona, come si entra, le ultime
-   notizie, chi ci ha ospitato.
+   Dall'alto: la frase con accanto la mappa e il contatore, tre foto di una
+   serata vera, quattro numeri, le ultime serate, qualche persona, come si
+   entra, le ultime notizie, chi ci ha ospitato.
 
    I DATI LI LEGGE TUTTI QUESTA PAGINA, una volta, e li passa giu'. I profili
    servono sia al contatore in cima sia alle schede delle persone: letti in
@@ -51,6 +60,14 @@ const SCHEDE = 4
 
 const NOTIZIE_IN_HOME = 3
 
+/* Da quanto e' largo lo schermo c'e' posto per la mappa accanto al titolo.
+   La stessa soglia del CSS di Hero, dove le colonne diventano due. */
+const LARGO = '(min-width: 60rem)'
+
+/* Un elenco vuoto che resta lo stesso fra un disegno e l'altro: un [] scritto
+   dentro il componente sarebbe nuovo ogni volta e rifarebbe i conti. */
+const NESSUNO = []
+
 /* Le serate che hanno un resoconto. Un incontro del pannello legato a un
    resoconto (meetupId) e' la stessa serata, e non si conta due volte. */
 const LEGATI = new Set(EVENTI.map((e) => e.meetupId).filter(Boolean))
@@ -67,10 +84,13 @@ const OSPITI_DAI_RESOCONTI = [
 
 export default function Home() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const { membri, profili } = useConti()
   const conFoto = useProfiliConFoto()
   const { prossimi, passati } = useIncontri()
   const notizie = useUltimeNotizie()
+  const largo = useLargo()
+  const mappa = useMappaDeiMembri(largo)
 
   const schede = conFoto.slice(0, SCHEDE)
   /* Per il contatore facce diverse da quelle delle schede, se ce ne sono
@@ -81,7 +101,23 @@ export default function Home() {
 
   return (
     <>
-      <Hero membri={membri} volti={volti} />
+      <Hero
+        membri={membri}
+        volti={volti}
+        mappa={
+          largo && !mappa.errore ? (
+            <MappaItalia
+              luoghi={mappa.luoghi}
+              cittaScelta={null}
+              onScegli={(chiave) =>
+                chiave && navigate(`/vetrina?citta=${encodeURIComponent(chiave)}`)
+              }
+              legenda={false}
+              invito={t('mappa.toccaPerVedere')}
+            />
+          ) : null
+        }
+      />
 
       <Mosaico />
 
@@ -322,6 +358,60 @@ function useProfiliConFoto() {
   }, [])
 
   return profili
+}
+
+/** Se lo schermo e' largo abbastanza per la mappa accanto al titolo. */
+function useLargo() {
+  const [largo, setLargo] = useState(() => window.matchMedia?.(LARGO).matches ?? false)
+
+  useEffect(() => {
+    const media = window.matchMedia?.(LARGO)
+    if (!media) return undefined
+    const cambia = () => setLargo(media.matches)
+    media.addEventListener('change', cambia)
+    return () => media.removeEventListener('change', cambia)
+  }, [])
+
+  return largo
+}
+
+/**
+ * Da dove vengono i membri, per la mappa accanto al titolo.
+ *
+ * Solo le citta', non i profili interi: quelli hanno la foto dentro, e
+ * leggerli tutti per accendere dei puntini peserebbe megabyte (vedi
+ * listLuoghiMembri). E solo quando la mappa si vede, cioe' dal computer: sul
+ * telefono non si scarica niente. Letti una volta restano, anche se la
+ * finestra si stringe e poi si riallarga.
+ *
+ * `luoghi` e' null finche' non e' tutto arrivato: intanto si vede l'Italia
+ * spenta, che non sposta niente quando poi si accende. Con `errore` la mappa
+ * non si mostra proprio: un'Italia tutta "ancora nessuno" direbbe il falso.
+ */
+function useMappaDeiMembri(attiva) {
+  const [membri, setMembri] = useState(null)
+  const [fallita, setFallita] = useState(false)
+  const letti = membri !== null
+
+  useEffect(() => {
+    if (!attiva || letti || fallita || !isFirebaseConfigured) return undefined
+    let vivo = true
+    listLuoghiMembri()
+      .then((elenco) => vivo && setMembri(conProfiliDelCodice(elenco)))
+      .catch((e) => {
+        console.warn('[YET] Non riesco a leggere da dove vengono i membri.', e)
+        if (vivo) setFallita(true)
+      })
+    return () => {
+      vivo = false
+    }
+  }, [attiva, letti, fallita])
+
+  const elenco = membri ?? NESSUNO
+  const citta = useMemo(() => tutteLeCitta(elenco), [elenco])
+  const luoghi = useLuoghi(elenco, letti, citta, attiva)
+
+  return { luoghi, errore: fallita || !isFirebaseConfigured }
 }
 
 /** Le ultime notizie pubblicate, dalla piu' recente. */

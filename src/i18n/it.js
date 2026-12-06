@@ -798,6 +798,8 @@ export default {
     legendaRegione: 'Regione con membri',
     legendaVuota: 'Ancora nessuno',
     toccaPerFiltrare: 'tocca per filtrare',
+    /* Nella home: il puntino porta alla vetrina di quella citta'. */
+    toccaPerVedere: 'tocca per vedere chi c’è',
     suggerimento: 'Tocca un puntino per filtrare',
   },
 

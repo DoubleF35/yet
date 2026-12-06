@@ -456,6 +456,60 @@ export async function listUsers({ massimo } = {}) {
     })
 }
 
+/**
+ * Le sole citta' dei profili approvati: per la mappa in cima alla home.
+ *
+ * PERCHE' NON listUsers(). Le foto stanno DENTRO i documenti dei profili, e
+ * tutti insieme pesano megabyte: troppo per una mappa nella prima schermata.
+ * Qui si chiedono a Firestore solo la citta' e il nome, con la stessa
+ * interrogazione del prerender (scripts/prerender.mjs): pochi kB anche con
+ * centinaia di persone.
+ *
+ * Passa dall'API REST e non dal pacchetto di Firebase perche' e' l'unica
+ * strada che sa chiedere un campo solo invece del documento intero. Le regole
+ * sono le stesse: si leggono solo i profili approvati, e la query lo dice.
+ *
+ * @returns {Promise<{uid: string, displayName: string, location: string}[]>}
+ */
+export async function listLuoghiMembri() {
+  if (!isFirebaseConfigured) throw notConfigured()
+
+  const progetto = import.meta.env.VITE_FIREBASE_PROJECT_ID
+  const chiave = import.meta.env.VITE_FIREBASE_API_KEY
+  const risposta = await fetch(
+    `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(progetto)}/databases/(default)/documents:runQuery?key=${encodeURIComponent(chiave)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          /* Il nome serve solo a conProfiliDelCodice, per non contare due
+             volte chi sta nel codice e poi si iscrive davvero. */
+          select: { fields: [{ fieldPath: 'location' }, { fieldPath: 'displayName' }] },
+          from: [{ collectionId: USERS }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'status' },
+              op: 'EQUAL',
+              value: { stringValue: 'approved' },
+            },
+          },
+        },
+      }),
+    },
+  )
+  if (!risposta.ok) throw new Error(`Firestore ha risposto ${risposta.status}`)
+
+  const righe = await risposta.json()
+  return (Array.isArray(righe) ? righe : [])
+    .filter((riga) => riga?.document?.name)
+    .map((riga) => ({
+      uid: riga.document.name.split('/').pop(),
+      displayName: riga.document.fields?.displayName?.stringValue ?? '',
+      location: riga.document.fields?.location?.stringValue ?? '',
+    }))
+}
+
 export async function getUserProfile(uid) {
   if (!isFirebaseConfigured) throw notConfigured()
   if (!uid) return null

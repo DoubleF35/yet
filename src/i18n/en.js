@@ -735,6 +735,7 @@ export default {
     legendaRegione: 'Region with members',
     legendaVuota: 'Nobody yet',
     toccaPerFiltrare: 'tap to filter',
+    toccaPerVedere: 'tap to see who’s there',
     suggerimento: 'Tap a dot to filter',
   },
 
