@@ -1,222 +1,326 @@
 /* =========================================================================
-   Le foto di una serata.
+   Le foto di una serata, come il blocco "foto della serata" della tavola
+   "Evento — computer": tre righe a mosaico, una larga e una stretta, tre
+   uguali, una stretta e una larga. Sul telefono le righe si sciolgono in
+   due colonne, con la prima foto larga quanto lo schermo.
 
-   La griglia e' a 2 colonne sul telefono e a 4 da tablet in su, con il primo
-   scatto che ne occupa 2x2. Non e' decorazione: in una galleria di evento
-   c'e' quasi sempre UNA foto che racconta la serata, e le altre sono contorno.
-   Dare loro tutte la stessa misura le appiattisce a provini.
+   Sotto, l'ingrandimento: le foto a tutto schermo sul fondo scuro.
    ========================================================================= */
 
-.wrap {
-  margin-block: var(--space-10) var(--space-11);
+/* minmax(0, 1fr) e non la colonna automatica: le foto hanno larghezza e
+   altezza scritte nell'HTML, e una colonna automatica crescerebbe fino ai
+   loro 1600 pixel uscendo dalla pagina. */
+.galleria {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
-.intestazione {
+.testata {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-4);
-  margin-block-end: var(--space-6);
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block-end: var(--space-2);
 }
 
 .titolo {
-  margin: 0;
-  font-size: var(--step-2);
+  font-size: var(--text-heading-m);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-heading);
-  line-height: var(--lh-heading);
+  line-height: 1.25;
+  letter-spacing: var(--ls-tight);
 }
 
-.conteggio {
-  color: var(--muted);
-  font-size: var(--step--1);
+.conta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  margin-inline-start: auto;
 }
 
-.griglia {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* "Tocca" dove si tocca, "clicca" dove c'e' un puntatore: una parola
+   sbagliata per meta' di chi legge non vale la riga che occupa. */
+.suggerimentoClic {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .suggerimentoTocco {
+    display: none;
+  }
+
+  .suggerimentoClic {
+    display: inline;
+  }
+}
+
+/* --- il mosaico ---------------------------------------------------------- */
+
+/* Telefono: due colonne di quadrati, la prima foto a tutta riga. Le righe
+   del computer qui non esistono: `display: contents` le scioglie e le foto
+   diventano figlie dirette della griglia. */
+.mosaico {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
-@media (min-width: 48rem) {
-  .griglia {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .cellaGrande {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
+.riga {
+  display: contents;
 }
 
+/* Il bottone E' la foto: niente bordo ne' padding suoi, cosi' l'area
+   cliccabile coincide con quello che si vede. */
 .cella {
-  min-inline-size: 0;
-}
-
-/* Il bottone E' la foto: nessun padding, nessun bordo suo, cosi' l'area
-   cliccabile coincide esattamente con quello che si vede. */
-.bottone {
   display: block;
-  inline-size: 100%;
-  block-size: 100%;
+  overflow: hidden;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: none;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  border-radius: var(--radius-md);
+  /* Il fondo si vede nel mezzo secondo prima che la foto arrivi. */
+  background-color: var(--sunken);
   cursor: zoom-in;
-  /* Il fondo si vede nel mezzo secondo prima che la foto arrivi: senza, resta
-     un buco nero che sembra un errore di caricamento. */
-  background-color: var(--surface);
-  box-shadow: var(--shadow-2);
-  transition: transform var(--transition), box-shadow var(--transition);
 }
 
-.bottone:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-3);
+.riga:first-child > .cella:first-child,
+.cellaSola {
+  grid-column: 1 / -1;
+  aspect-ratio: 3 / 2;
 }
 
-.bottone:focus-visible {
+.cella:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-/* object-fit: cover ritaglia invece di deformare. Il rapporto della cella lo
-   decide la griglia, non la foto: scatti verticali e orizzontali devono stare
-   nella stessa fila senza scalini. */
 .foto {
   display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  aspect-ratio: 4 / 3;
 }
 
-.cellaGrande .foto {
-  aspect-ratio: 1 / 1;
+.cella .foto {
+  transition: transform var(--transition-slow);
 }
 
+.cella:hover .foto {
+  transform: scale(1.03);
+}
+
+/* Dal tablet in su: le righe della tavola. L'altezza di ogni riga viene
+   dalla sua proporzione (1200 per 420 o per 300 nella colonna da 1200), le
+   foto la riempiono. */
 @media (min-width: 48rem) {
-  .cellaGrande .foto {
-    /* Due colonne per due righe piu' il gap in mezzo: il quadrato perfetto
-       lascerebbe un dito di vuoto sotto. */
+  .mosaico {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .riga {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .rigaAlta {
+    aspect-ratio: 1200 / 420;
+  }
+
+  .rigaBassa {
+    aspect-ratio: 1200 / 300;
+  }
+
+  .rigaLargaStretta {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .rigaStrettaLarga {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .rigaTre {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rigaDue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rigaUna {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cella,
+  .riga:first-child > .cella:first-child,
+  .cellaSola {
+    grid-column: auto;
     aspect-ratio: auto;
+    border-radius: var(--radius-lg);
+  }
+}
+
+.tutte {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  justify-self: start;
+  margin-block-start: var(--space-2);
+}
+
+/* Nessuna foto: in arrivo, non arrivate, o non ancora fatte. */
+.vuoto {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+}
+
+.riprova {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cella:hover .foto {
+    transform: none;
   }
 }
 
 /* =========================================================================
-   L'ingrandimento.
+   L'ingrandimento
 
-   E' un <dialog>: Esc, la trappola del focus e il ritorno del focus al
-   bottone che l'ha aperto li fa il browser. Qui c'e' solo l'aspetto.
+   Un <dialog> a tutto schermo sul fondo scuro: Esc, la trappola del focus
+   e il ritorno del focus al bottone che l'ha aperto li fa il browser. Qui
+   c'e' solo l'aspetto.
    ========================================================================= */
 
 .dialogo {
-  /* Il dialog nativo ha bordo, padding e margini suoi, tutti da azzerare. */
-  margin: auto;
+  /* Il dialog nativo ha bordo, padding, margini e misure massime suoi. */
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
   padding: 0;
   border: 0;
-  background: none;
-  max-inline-size: min(96vw, 1200px);
-  max-block-size: 94vh;
-  overflow: visible;
-  color: var(--ink);
+  background-color: var(--dark);
+  color: var(--on-dark);
+  overscroll-behavior: contain;
 }
 
 .dialogo::backdrop {
-  /* Piu' opaco di un overlay qualsiasi: qui sotto c'e' una pagina piena di
-     altre foto, e devono sparire davvero. */
-  background-color: var(--velo-pieno);
+  background-color: var(--dark);
 }
 
 .dialogoCorpo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.dialogoFoto {
-  display: block;
-  inline-size: auto;
-  block-size: auto;
-  max-inline-size: 100%;
-  /* La barra dei comandi e l'eventuale didascalia stanno sotto: se la foto
-     prendesse tutta l'altezza le spingerebbe fuori schermo. */
-  max-block-size: 78vh;
-  object-fit: contain;
-  margin-inline: auto;
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+  padding: var(--space-2) var(--container-pad) var(--space-5);
 }
 
 .dialogoBarra {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 3.5rem;
 }
 
-.dialogoTasto {
-  /* 2.75rem: la soglia dei 44px per il dito, che vale anche qui dentro. */
-  min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--step-1);
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.dialogoTasto:hover {
-  background-color: var(--line-soft);
-  border-color: var(--ink);
-}
-
-.dialogoTasto:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.dialogoPosizione {
+  color: var(--on-dark-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .dialogoChiudi {
-  margin-inline-start: var(--space-4);
+  composes: ui-bottone ui-secondario ui-su-scuro from global;
+  inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
 }
 
-.dialogoConteggio {
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
-  min-inline-size: 5rem;
-  text-align: center;
+/* La foto prende tutto lo spazio che resta, la didascalia sta sotto. */
+.dialogoFigura {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: var(--space-3);
+  min-block-size: 0;
+  margin: 0;
+  touch-action: pan-y;
+}
+
+.dialogoFoto {
+  align-self: center;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  border-radius: var(--radius-md);
+  user-select: none;
 }
 
 .dialogoDidascalia {
-  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 48rem;
+  color: var(--on-dark-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.43;
   text-align: center;
-  color: var(--muted);
-  font-size: var(--step--1);
-  max-inline-size: var(--measure);
-  margin-inline: auto;
 }
 
-/* Chi ha chiesto meno movimento non deve vedere le foto sollevarsi al
-   passaggio del mouse. global.css azzera gia' le transizioni, ma il
-   translateY e' una trasformazione e va tolta a parte. */
-@media (prefers-reduced-motion: reduce) {
-  .bottone:hover {
-    transform: none;
+.dialogoCredito {
+  color: var(--on-dark);
+  font-weight: var(--weight-semibold);
+}
+
+/* Le frecce stanno ai lati, a meta' altezza; sul telefono sopra la foto,
+   col fondo scuro che le stacca. */
+.freccia {
+  composes: ui-bottone ui-secondario ui-su-scuro from global;
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 48px;
+  min-block-size: 48px;
+  padding: 0;
+  background-color: var(--dark);
+  translate: 0 -50%;
+}
+
+.freccia:hover:not(:disabled) {
+  background-color: var(--dark-hover);
+}
+
+.frecciaPrima {
+  inset-inline-start: var(--space-3);
+}
+
+.frecciaDopo {
+  inset-inline-end: var(--space-3);
+}
+
+/* Dal tablet in su le frecce hanno una colonna loro, allineate alla barra
+   in alto: la foto non ci passa piu' sotto. */
+@media (min-width: 48rem) {
+  .dialogoFigura {
+    padding-inline: calc(48px + var(--space-4));
+  }
+
+  .frecciaPrima {
+    inset-inline-start: var(--container-pad);
+  }
+
+  .frecciaDopo {
+    inset-inline-end: var(--container-pad);
   }
 }

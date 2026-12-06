@@ -298,13 +298,15 @@ export default {
     precedente: 'Previous photo',
     successiva: 'Next photo',
     chiudi: 'Close the enlarged view',
+    toccaPerIngrandire: 'tap to enlarge',
+    cliccaPerIngrandire: 'click to enlarge',
+    guardaTutte: 'See all {n} photos',
   },
 
   /* --- resoconto di una serata -------------------------------------------- */
   evento: {
     tuttiGliIncontri: 'All meetups',
     presenti: 'Attended',
-    foto: 'Photos',
     dove: 'Where',
     ospiti: 'Speakers',
     senzaFoto: 'The photos from this night are not up yet.',
@@ -312,6 +314,8 @@ export default {
     erroreFoto: 'The photos from the night would not load. It is usually the connection, or something blocking it in the browser.',
     riprova: 'Try again',
     fotoDi: 'Photos by {chi}',
+    fotoDiEtichetta: 'Photos by',
+    altri: 'Other meetups',
     mancanteTitolo: 'This meetup does not exist',
     mancanteTesto:
       'The address does not match any night. It might be an old link, or a typo.',
@@ -837,10 +841,15 @@ export default {
 
   /* --- events ------------------------------------------------------------ */
   eventi: {
-    eyebrow: 'Events',
     titolo: 'What is happening',
     lead:
       'Meetups, announcements and things we are building. We run events all over Italy: if you want to organise one where you are, write to us.',
+    unIncontro: '{n} meetup',
+    tantiIncontri: '{n} meetups',
+    organizzaTitolo: 'A YET meetup in your city?',
+    organizzaTesto:
+      'If you live in Palermo or in Udine you can find people from your own city and help run events right where you are.',
+    organizzaAzione: 'Write to us',
   },
 
   /* --- contact ----------------------------------------------------------- */
@@ -1230,6 +1239,9 @@ export default {
     nuovo: 'New meetup',
     intro:
       'A meetup is not a news item: it has a date and a place, it sits at the top until it is over, and then it drops down among the ones already held on its own. Only you organisers see this.',
+    dalCodiceTitolo: 'The site also shows these meetups, written in the code:',
+    dalCodiceTesto:
+      'They cannot be edited from here. To change one (the venue once it is confirmed, the sign-up link) create a meetup here on the same day, with the city in the title or the place: the site will show yours instead.',
     titoloCampo: 'Title',
     titoloPlaceholder: 'First meetup of September',
     quando: 'When',

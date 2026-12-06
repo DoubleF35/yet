@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { Foto } from './Galleria.jsx'
 import Icona from './Icona.jsx'
-import { eventiRecenti } from '../config/eventi.js'
 import { SOCIALS } from '../config/socials.js'
-import gallerie from '../data/gallerie.json'
-import { formatDate, formatMeetupDate, getGallerie, getMedia } from '../lib/db.js'
-import { isFirebaseConfigured } from '../lib/firebase.js'
+import { safeUrl } from '../lib/attachments.js'
+import { formatDate, formatMeetupDate } from '../lib/db.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { unisciSerate, useGallerieCaricate } from '../lib/serate.js'
 
 import s from './Serate.module.css'
 
@@ -18,20 +16,10 @@ import s from './Serate.module.css'
  * Risponde alla domanda di chi arriva da fuori: questi le cose le fanno
  * davvero, o le hanno solo in programma?
  *
- * DUE FONTI, E SERVONO TUTTE E DUE
- *
- * I RESOCONTI stanno in config/eventi.js: le serate con una pagina loro, il
- * racconto e le foto nel repo. Arrivano col bundle, quindi il blocco c'e'
- * anche se Firestore non risponde.
- *
- * Gli INCONTRI stanno su Firestore e li aggiungono gli admin dal pannello.
- * Non tutti diventano un resoconto, quindi le due liste si uniscono e si
- * ordinano per data. Il legame e' `meetupId`: un incontro che ha gia' il suo
- * resoconto non compare due volte.
- *
- * Una serata senza resoconto non e' un link: non c'e' una pagina dove
- * portare. Una serata senza foto mostra il nome della citta' al posto della
- * foto, come in Figma: un riquadro vuoto sembrerebbe un errore.
+ * Le serate sono le stesse della pagina Eventi, unite da lib/serate.js: qui
+ * se ne vedono le ultime tre. Una serata senza resoconto non e' un link (non
+ * c'e' una pagina dove portare); una senza foto mostra il nome della citta'
+ * al posto della foto, come in Figma: un riquadro vuoto sembrerebbe un errore.
  *
  * @param {object[]} prossimi gli incontri in arrivo, dal piu' vicino.
  * @param {object[]} passati  gli incontri gia' fatti, dall'ultimo.
@@ -45,9 +33,9 @@ const INSTAGRAM = SOCIALS.find((canale) => canale.id === 'instagram')?.href ?? n
 
 export default function Serate({ prossimi = [], passati = [] }) {
   const { t } = useI18n()
-  const copertine = useCopertineCaricate()
+  const caricate = useGallerieCaricate()
 
-  const serate = unisciSerate(eventiRecenti(), passati)
+  const serate = unisciSerate(passati).slice(0, MAX_SERATE)
   const prossimo = prossimi[0] ?? null
 
   return (
@@ -72,7 +60,7 @@ export default function Serate({ prossimi = [], passati = [] }) {
           <ul className={s.lista}>
             {serate.map((serata) => (
               <li key={serata.chiave}>
-                <Scheda serata={serata} caricata={copertine[serata.meetupId]} />
+                <Scheda serata={serata} caricata={caricate[serata.meetupId]?.copertina} />
               </li>
             ))}
           </ul>
@@ -95,6 +83,9 @@ function Prossimo({ prossimo }) {
 
   if (prossimo) {
     const quando = formatMeetupDate(prossimo._quando ?? prossimo.startsAt, lang)
+    /* Ricontrollato qui, dove finisce in un href: un `javascript:` salvato
+       a mano dalla console diventerebbe codice al primo clic. */
+    const iscrizione = safeUrl(prossimo.url)
     return (
       /* Un incontro in arrivo conta piu' delle serate passate: sul telefono
          sale in cima alla lista invece di stare in fondo. */
@@ -106,19 +97,31 @@ function Prossimo({ prossimo }) {
           </p>
           <p className={s.prossimoSotto}>{[quando, prossimo.place].filter(Boolean).join(' · ')}</p>
         </div>
-        {prossimo.url ? (
-          <a className={s.prossimoAzione} href={prossimo.url} target="_blank" rel="noopener noreferrer">
+        {iscrizione ? (
+          <a className={s.prossimoAzione} href={iscrizione} target="_blank" rel="noopener noreferrer">
             {t('home.iscriviti')}
             <span className="sr-only">{t('stati.nuovaScheda')}</span>
           </a>
         ) : (
-          <Link className={s.prossimoAzione} to="/eventi">
+          /* Dritti all'incontro, col testo intero gia' aperto. */
+          <Link className={s.prossimoAzione} to={`/eventi#incontro-${encodeURIComponent(prossimo.id)}`}>
             {t('home.dettagli')}
           </Link>
         )}
       </div>
     )
   }
+
+  return <NessunIncontroInArrivo />
+}
+
+/**
+ * Quando non c'e' un incontro in arrivo: dove verra' annunciato, e l'invito a
+ * proporne uno. Lo usa anche la pagina Eventi, nello stesso posto in cui
+ * starebbe la data.
+ */
+export function NessunIncontroInArrivo() {
+  const { t } = useI18n()
 
   return (
     <div className={s.prossimo}>
@@ -142,89 +145,10 @@ function Prossimo({ prossimo }) {
   )
 }
 
-/**
- * Resoconti e incontri passati in una lista sola, dall'ultima serata.
- * Se un resoconto ha meetupId null il legame non c'e' e la serata potrebbe
- * comparire due volte: e' il motivo per cui quel campo va compilato.
- */
-function unisciSerate(resoconti, passati) {
-  const giaRaccontati = new Set(resoconti.map((e) => e.meetupId).filter(Boolean))
-
-  const daResoconto = resoconti.map((e) => ({
-    chiave: e.slug,
-    slug: e.slug,
-    meetupId: e.meetupId ?? null,
-    titolo: e.titolo,
-    citta: e.citta ?? '',
-    luogo: e.luogo ?? '',
-    quando: e.data ? new Date(e.data) : null,
-  }))
-
-  const daIncontro = passati
-    .filter((m) => !giaRaccontati.has(m.id))
-    .map((m) => ({
-      chiave: `incontro:${m.id}`,
-      slug: null,
-      meetupId: m.id,
-      titolo: m.title ?? '',
-      citta: '',
-      luogo: m.place ?? '',
-      quando: m._quando ?? null,
-    }))
-    .filter((m) => m.titolo)
-
-  return [...daResoconto, ...daIncontro]
-    .sort((a, b) => (b.quando?.getTime() ?? 0) - (a.quando?.getTime() ?? 0))
-    .slice(0, MAX_SERATE)
-}
-
-/**
- * Le copertine caricate dal pannello, per id dell'incontro: la stessa chiave
- * con cui le gallerie sono salvate. Se la lettura non riesce restano le foto
- * nei file.
- */
-function useCopertineCaricate() {
-  const [perIncontro, setPerIncontro] = useState({})
-
-  useEffect(() => {
-    if (!isFirebaseConfigured) return undefined
-    let vivo = true
-
-    getGallerie()
-      .then(async (g) => {
-        if (!vivo) return
-        const primi = Object.entries(g)
-          .map(([id, x]) => [id, x.foto?.[0], x.alt?.[0] ?? ''])
-          .filter(([, mediaId]) => mediaId)
-        if (primi.length === 0) return
-
-        const media = await getMedia(primi.map(([, mediaId]) => mediaId))
-        if (!vivo) return
-
-        const out = {}
-        for (const [id, mediaId, alt] of primi) {
-          const dato = media[mediaId]
-          if (dato?.dataUrl) out[id] = { dataUrl: dato.dataUrl, alt }
-        }
-        setPerIncontro(out)
-      })
-      .catch(() => {
-        /* In silenzio: restano le foto nei file. */
-      })
-
-    return () => {
-      vivo = false
-    }
-  }, [])
-
-  return perIncontro
-}
-
 function Scheda({ serata, caricata = null }) {
   const { lang, t } = useI18n()
 
-  const galleria = serata.slug ? gallerie[serata.slug] ?? null : null
-  const copertinaFile = galleria?.scatti.find((x) => x.base === galleria.copertina) ?? null
+  const { copertinaFile } = serata
 
   const Contenitore = serata.slug ? Link : 'div'
   const propsLink = serata.slug ? { to: `/eventi/${serata.slug}` } : {}
@@ -251,8 +175,8 @@ function Scheda({ serata, caricata = null }) {
         ) : (
           /* Niente foto: il nome della citta' tiene il posto. */
           <div className={s.senzaFoto}>
-            <span className={s.senzaFotoCitta}>{serata.citta || serata.titolo}</span>
-            <span className={s.senzaFotoTesto}>{t('home.fotoInArrivo')}</span>
+            <span className={s.senzaFotoCitta}>{serata.segnaposto}</span>
+            {serata.slug && <span className={s.senzaFotoTesto}>{t('home.fotoInArrivo')}</span>}
           </div>
         )}
       </div>

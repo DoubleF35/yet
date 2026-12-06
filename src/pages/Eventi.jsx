@@ -1,216 +1,543 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
+import { Foto } from '../components/Galleria.jsx'
+import Icona from '../components/Icona.jsx'
+import MeetupAdmin from '../components/MeetupAdmin.jsx'
 import {
   AltreNotizie,
   NewsCard,
   NewsSkeleton,
   useNotizieVisibili,
 } from '../components/NewsCard.jsx'
-import Reveal, { stagger } from '../components/Reveal.jsx'
-import MeetupAdmin from '../components/MeetupAdmin.jsx'
-import MeetupList from '../components/MeetupList.jsx'
-import { mediaIdsOf } from '../lib/attachments.js'
-import { getMedia, listenNews } from '../lib/db.js'
+import { NessunIncontroInArrivo } from '../components/Serate.jsx'
+import { mediaIdsOf, safeUrl } from '../lib/attachments.js'
+import {
+  formatDateLong,
+  formatMeetupDate,
+  getMedia,
+  listenNews,
+  meetupDateParts,
+} from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { unisciSerate, useGallerieCaricate, useIncontri } from '../lib/serate.js'
+import { useTroncato } from '../lib/troncato.js'
 
 import s from './Eventi.module.css'
 
 /**
- * Tutto quello che succede in YET.
+ * Tutto quello che succede in YET, come la tavola "Eventi — computer".
  *
- * Legge la stessa collection `news` che alimenta l'anteprima della home: qui
- * ci sono tutti, lì solo i primi tre. Una fonte sola, due viste.
+ * L'ordine e' quello delle note del file Figma: prima gli incontri in
+ * programma, poi quelli gia' fatti, poi le notizie. Chi apre questa pagina
+ * vuole sapere prima di tutto quando ci si vede.
+ *
+ * Le serate gia' fatte arrivano col bundle (config/eventi.js) e si vedono
+ * anche se Firestore non risponde; gli incontri e le notizie arrivano dopo.
  */
 export default function Eventi() {
   const { t } = useI18n()
-  const [news, setNews] = useState([])
-  const [status, setStatus] = useState(isFirebaseConfigured ? 'loading' : 'unconfigured')
-  const [error, setError] = useState(null)
-  const [reloadKey, setReloadKey] = useState(0)
-  const [media, setMedia] = useState({})
+  const incontri = useIncontri()
+  const caricate = useGallerieCaricate()
+  const serate = unisciSerate(incontri.passati)
 
   /* `t` fra le dipendenze: cambiando lingua l'effetto rigira e la linguetta
-     del browser si riscrive. Senza, resterebbe quella di prima. */
+     del browser si riscrive. */
   useEffect(() => {
-    const previous = document.title
+    const prima = document.title
     document.title = t('titoli.eventi')
     return () => {
-      document.title = previous
+      document.title = prima
     }
   }, [t])
 
-  /* Il listener può emettere dopo lo smontaggio, o dopo un "Riprova" che ne ha
-     già creato un altro: senza questa guardia il primo sovrascriverebbe i dati
-     del secondo. */
-  const aliveRef = useRef(true)
+  return (
+    <>
+      <header className={`${s.intestazione} container`}>
+        <h1 className={s.titolo}>{t('eventi.titolo')}</h1>
+        <p className={s.lead}>{t('eventi.lead')}</p>
+      </header>
+
+      {/* Agli admin compare il pannello degli incontri; agli altri niente. */}
+      <div className="container">
+        <MeetupAdmin />
+      </div>
+
+      <Prossimi stato={incontri.stato} prossimi={incontri.prossimi} />
+      <GiaFatti serate={serate} caricate={caricate} />
+      {/* Le notizie scendono fino a quella dell'ancora solo quando sopra non
+          cambia piu' niente: altrimenti gli incontri, arrivando dopo, la
+          spingerebbero di nuovo fuori dallo schermo. */}
+      <Notizie sopraPronto={incontri.stato !== 'caricamento'} />
+      <Organizza />
+    </>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   Prossimi incontri
+------------------------------------------------------------------------- */
+
+const ANCORA_INCONTRO = '#incontro-'
+
+/** L'id dell'incontro in /eventi#incontro-<id>, o null. */
+function incontroDellAncora(hash) {
+  if (!hash.startsWith(ANCORA_INCONTRO)) return null
+  try {
+    return decodeURIComponent(hash.slice(ANCORA_INCONTRO.length)) || null
+  } catch {
+    return null
+  }
+}
+
+function Prossimi({ stato, prossimi }) {
+  const { t } = useI18n()
+  const { hash } = useLocation()
+
+  /* /eventi#incontro-<id>, dal riquadro della home o da un link
+     condiviso: quell'incontro si vede col testo intero e la pagina scende
+     fino a lui. */
+  const cercato = incontroDellAncora(hash)
+  const pronto = stato !== 'caricamento'
+  const trovato = pronto && prossimi.some((m) => m.id === cercato)
+
+  const raggiunto = useRef(null)
+  useEffect(() => {
+    if (!trovato || raggiunto.current === cercato) return
+    const el = document.getElementById(`incontro-${cercato}`)
+    if (!el) return
+    raggiunto.current = cercato
+    el.scrollIntoView({ block: 'start' })
+    el.focus({ preventScroll: true })
+  }, [cercato, trovato])
+
+  return (
+    <section
+      className={`${s.prossimi} container`}
+      aria-labelledby="prossimi-titolo"
+      aria-busy={!pronto}
+    >
+      <h2 className={s.titoloSezione} id="prossimi-titolo">
+        {t('incontri.prossimi')}
+      </h2>
+
+      {!pronto ? (
+        /* Finche' la lettura non e' finita non si dice "non ce ne sono": per
+           chi apre la pagina il giorno dell'annuncio sarebbe falso. */
+        <div className={s.prossimoSagoma} aria-hidden="true" />
+      ) : prossimi.length > 0 ? (
+        <ul className={s.prossimiLista}>
+          {prossimi.map((incontro) => (
+            <li key={incontro.id}>
+              <Prossimo incontro={incontro} aperto={incontro.id === cercato} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        /* Anche quando la lettura non riesce: dove li annunciamo resta vero. */
+        <NessunIncontroInArrivo />
+      )}
+    </section>
+  )
+}
+
+/**
+ * Un incontro in programma: il riquadro scuro con la data, il testo e
+ * Iscriviti.
+ *
+ * Il testo chiuso mostra le prime righe; "Leggi tutto" lo apre li' dov'e'.
+ * Come nelle notizie e' tagliato in altezza e non accorciato: c'e' tutto nel
+ * DOM, e un lettore di schermo lo legge intero.
+ *
+ * @param {boolean} aperto come si presenta all'inizio: aperto quando si
+ *                         arriva da /eventi#incontro-<id>.
+ */
+function Prossimo({ incontro, aperto: apertoAllInizio = false }) {
+  const { lang, t } = useI18n()
+  const [aperto, setAperto] = useState(apertoAllInizio)
+  const corpoRef = useRef(null)
+
+  const body = String(incontro.body ?? '').trim()
+  /* Chiuso, le righe vuote fra i paragrafi spariscono: le tre righe che si
+     vedono sono tutte testo, e i ritorni a capo di una scaletta restano. */
+  const bodyChiuso = body.replace(/\n(?:[ \t]*\n)+/g, '\n')
+  const troncato = useTroncato(corpoRef, !aperto, body)
+
+  const quando = incontro._quando ?? incontro.startsAt
+  const parti = meetupDateParts(quando, lang)
+  /* La fine c'e' solo negli incontri scritti nel codice: "16:30–18:30". */
+  const fine = incontro.endsAt ? meetupDateParts(incontro.endsAt, lang)?.ora : null
+  const ora = parti && (fine ? `${parti.ora}\u2013${fine}` : parti.ora)
+  const sopra = [incontro.place, ora].filter(Boolean).join(' · ')
+  /* Gia' controllato quando l'incontro e' stato salvato; si ricontrolla qui
+     perche' e' il punto in cui l'indirizzo finisce in un href. */
+  const iscrizione = safeUrl(incontro.url)
+
+  return (
+    /* L'id e' l'ancora: /eventi#incontro-<id>. tabIndex -1 perche' la
+       pagina ci possa portare il focus quando arriva da quel link, senza
+       farne una tappa del tasto Tab. */
+    <article
+      id={`incontro-${incontro.id}`}
+      tabIndex={-1}
+      className={`${s.prossimo} ${body ? '' : s.prossimoSenzaCorpo}`.trim()}
+      data-aperto={aperto || undefined}
+    >
+      {parti && (
+        <p className={s.data}>
+          {/* A voce la data intera; a vedersi, i tre pezzi uno sotto l'altro. */}
+          <span className="sr-only">{formatMeetupDate(quando, lang)}</span>
+          <span className={s.dataSettimana} aria-hidden="true">
+            {parti.settimana}
+          </span>
+          <span className={s.dataGiorno} aria-hidden="true">
+            {parti.giorno}
+          </span>
+          <span className={s.dataMese} aria-hidden="true">
+            {parti.mese}
+          </span>
+        </p>
+      )}
+
+      <div className={s.prossimoTesta}>
+        {sopra && <p className={s.prossimoSopra}>{sopra}</p>}
+        <h3 className={s.prossimoTitolo}>{incontro.title}</h3>
+      </div>
+
+      {body && (
+        <div className={s.prossimoCorpo}>
+          <div
+            ref={corpoRef}
+            className={`${s.prossimoTesto} ${aperto ? s.prossimoTestoAperto : ''}`.trim()}
+          >
+            {aperto ? body : bodyChiuso}
+          </div>
+          {(troncato || aperto) && (
+            <button
+              type="button"
+              className={s.prossimoLeggi}
+              onClick={() => setAperto((prima) => !prima)}
+              aria-expanded={aperto}
+            >
+              {aperto ? t('stati.mostraMeno') : t('stati.leggiTutto')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {iscrizione && (
+        <a className={s.iscriviti} href={iscrizione} target="_blank" rel="noopener noreferrer">
+          {t('incontri.iscriviti')}
+          <Icona nome="freccia-dx" size={20} />
+          <span className="sr-only">{t('stati.nuovaScheda')}</span>
+        </a>
+      )}
+    </article>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   Gia' fatti
+------------------------------------------------------------------------- */
+
+function GiaFatti({ serate, caricate }) {
+  const { t } = useI18n()
+  if (serate.length === 0) return null
+
+  return (
+    <section className={`${s.fatti} container`} aria-labelledby="fatti-titolo">
+      <div className={s.fattiTestata}>
+        <h2 className={s.titoloSezione} id="fatti-titolo">
+          {t('incontri.giaFatti')}
+        </h2>
+        <p className={s.conta}>
+          {t(serate.length === 1 ? 'eventi.unIncontro' : 'eventi.tantiIncontri', {
+            n: serate.length,
+          })}
+        </p>
+      </div>
+
+      <ul className={s.serate}>
+        {serate.map((serata) => (
+          <li key={serata.chiave}>
+            <Serata serata={serata} caricata={caricate[serata.meetupId] ?? null} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * Una serata gia' fatta. Tutta la riga porta alla sua pagina, ma il link e'
+ * uno solo, il titolo: chi naviga con Tab o per link sente "YET x Wave" una
+ * volta, non tre. "Guarda la serata" e la foto sono la stessa porta, per chi
+ * usa il mouse.
+ */
+function Serata({ serata, caricata }) {
+  const { lang, t } = useI18n()
+
+  const meta = [formatDateLong(serata.quando, lang), serata.citta].filter(Boolean).join(' · ')
+  const dove = [serata.luogo, serata.indirizzo].filter(Boolean).join(' · ')
+  const foto = serata.fotoNeiFile + (caricata?.quante ?? 0)
+  const link = serata.slug ? `/eventi/${serata.slug}` : null
+
+  return (
+    <article className={`${s.serata} ${link ? s.serataConLink : ''}`.trim()}>
+      {/* La foto e' decorazione accanto al titolo: la descrizione vera degli
+          scatti sta nella pagina della serata. */}
+      <div className={s.serataFoto} aria-hidden="true">
+        {caricata?.copertina ? (
+          <img
+            className={s.serataImg}
+            src={caricata.copertina.dataUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        ) : serata.copertinaFile ? (
+          <Foto
+            slug={serata.slug}
+            scatto={serata.copertinaFile}
+            classe={s.serataImg}
+            sizes="(min-width: 60rem) 30rem, (min-width: 48rem) 40vw, 100vw"
+          />
+        ) : (
+          /* Niente foto: il nome della citta' tiene il posto. */
+          <div className={s.senzaFoto}>
+            <span className={s.senzaFotoCitta}>{serata.segnaposto}</span>
+            {link && <span className={s.senzaFotoTesto}>{t('home.fotoInArrivo')}</span>}
+          </div>
+        )}
+      </div>
+
+      <div className={s.serataTesto}>
+        {meta && <p className={s.serataMeta}>{meta}</p>}
+        <h3 className={s.serataTitolo}>
+          {link ? (
+            <Link className={s.serataLink} to={link}>
+              {serata.titolo}
+            </Link>
+          ) : (
+            serata.titolo
+          )}
+        </h3>
+        {dove && (
+          <p className={s.serataDove}>
+            <Icona nome="luogo" size={16} />
+            {dove}
+          </p>
+        )}
+        {serata.testo && <p className={s.serataRacconto}>{serata.testo}</p>}
+        {link && (
+          <p className={s.serataAzioni}>
+            <span className={s.guarda} aria-hidden="true">
+              {t('evento.guarda')}
+              <Icona nome="freccia-dx" size={16} />
+            </span>
+            {foto > 0 && (
+              <span className={s.quanteFoto}>
+                {t(foto === 1 ? 'galleria.unaFoto' : 'galleria.tanteFoto', { n: foto })}
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+    </article>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   Notizie
+------------------------------------------------------------------------- */
+
+const ANCORA = '#notizia-'
+
+/** L'id della notizia nell'ancora, o null. Un'ancora storpiata non rompe niente. */
+function notiziaDellAncora(hash) {
+  if (!hash.startsWith(ANCORA)) return null
+  try {
+    return decodeURIComponent(hash.slice(ANCORA.length)) || null
+  } catch {
+    return null
+  }
+}
+
+function Notizie({ sopraPronto }) {
+  const { t } = useI18n()
+  const { hash } = useLocation()
+  const { news, media, stato, errore, riprova } = useNotizie()
+
+  /* /eventi#notizia-<id>, dalle righe della home: quella notizia si vede
+     aperta anche se e' la nona, e la pagina scende fino a lei. */
+  const cercata = notiziaDellAncora(hash)
+  const indiceCercata = cercata ? news.findIndex((n) => n.id === cercata) : -1
+  const { visibili, restanti, mostraAltre } = useNotizieVisibili(news, indiceCercata + 1)
+
+  const raggiunta = useRef(null)
+  useEffect(() => {
+    if (!sopraPronto || indiceCercata < 0 || raggiunta.current === cercata) return
+    const el = document.getElementById(`notizia-${cercata}`)
+    if (!el) return
+    raggiunta.current = cercata
+    el.scrollIntoView({ block: 'start' })
+    el.focus({ preventScroll: true })
+  }, [cercata, indiceCercata, sopraPronto])
+
+  return (
+    <section
+      className={`${s.notizie} container`}
+      aria-labelledby="notizie-titolo"
+      aria-busy={stato === 'caricamento'}
+    >
+      <h2 className={s.titoloSezione} id="notizie-titolo">
+        {t('notizie.titolo')}
+      </h2>
+
+      {/* Sempre in pagina: se comparisse solo a caricamento finito, il
+          cambiamento non verrebbe annunciato. */}
+      <p className="sr-only" role="status">
+        {stato === 'caricamento' ? t('notizie.liveCaricamento') : ''}
+        {stato === 'pronto' ? t('notizie.liveCaricati', { n: news.length }) : ''}
+        {stato === 'vuoto' ? t('notizie.liveVuoto') : ''}
+      </p>
+
+      {stato === 'spento' && (
+        <div className={s.avviso}>
+          <p className={s.avvisoTitolo}>{t('notizie.spentoTitolo')}</p>
+          <p className={s.avvisoTesto}>{t('notizie.spentoTesto')}</p>
+        </div>
+      )}
+
+      {stato === 'caricamento' && (
+        <div className={s.griglia}>
+          <NewsSkeleton />
+          <NewsSkeleton />
+        </div>
+      )}
+
+      {stato === 'errore' && (
+        <ErrorState
+          title={t('notizie.erroreTitolo')}
+          message={
+            errore?.code === 'permission-denied' ? t('errori.regoleVecchie') : t('errori.generico')
+          }
+          onRetry={riprova}
+        />
+      )}
+
+      {stato === 'vuoto' && (
+        <EmptyState
+          title={t('notizie.vuotoTitolo')}
+          action={
+            <Link className={s.vuotoAzione} to="/join">
+              {t('hero.entra')}
+            </Link>
+          }
+        >
+          {t('notizie.vuotoTesto')}
+        </EmptyState>
+      )}
+
+      {stato === 'pronto' && (
+        <>
+          <div className={s.griglia}>
+            {visibili.map((item) => (
+              <NewsCard key={item.id} item={item} media={media} aperta={item.id === cercata} />
+            ))}
+          </div>
+          <AltreNotizie restanti={restanti} onClick={mostraAltre} />
+        </>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Le notizie pubblicate, in ascolto, con gli allegati caricati.
+ *
+ * Gli allegati arrivano dopo il testo, ed e' voluto: si legge subito e le
+ * foto compaiono un attimo dopo, invece di far aspettare il megabyte prima di
+ * mostrare una parola.
+ */
+function useNotizie() {
+  const [news, setNews] = useState([])
+  const [stato, setStato] = useState(isFirebaseConfigured ? 'caricamento' : 'spento')
+  const [errore, setErrore] = useState(null)
+  const [tentativo, setTentativo] = useState(0)
+  const [media, setMedia] = useState({})
 
   useEffect(() => {
-    if (!isFirebaseConfigured) {
-      setStatus('unconfigured')
-      return undefined
-    }
+    if (!isFirebaseConfigured) return undefined
+    /* Il listener puo' emettere dopo lo smontaggio, o dopo un "Riprova" che
+       ne ha gia' creato un altro: senza questa guardia il primo
+       sovrascriverebbe i dati del secondo. */
+    let vivo = true
+    setStato('caricamento')
+    setErrore(null)
 
-    aliveRef.current = true
-    setStatus('loading')
-    setError(null)
-
-    const unsubscribe = listenNews(
+    const stop = listenNews(
       { onlyPublished: true },
       (items) => {
-        if (!aliveRef.current) return
+        if (!vivo) return
         setNews(items)
-        setStatus(items.length === 0 ? 'empty' : 'ready')
+        setStato(items.length === 0 ? 'vuoto' : 'pronto')
       },
-      (err) => {
-        if (!aliveRef.current) return
-        console.error('[YET] Non riesco a leggere le notizie.', err)
-        setError(err)
-        setStatus('error')
+      (e) => {
+        if (!vivo) return
+        console.error('[YET] Non riesco a leggere le notizie.', e)
+        setErrore(e)
+        setStato('errore')
       },
     )
 
     return () => {
-      aliveRef.current = false
-      unsubscribe()
+      vivo = false
+      stop()
     }
-  }, [reloadKey])
+  }, [tentativo])
 
-  /* Gli allegati arrivano dopo il testo, ed è voluto: si legge subito e le
-     foto compaiono un attimo dopo, invece di far aspettare il megabyte prima
-     di mostrare una parola. */
   useEffect(() => {
     const ids = news.flatMap((n) => mediaIdsOf(n.attachments))
     if (ids.length === 0) return undefined
-    let alive = true
+    let vivo = true
     getMedia(ids)
-      .then((m) => alive && setMedia((prec) => ({ ...prec, ...m })))
-      .catch((err) => console.warn('[YET] Non riesco a leggere gli allegati.', err))
+      .then((m) => vivo && setMedia((prima) => ({ ...prima, ...m })))
+      .catch((e) => console.warn('[YET] Non riesco a leggere gli allegati.', e))
     return () => {
-      alive = false
+      vivo = false
     }
   }, [news])
 
-  const retry = useCallback(() => setReloadKey((n) => n + 1), [])
+  const riprova = useCallback(() => setTentativo((n) => n + 1), [])
 
-  /* Quattro subito, le altre premendo il bottone. Vedi useNotizieVisibili. */
-  const { visibili, restanti, mostraAltre } = useNotizieVisibili(news)
+  return { news, media, stato, errore, riprova }
+}
+
+/* -------------------------------------------------------------------------
+   In fondo: organizzane uno
+------------------------------------------------------------------------- */
+
+function Organizza() {
+  const { t } = useI18n()
 
   return (
-    <div className={s.page}>
-      <header className={`${s.head} container`}>
-        <p className={s.eyebrow}>{t('eventi.eyebrow')}</p>
-        <h1 className={s.title}>{t('eventi.titolo')}</h1>
-        <p className={s.lead}>{t('eventi.lead')}</p>
-      </header>
-
-      <div className="container">
-        {/* Il pannello si mostra da solo ai soli admin: se non lo sei, questo
-            componente non renderizza niente. */}
-        <MeetupAdmin />
-
-        {/* Gli incontri stanno SOPRA le notizie, ed e' la gerarchia giusta:
-            chi apre questa pagina vuole sapere prima quando ci si vede, e poi
-            cos'e' successo. */}
-        <MeetupList />
+    <section className={`${s.organizza} container`} aria-labelledby="organizza-titolo">
+      <div className={s.organizzaFascia}>
+        <div className={s.organizzaTesto}>
+          <h2 className={s.organizzaTitolo} id="organizza-titolo">
+            {t('eventi.organizzaTitolo')}
+          </h2>
+          <p className={s.organizzaCorpo}>{t('eventi.organizzaTesto')}</p>
+        </div>
+        <Link className={s.organizzaAzione} to="/contatti">
+          {t('eventi.organizzaAzione')}
+          <Icona nome="freccia-dx" size={20} />
+        </Link>
       </div>
-
-      <section
-        className={`${s.body} container`}
-        aria-busy={status === 'loading'}
-        aria-labelledby="titolo-notizie"
-      >
-        {/* Il feed aveva gli incontri sopra e nessuna intestazione propria:
-            sembrava la loro continuazione, ed e' da li' che nasceva la
-            confusione fra le due cose. */}
-        <h2 className={s.sezioneTitolo} id="titolo-notizie">
-          {t('notizie.titolo')}
-        </h2>
-        {/* Regione di stato sempre presente: se comparisse solo a caricamento
-            finito, il cambiamento non verrebbe annunciato, perché la live
-            region non era in pagina al momento in cui è avvenuto. */}
-        <p className="sr-only" role="status">
-          {status === 'loading' ? t('notizie.liveCaricamento') : ''}
-          {status === 'ready' ? t('notizie.liveCaricati', { n: news.length }) : ''}
-          {status === 'empty' ? t('notizie.liveVuoto') : ''}
-        </p>
-
-        {status === 'unconfigured' && (
-          <div className={s.notice}>
-            <p className={s.noticeTitle}>{t('notizie.spentoTitolo')}</p>
-            <p className={s.noticeText}>{t('notizie.spentoTesto')}</p>
-          </div>
-        )}
-
-        {status === 'loading' && (
-          <div className={s.grid}>
-            <NewsSkeleton featured />
-            <NewsSkeleton />
-            <NewsSkeleton />
-          </div>
-        )}
-
-        {status === 'error' && (
-          <ErrorState
-            title={t('notizie.erroreTitolo')}
-            message={
-              error?.code === 'permission-denied' ? t('errori.regoleVecchie') : t('errori.generico')
-            }
-            onRetry={retry}
-          />
-        )}
-
-        {status === 'empty' && (
-          <EmptyState
-            title={t('notizie.vuotoTitolo')}
-            action={
-              <Link className={s.cta} to="/join">
-                {t('hero.entra')}
-              </Link>
-            }
-          >
-            {t('notizie.vuotoTesto')}
-          </EmptyState>
-        )}
-
-        {status === 'ready' && (
-          <>
-            <p className={s.count}>
-              {news.length} {news.length === 1 ? t('notizie.unaNotizia') : t('notizie.tanteNotizie')}
-            </p>
-            <div className={s.grid}>
-              {visibili.map((item, index) => (
-                /* Lo scaglionamento e' 70ms per card e si ferma alla sesta:
-                   oltre, l'ultima di una lista lunga aspetterebbe piu' di un
-                   secondo e la cascata diventerebbe attesa. */
-                <Reveal
-                  key={item.id}
-                  delay={stagger(index)}
-                  /* La riga intera va chiesta QUI e non sulla tessera: fra la
-                     griglia e la tessera c'e' questo involucro, ed e' lui il
-                     figlio della griglia. Il `grid-column: 1 / -1` scritto
-                     sulla tessera non aveva nessun effetto, e la notizia in
-                     evidenza restava larga come le altre: sulla home invece
-                     si vedeva giusta, perche' li' le tessere stanno dentro la
-                     griglia senza involucro. */
-                  className={index === 0 && news.length > 1 ? s.cellaLarga : undefined}
-                >
-                  <NewsCard
-                    item={item}
-                    media={media}
-                    featured={index === 0 && news.length > 1}
-                  />
-                </Reveal>
-              ))}
-            </div>
-
-            <AltreNotizie restanti={restanti} onClick={mostraAltre} />
-          </>
-        )}
-      </section>
-    </div>
+    </section>
   )
 }

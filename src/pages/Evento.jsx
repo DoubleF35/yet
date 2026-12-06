@@ -1,17 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import Galleria, { Foto } from '../components/Galleria.jsx'
+import Galleria, { Foto, Ingrandimento } from '../components/Galleria.jsx'
+import Icona from '../components/Icona.jsx'
 import { eventoDiSlug } from '../config/eventi.js'
 import gallerie from '../data/gallerie.json'
-import { getGalleriaEvento, getMedia } from '../lib/db.js'
+import { formatDateLong, getGalleriaEvento, getMedia } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { unisciSerate, useGallerieCaricate } from '../lib/serate.js'
 
 import s from './Evento.module.css'
 
+/* Le serate in fondo alla pagina: due, una riga sul computer. */
+const ALTRE = 2
+
 /**
- * Il resoconto di una serata.
+ * Il resoconto di una serata, come la tavola "Evento — computer".
  *
  * SI VEDE TUTTA SENZA FIREBASE, ed e' la regola che vale ancora. Testo e foto
  * del repo stanno nel bundle, quindi questa pagina compare:
@@ -26,13 +31,13 @@ import s from './Evento.module.css'
  * dipendere da una richiesta di rete che potrebbe non arrivare.
  *
  * LE FOTO CARICATE DAL PANNELLO ARRIVANO DOPO, e si AGGIUNGONO a quelle del
- * repo invece di sostituirle. Caricarne due per una serata che ne ha gia'
- * dieci nei file non deve far sparire le dieci. Se la lettura non riesce, la
- * pagina resta esattamente quella di prima: e' un di piu', non una dipendenza.
+ * repo invece di sostituirle. Se la lettura non riesce, la pagina resta
+ * esattamente quella di prima: e' un di piu', non una dipendenza.
  */
 export default function Evento() {
   const { slug } = useParams()
   const { t, lang } = useI18n()
+  const [aperta, setAperta] = useState(null)
 
   const evento = eventoDiSlug(slug)
   const galleria = gallerie[slug] ?? null
@@ -47,136 +52,229 @@ export default function Evento() {
     }
   }, [evento])
 
-  const quando = useMemo(() => formattaData(evento?.data, lang), [evento, lang])
+  /* Cambiando serata dal fondo della pagina l'ingrandimento si chiude: le
+     sue foto sarebbero quelle della serata di prima. */
+  useEffect(() => {
+    setAperta(null)
+  }, [slug])
 
-  if (!evento) {
-    return (
-      <div className={`${s.page} container`}>
-        <h1 className={s.titoloMancante}>{t('evento.mancanteTitolo')}</h1>
-        <p className={s.testoMancante}>{t('evento.mancanteTesto')}</p>
-        <Link className={s.indietro} to="/eventi">
-          {t('evento.tuttiGliIncontri')}
-        </Link>
-      </div>
-    )
-  }
+  if (!evento) return <Mancante />
 
-  /* La copertina e' uno scatto come gli altri: la differenza e' solo che ha
-     anche la misura da 2400 e che qui viene mostrata a tutta larghezza.
-     Quando nel repo non c'e' niente, fa da copertina la prima caricata. */
+  /* Prima quelle del repo, poi quelle caricate. La copertina sta in cima e
+     non si ripete nel mosaico, ma nell'ingrandimento c'e': si scorrono tutte
+     dalla prima. Quando nel repo non c'e' niente, fa da copertina la prima
+     caricata. */
+  const tutte = [...(galleria?.scatti ?? []), ...caricate]
   const copertina =
     galleria?.scatti.find((x) => x.base === galleria.copertina) ?? caricate[0] ?? null
-
-  /* Prima quelle del repo, poi quelle caricate. LA COPERTINA RESTA ANCHE QUI
-     dentro, e prima non ci stava: in cima alla pagina e' uno sfondo dietro al
-     titolo, con il velo sopra e tagliata alla forma della fascia, quindi chi
-     vuole guardarla davvero (o ingrandirla, o scorrere le foto dall'inizio)
-     nella griglia non la trovava. Era anche il motivo per cui i due conteggi
-     non combaciavano: "3 foto" in cima e "2 foto" sulla galleria. */
-  const tutte = [...(galleria?.scatti ?? []), ...caricate]
+  const credito = evento.fotografo?.nome ? t('evento.fotoDi', { chi: evento.fotografo.nome }) : null
+  const meta = [formatDateLong(evento.data, lang), evento.citta].filter(Boolean).join(' · ')
 
   return (
-    <div className={s.page}>
-      <header className={`${s.copertina} ${copertina ? '' : s.copertinaVuota}`.trim()}>
-        {copertina && (
-          <div className={s.copertinaFoto} aria-hidden="true">
-            <Foto slug={slug} scatto={copertina} grande priorita classe={s.copertinaImg} />
-          </div>
-        )}
-        <div className={s.velo} aria-hidden="true" />
+    <>
+      <div className={`${s.pagina} container`}>
+        <Link className={s.indietro} to="/eventi">
+          <Icona nome="freccia-sx" size={18} />
+          {t('evento.tuttiGliIncontri')}
+        </Link>
 
-        <div className={`${s.copertinaTesto} container`}>
-          <Link className={s.indietro} to="/eventi">
-            {t('evento.tuttiGliIncontri')}
-          </Link>
-          <ul className={s.etichette}>
-            <li className={s.etichetta}>{evento.citta}</li>
-            {quando && <li className={s.etichetta}>{quando}</li>}
-            {evento.luogo && <li className={s.etichetta}>{evento.luogo}</li>}
-          </ul>
+        <header className={s.testata}>
+          {meta && <p className={s.meta}>{meta}</p>}
           <h1 className={s.titolo}>{evento.titolo}</h1>
-        </div>
-      </header>
+        </header>
 
-      <div className={s.fatti}>
-        <dl className={`${s.fattiLista} container`}>
-          {/* presenti resta fuori finche' non e' un numero vero: uno zero o un
-              trattino al posto di una cifra fa piu' danno che l'assenza. */}
-          {typeof evento.presenti === 'number' && (
-            <Fatto etichetta={t('evento.presenti')} valore={String(evento.presenti)} />
-          )}
-          {tutte.length > 0 && (
-            <Fatto etichetta={t('evento.foto')} valore={String(tutte.length)} />
-          )}
-          <Fatto
-            etichetta={t('evento.dove')}
-            valore={evento.luogo}
-            secondaria={evento.indirizzo}
-          />
-          {evento.ospiti.length > 0 && (
-            <Fatto etichetta={t('evento.ospiti')} valore={evento.ospiti.join(', ')} />
-          )}
-        </dl>
+        {copertina ? (
+          <button
+            type="button"
+            className={s.copertina}
+            onClick={() => setAperta(tutte.indexOf(copertina))}
+            aria-label={
+              copertina.alt
+                ? t('galleria.apriConAlt', {
+                    alt: copertina.alt,
+                    n: tutte.indexOf(copertina) + 1,
+                    tot: tutte.length,
+                  })
+                : t('galleria.apri', { n: tutte.indexOf(copertina) + 1, tot: tutte.length })
+            }
+          >
+            <Foto
+              slug={slug}
+              scatto={copertina}
+              priorita
+              classe={s.copertinaImg}
+              sizes="(min-width: 80rem) 75rem, 100vw"
+            />
+          </button>
+        ) : (
+          /* Una serata con le sole foto del pannello: il posto della
+             copertina resta tenuto finche' la lettura non e' finita, cosi' il
+             testo non salta giu' quando la foto arriva. */
+          statoCaricate === 'attesa' && <div className={s.copertinaSagoma} aria-hidden="true" />
+        )}
+
+        <div className={s.racconto}>
+          <div className={s.testo}>
+            {evento.racconto.map((paragrafo) => (
+              <p key={paragrafo.slice(0, 40)}>{paragrafo}</p>
+            ))}
+          </div>
+
+          <dl className={s.informazioni}>
+            <Voce etichetta={t('evento.dove')}>
+              <span className={s.voceForte}>{evento.luogo}</span>
+              <span className={s.voceSotto}>
+                {[evento.indirizzo, evento.citta].filter(Boolean).join(', ')}
+              </span>
+            </Voce>
+
+            {/* Solo un numero vero: uno zero o un trattino al posto di una
+                cifra fanno piu' danno dell'assenza. */}
+            {typeof evento.presenti === 'number' && (
+              <Voce etichetta={t('evento.presenti')}>
+                <span className={s.voceForte}>{evento.presenti}</span>
+              </Voce>
+            )}
+
+            {evento.ospiti.length > 0 && (
+              <Voce etichetta={t('evento.ospiti')}>
+                {evento.ospiti.map((nome) => (
+                  <span className={s.voceNome} key={nome}>
+                    {nome}
+                  </span>
+                ))}
+              </Voce>
+            )}
+
+            {evento.fotografo && (
+              <Voce etichetta={t('evento.fotoDiEtichetta')}>
+                <span className={s.voceNome}>{evento.fotografo.nome}</span>
+                {evento.fotografo.handle &&
+                  (evento.fotografo.url ? (
+                    <a
+                      className={s.voceLink}
+                      href={evento.fotografo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {evento.fotografo.handle}
+                      <Icona nome="freccia-esterna" size={14} />
+                      <span className="sr-only">{t('stati.nuovaScheda')}</span>
+                    </a>
+                  ) : (
+                    <span className={s.voceSotto}>{evento.fotografo.handle}</span>
+                  ))}
+              </Voce>
+            )}
+          </dl>
+        </div>
       </div>
 
-      <div className="container">
-        <div className={s.racconto}>
-          {evento.racconto.map((paragrafo, i) => (
-            <p className={i === 0 ? s.raccontoApertura : s.raccontoTesto} key={paragrafo.slice(0, 40)}>
-              {paragrafo}
-            </p>
-          ))}
-        </div>
+      <Galleria
+        classe={`${s.sezioneFoto} container`}
+        slug={slug}
+        scatti={tutte}
+        copertina={copertina}
+        onApri={setAperta}
+        stato={statoCaricate}
+        onRiprova={riprova}
+      />
 
-        {tutte.length > 0 ? (
-          <>
-            <Galleria slug={slug} scatti={tutte} />
-            {/* Il credito sta SOTTO le foto e non in cima fra i dati della
-                serata: chi si chiede chi le ha scattate se lo chiede dopo
-                averle guardate, non prima. Compare solo se c'e' qualcosa da
-                dire, cosi' le serate senza un fotografo non mostrano una riga
-                vuota. */}
-            {evento.fotografo && (
-              <p className={s.credito}>
-                {t('evento.fotoDi', { chi: evento.fotografo.nome })}
-                {evento.fotografo.handle && (
-                  <>
-                    {' - '}
-                    {evento.fotografo.url ? (
-                      <a
-                        className={s.creditoLink}
-                        href={evento.fotografo.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {evento.fotografo.handle}
-                      </a>
-                    ) : (
-                      evento.fotografo.handle
-                    )}
-                  </>
+      <AltriIncontri slug={slug} />
+
+      <Ingrandimento
+        slug={slug}
+        scatti={tutte}
+        indice={aperta}
+        onCambia={setAperta}
+        credito={credito}
+      />
+    </>
+  )
+}
+
+/** Una voce della colonna a destra del racconto: l'etichetta e il valore. */
+function Voce({ etichetta, children }) {
+  return (
+    <div className={s.voce}>
+      <dt className={s.voceEtichetta}>{etichetta}</dt>
+      <dd className={s.voceValore}>{children}</dd>
+    </div>
+  )
+}
+
+/**
+ * In fondo, le altre serate: chi arriva da un link condiviso trova subito
+ * dove andare dopo.
+ */
+function AltriIncontri({ slug }) {
+  const { lang, t } = useI18n()
+  const caricate = useGallerieCaricate()
+
+  /* Solo i resoconti: un incontro senza pagina non e' un posto dove andare. */
+  const altre = unisciSerate([])
+    .filter((serata) => serata.slug !== slug)
+    .slice(0, ALTRE)
+  if (altre.length === 0) return null
+
+  return (
+    <section className={`${s.altri} container`} aria-labelledby="altri-titolo">
+      <h2 className={s.altriTitolo} id="altri-titolo">
+        {t('evento.altri')}
+      </h2>
+      <ul className={s.altriLista}>
+        {altre.map((serata) => {
+          const copertina = caricate[serata.meetupId]?.copertina ?? null
+          const meta = [formatDateLong(serata.quando, lang), serata.citta].filter(Boolean).join(' · ')
+          return (
+            <li className={s.altra} key={serata.chiave}>
+              <div className={s.altraFoto} aria-hidden="true">
+                {copertina ? (
+                  <img className={s.altraImg} src={copertina.dataUrl} alt="" loading="lazy" decoding="async" />
+                ) : serata.copertinaFile ? (
+                  <Foto
+                    slug={serata.slug}
+                    scatto={serata.copertinaFile}
+                    classe={s.altraImg}
+                    sizes="11rem"
+                  />
+                ) : (
+                  <div className={s.altraSenzaFoto}>
+                    <span className={s.altraSenzaFotoCitta}>{serata.segnaposto}</span>
+                    <span className={s.altraSenzaFotoTesto}>{t('home.fotoInArrivo')}</span>
+                  </div>
                 )}
-              </p>
-            )}
-          </>
-        ) : statoCaricate === 'attesa' ? (
-          /* Finche' la lettura e' in corso non si dice "non ci sono": per una
-             serata con le sole foto caricate dal pannello, come Roma, sarebbe
-             falso per un secondo, e falso per sempre a chi la rete la perde
-             proprio li'. */
-          <p className={s.senzaFoto} role="status">
-            {t('evento.caricoFoto')}
-          </p>
-        ) : statoCaricate === 'errore' ? (
-          <div className={s.senzaFoto} role="alert">
-            <p>{t('evento.erroreFoto')}</p>
-            <button type="button" className={s.riprova} onClick={riprova}>
-              {t('evento.riprova')}
-            </button>
-          </div>
-        ) : (
-          <p className={s.senzaFoto}>{t('evento.senzaFoto')}</p>
-        )}
+              </div>
+              <div className={s.altraTesto}>
+                {meta && <p className={s.altraMeta}>{meta}</p>}
+                <h3 className={s.altraTitolo}>
+                  <Link className={s.altraLink} to={`/eventi/${serata.slug}`}>
+                    {serata.titolo}
+                  </Link>
+                </h3>
+                {serata.luogo && <p className={s.altraLuogo}>{serata.luogo}</p>}
+              </div>
+              <Icona nome="freccia-dx" size={20} className={s.altraFreccia} />
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+/** L'indirizzo non corrisponde a nessuna serata. */
+function Mancante() {
+  const { t } = useI18n()
+  return (
+    <div className={`${s.pagina} container`}>
+      <div className={s.mancante}>
+        <h1 className={s.mancanteTitolo}>{t('evento.mancanteTitolo')}</h1>
+        <p className={s.mancanteTesto}>{t('evento.mancanteTesto')}</p>
+        <Link className={s.mancanteAzione} to="/eventi">
+          <Icona nome="freccia-sx" size={18} />
+          {t('evento.tuttiGliIncontri')}
+        </Link>
       </div>
     </div>
   )
@@ -192,14 +290,13 @@ export default function Evento() {
  * cercare e le foto caricate restano invisibili.
  *
  * Due letture e non una: prima la galleria, che contiene solo gli
- * identificativi, poi le immagini vere da /media. In silenzio se qualcosa non
- * arriva, perche' la pagina deve restare quella che era.
+ * identificativi, poi le immagini vere da /media.
  */
 function useFotoCaricate(meetupId) {
   const [scatti, setScatti] = useState([])
-  /* 'attesa' | 'pronto' | 'errore'. Serve solo alle serate che nel repo non
-     hanno foto: per loro "la lettura non e' finita" e "non e' riuscita" non
-     possono diventare "non ci sono foto". */
+  /* 'attesa' | 'pronto' | 'errore'. Serve alle serate che nel repo non hanno
+     foto: per loro "la lettura non e' finita" e "non e' riuscita" non possono
+     diventare "non ci sono foto". */
   const [stato, setStato] = useState(isFirebaseConfigured && meetupId ? 'attesa' : 'pronto')
   const [tentativo, setTentativo] = useState(0)
   const riprova = useCallback(() => setTentativo((n) => n + 1), [])
@@ -213,15 +310,14 @@ function useFotoCaricate(meetupId) {
       return undefined
     }
     let vivo = true
+    setScatti([])
     setStato('attesa')
 
     getGalleriaEvento(meetupId)
       .then(async (g) => {
-        if (!vivo || !g || g.foto.length === 0) {
-          if (vivo) {
-            setScatti([])
-            setStato('pronto')
-          }
+        if (!vivo) return
+        if (!g || g.foto.length === 0) {
+          setStato('pronto')
           return
         }
         const media = await getMedia(g.foto)
@@ -234,7 +330,7 @@ function useFotoCaricate(meetupId) {
               return { id, dataUrl: m.dataUrl, alt: g.alt[i] ?? '', w: m.width, h: m.height }
             })
             /* Una foto che non arriva si salta: meglio nove su dieci di un
-               riquadro rotto in mezzo alla griglia. */
+               riquadro rotto in mezzo al mosaico. */
             .filter(Boolean),
         )
         setStato('pronto')
@@ -250,34 +346,4 @@ function useFotoCaricate(meetupId) {
   }, [meetupId, tentativo])
 
   return { scatti, stato, riprova }
-}
-
-function Fatto({ etichetta, valore, secondaria = null }) {
-  return (
-    <div className={s.fatto}>
-      <dt className={s.fattoEtichetta}>{etichetta}</dt>
-      <dd className={s.fattoValore}>
-        {valore}
-        {secondaria && <span className={s.fattoSecondaria}>{secondaria}</span>}
-      </dd>
-    </div>
-  )
-}
-
-/**
- * "domenica 13 settembre 2026".
- * Intl e non una stringa scritta a mano, cosi' in inglese esce nel formato
- * inglese senza un secondo campo nel file di configurazione.
- */
-function formattaData(iso, lang) {
-  if (!iso) return null
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return null
-  const tag = lang === 'en' ? 'en-GB' : 'it-IT'
-  return new Intl.DateTimeFormat(tag, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(d)
 }

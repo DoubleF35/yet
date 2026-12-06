@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
+import Icona from './Icona.jsx'
+import Skeleton from './Skeleton.jsx'
 import {
-  mediaIdsOf,
   normalizeAttachments,
   safeFileSrc,
   safeImageSrc,
@@ -9,21 +10,15 @@ import {
 } from '../lib/attachments.js'
 import { formatDate } from '../lib/db.js'
 import { useI18n } from '../lib/i18n.jsx'
-import Skeleton from './Skeleton.jsx'
+import { useTroncato } from '../lib/troncato.js'
 
 import s from './NewsCard.module.css'
-
-/* Oltre questa lunghezza il corpo viene mostrato tagliato in altezza, con
-   "Leggi tutto" sotto. Il testo resta tutto nel DOM: si nasconde, non si
-   tronca, così la ricerca del browser lo trova comunque. */
-const CLAMP_OVER = 420
 
 /* -------------------------------------------------------------------------
    QUANTE NOTIZIE SI VEDONO SUBITO
 
-   Quattro: quella in evidenza, larga tutta la riga, e le tre sotto. E' una
-   riga piena di tessere, e si capisce al volo che ce ne sono altre invece di
-   trovarsi davanti un muro di dieci.
+   Quattro, due righe da due sul computer: si capisce al volo che ce ne sono
+   altre invece di trovarsi davanti un muro di dieci.
 
    Le altre arrivano a gruppi, premendo il bottone. Non e' un caricamento: le
    notizie ci sono gia' tutte, sono gia' state scaricate, e nasconderle costa
@@ -33,27 +28,24 @@ const NOTIZIE_PRIME = 4
 const NOTIZIE_PASSO = 6
 
 /**
- * Lo stato di "quante se ne vedono", condiviso fra la home e la pagina
- * Eventi.
+ * Lo stato di "quante se ne vedono".
  *
- * Sta qui e non in ognuna delle due pagine perche' le due liste devono
- * comportarsi allo stesso modo: scritto due volte, prima o poi uno dei due
- * numeri cambia e l'altro no.
+ * @param {object[]} news   tutte le notizie, gia' ordinate.
+ * @param {number}   minimo almeno queste, anche se il bottone non e' stato
+ *                          premuto: serve al link /eventi#notizia-<id>, che
+ *                          deve trovare la sua notizia anche quando e' la
+ *                          nona.
  */
-export function useNotizieVisibili(news = []) {
+export function useNotizieVisibili(news = [], minimo = 0) {
   const [quante, setQuante] = useState(NOTIZIE_PRIME)
+  const limite = Math.max(quante, minimo)
 
-  /* Se l'elenco si accorcia (una notizia tolta dal pannello, un cambio di
-     filtro) si riparte dal principio: tenere "ne vedo 16" su una lista che
-     adesso ne ha 5 vorrebbe dire lasciare a schermo un bottone che non fa
-     niente. */
-  useEffect(() => {
-    setQuante((n) => (n > news.length ? NOTIZIE_PRIME : n))
-  }, [news.length])
+  /* Se l'elenco si accorcia non serve ripartire da capo: le notizie
+     visibili sono comunque al massimo quelle che ci sono, e il bottone
+     sparisce da solo quando non resta niente da mostrare. */
+  const mostraAltre = useCallback(() => setQuante(limite + NOTIZIE_PASSO), [limite])
 
-  const mostraAltre = useCallback(() => setQuante((n) => n + NOTIZIE_PASSO), [])
-
-  const visibili = news.slice(0, quante)
+  const visibili = news.slice(0, limite)
   return { visibili, restanti: news.length - visibili.length, mostraAltre }
 }
 
@@ -63,36 +55,44 @@ export function AltreNotizie({ restanti, onClick }) {
   if (restanti <= 0) return null
 
   return (
-    <div className={s.altreRiga}>
-      <button type="button" className={s.altre} onClick={onClick}>
-        {t(restanti === 1 ? 'notizie.mostraUnAltra' : 'notizie.mostraAltre', {
-          n: Math.min(NOTIZIE_PASSO, restanti),
-        })}
-      </button>
-    </div>
+    <button type="button" className={s.altre} onClick={onClick}>
+      {t(restanti === 1 ? 'notizie.mostraUnAltra' : 'notizie.mostraAltre', {
+        n: Math.min(NOTIZIE_PASSO, restanti),
+      })}
+    </button>
   )
 }
 
-/* =========================================================================
-   La card di un evento.
-
-   Estratta dalla Home perché ora la usano in due: la home ne mostra le prime
-   tre come anteprima, la pagina Eventi le mostra tutte. Tenerne due copie
-   avrebbe garantito solo che prima o poi divergessero.
-   ========================================================================= */
-export function NewsCard({ item, featured, media }) {
-  const [expanded, setExpanded] = useState(false)
+/**
+ * Una notizia, come la scheda "notizia" della tavola Eventi: la data, il
+ * titolo e due righe di testo. "Leggi tutto" la apre li' dov'e', con il
+ * testo intero e gli allegati.
+ *
+ * Il testo chiuso e' TAGLIATO IN ALTEZZA, non accorciato: c'e' tutto nel DOM,
+ * cosi' la ricerca del browser lo trova comunque e un lettore di schermo lo
+ * legge intero.
+ *
+ * @param {boolean} aperta come si presenta all'inizio: aperta quando si
+ *                         arriva da /eventi#notizia-<id>.
+ */
+export function NewsCard({ item, media, aperta: apertaAllInizio = false }) {
   const { lang, t } = useI18n()
-  const body = String(item.body ?? '')
-  const isLong = body.length > CLAMP_OVER
+  const [aperta, setAperta] = useState(apertaAllInizio)
+  const corpoRef = useRef(null)
 
-  /* Un allegato può essere un indirizzo incollato oppure un file caricato, e
-     nel secondo caso il contenuto arriva da media/{id}. `sorgente` appiattisce
-     i due casi in una cosa sola, così il rendering più sotto non deve sapere
-     da dove viene niente.
-     safeImageSrc / safeFileSrc ricontrollano SEMPRE, anche sul contenuto che
-     arriva dal nostro database: è il controllo che protegge dai dati scritti
-     prima che questa validazione esistesse, o messi a mano dalla console. */
+  const body = String(item.body ?? '').trim()
+  const troncato = useTroncato(corpoRef, !aperta, body)
+
+  /* Un allegato puo' essere un indirizzo incollato oppure un file caricato, e
+     nel secondo caso il contenuto arriva da media/{id}. `src` appiattisce i
+     due casi in una cosa sola, cosi' il disegno piu' sotto non deve sapere da
+     dove viene niente.
+
+     safeImageSrc / safeFileSrc ricontrollano SEMPRE, anche quello che arriva
+     dal nostro database: e' l'unico controllo che protegge dai dati scritti
+     prima che la validazione esistesse, o messi a mano dalla console. Un
+     `javascript:` finito in un href diventerebbe codice al primo clic, e il
+     posto giusto per fermarlo e' quello in cui l'URL viene usato. */
   const allegati = normalizeAttachments(item.attachments).map((a) => {
     if (!a.mediaId) return { ...a, src: a.type === 'image' ? safeImageSrc(a.url) : safeUrl(a.url) }
     const m = media?.[a.mediaId]
@@ -106,61 +106,42 @@ export function NewsCard({ item, featured, media }) {
 
   const immagini = allegati.filter((a) => a.type === 'image' && a.src)
   const link = allegati.filter((a) => a.type !== 'image' && a.src)
+  const conAllegati = immagini.length + link.length > 0
 
   return (
-    /* L'id e' l'ancora delle righe della home: /eventi#notizia-<id>. */
-    <article id={`notizia-${item.id}`} className={`${s.card} ${featured ? s.featured : ''}`.trim()}>
-      {featured && <p className={s.badge}>{t('stati.inEvidenza')}</p>}
+    /* L'id e' l'ancora delle righe della home: /eventi#notizia-<id>.
+       tabIndex -1 perche' la pagina ci possa portare il focus quando arriva
+       da quel link, senza farne una tappa del tasto Tab. */
+    <article
+      id={`notizia-${item.id}`}
+      className={s.card}
+      tabIndex={-1}
+      data-aperta={aperta || undefined}
+    >
+      <p className={s.data}>{formatDate(item.createdAt, lang) ?? t('stati.inPubblicazione')}</p>
+      <h3 className={s.titolo}>{item.title}</h3>
 
-      {/* h2: l'h1 della pagina è il logo. */}
-      <h2 className={s.cardTitle}>{item.title}</h2>
-
-      <p className={s.cardMeta}>
-        <span>{formatDate(item.createdAt, lang) ?? t('stati.inPubblicazione')}</span>
-        {item.authorName ? (
-          <>
-            <span className={s.sep} aria-hidden="true">
-              /
-            </span>
-            <span>{item.authorName}</span>
-          </>
-        ) : null}
-      </p>
-
-      <div className={`${s.body} ${isLong && !expanded ? s.bodyClamped : ''}`.trim()}>{body}</div>
-
-      {isLong && (
-        <button
-          type="button"
-          className={s.moreBtn}
-          onClick={() => setExpanded((open) => !open)}
-          aria-expanded={expanded}
-        >
-          {expanded ? t('stati.mostraMeno') : t('stati.leggiTutto')}
-        </button>
+      {body && (
+        <div ref={corpoRef} className={`${s.corpo} ${aperta ? s.corpoAperto : ''}`.trim()}>
+          {body}
+        </div>
       )}
 
-      {/* Gli allegati ripassano da normalizeAttachments anche qui, in lettura.
-          Non è una ripetizione inutile: è l'unico controllo che protegge dai
-          dati scritti prima che la validazione esistesse, o messi a mano dalla
-          console Firebase. Un `javascript:` finito in un href diventerebbe
-          codice al primo clic, e il posto giusto per fermarlo è quello in cui
-          l'URL viene usato. */}
-      {immagini.length > 0 && (
-        <div className={s.gallery}>
+      {aperta && immagini.length > 0 && (
+        <div className={s.immagini}>
           {immagini.map((a) =>
             /* Le immagini ospitate altrove si aprono a dimensione piena in una
-               scheda nuova. Quelle caricate da noi no: il loro `src` è un data
-               URL, e un data URL dentro un href è una PAGINA che si apre con i
-               permessi del nostro dominio. In un <img> è innocuo, in un link
-               no, quindi lì il link non si mette proprio. */
+               scheda nuova. Quelle caricate da noi no: il loro `src` e' un data
+               URL, e un data URL dentro un href e' una PAGINA che si apre con i
+               permessi del nostro dominio. In un <img> e' innocuo, in un link
+               no, quindi li' il link non si mette proprio. */
             a.mediaId ? (
-              <span className={s.shot} key={`media:${a.mediaId}`}>
+              <span className={s.immagine} key={`media:${a.mediaId}`}>
                 <img src={a.src} alt={a.label} loading="lazy" decoding="async" />
               </span>
             ) : (
               <a
-                className={s.shot}
+                className={s.immagine}
                 key={a.src}
                 href={a.src}
                 target="_blank"
@@ -174,12 +155,12 @@ export function NewsCard({ item, featured, media }) {
         </div>
       )}
 
-      {link.length > 0 && (
-        <ul className={s.links}>
+      {aperta && link.length > 0 && (
+        <ul className={s.allegati}>
           {link.map((a) => (
             <li key={a.mediaId ? `media:${a.mediaId}` : a.src}>
               <a
-                className={s.link}
+                className={s.allegato}
                 href={a.src}
                 /* Un file caricato si scarica invece di aprirsi: `download`
                    suggerisce il nome giusto al posto di una stringa base64
@@ -188,24 +169,36 @@ export function NewsCard({ item, featured, media }) {
                   ? { download: a.name || a.label }
                   : { target: '_blank', rel: 'noopener noreferrer' })}
               >
-                <span className={s.linkIcon} aria-hidden="true" />
-                <span className={s.linkLabel}>{a.label}</span>
+                <Icona nome={a.mediaId ? 'scarica' : 'link'} size={16} />
+                <span className={s.allegatoNome}>{a.label}</span>
                 {!a.mediaId && <span className="sr-only">{t('stati.nuovaScheda')}</span>}
               </a>
             </li>
           ))}
         </ul>
       )}
+
+      {(troncato || conAllegati || aperta) && (
+        <button
+          type="button"
+          className={s.leggi}
+          onClick={() => setAperta((prima) => !prima)}
+          aria-expanded={aperta}
+        >
+          {aperta ? t('stati.mostraMeno') : t('stati.leggiTutto')}
+        </button>
+      )}
     </article>
   )
 }
 
-export function NewsSkeleton({ featured }) {
+/** La sagoma di una notizia mentre arrivano: stessa cornice, stesse righe. */
+export function NewsSkeleton() {
   return (
-    <div className={`${s.card} ${featured ? s.featured : ''}`.trim()} aria-hidden="true">
-      <Skeleton height="1.75rem" width="70%" className={s.skelLine} />
-      <Skeleton height="0.85rem" width="40%" className={s.skelLine} />
-      <Skeleton height="0.85rem" count={4} className={s.skelLine} />
+    <div className={s.card} aria-hidden="true">
+      <Skeleton height="0.875rem" width="30%" />
+      <Skeleton height="1.25rem" width="70%" />
+      <Skeleton height="0.875rem" count={2} />
     </div>
   )
 }

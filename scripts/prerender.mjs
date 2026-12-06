@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url'
 
 import { memberSlug, primoFraOmonimi } from '../src/lib/slug.js'
 import { eventiRecenti } from '../src/config/eventi.js'
+import { conProfiliDelCodice } from '../src/config/profili.js'
 
 const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(RADICE, 'dist')
@@ -459,7 +460,9 @@ function riassumi(testo, max = 155) {
 let paginaMembri = []
 
 try {
-  const membri = await scaricaMembri()
+  /* Piu' chi fa parte di YET senza un account (src/config/profili.js): in
+     vetrina c'e', quindi la sua pagina va generata come le altre. */
+  const membri = conProfiliDelCodice(await scaricaMembri())
 
   /* Due persone con lo stesso nome darebbero lo stesso indirizzo, e la seconda
      sovrascriverebbe il file della prima senza un avviso. Vince chi c'era

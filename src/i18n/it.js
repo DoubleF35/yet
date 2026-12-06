@@ -315,13 +315,18 @@ export default {
     precedente: 'Foto precedente',
     successiva: 'Foto successiva',
     chiudi: 'Chiudi l\u2019ingrandimento',
+    /* Accanto al numero delle foto: "tocca" sul telefono, "clicca" dove
+       c'e' un puntatore. Se ne vede sempre una sola. */
+    toccaPerIngrandire: 'tocca per ingrandire',
+    cliccaPerIngrandire: 'clicca per ingrandire',
+    /* Sotto il mosaico, quando le foto sono piu' di quelle che ci stanno. */
+    guardaTutte: 'Guarda tutte le {n} foto',
   },
 
   /* --- resoconto di una serata -------------------------------------------- */
   evento: {
     tuttiGliIncontri: 'Tutti gli incontri',
     presenti: 'Presenti',
-    foto: 'Foto',
     dove: 'Dove',
     ospiti: 'Sono intervenuti',
     senzaFoto: 'Le foto di questa serata non ci sono ancora.',
@@ -331,6 +336,10 @@ export default {
     /* Il credito al fotografo. {chi} arriva da config/eventi.js, dove sta
        scritto come vuole essere citato lui. */
     fotoDi: 'Foto di {chi}',
+    /* L'etichetta della riga col nome del fotografo, nella scheda accanto
+       al racconto. */
+    fotoDiEtichetta: 'Foto di',
+    altri: 'Altri incontri',
     mancanteTitolo: 'Questo incontro non c\u2019\u00e8',
     mancanteTesto:
       'L\u2019indirizzo non corrisponde a nessuna serata. Pu\u00f2 essere un link vecchio, o un refuso.',
@@ -901,10 +910,15 @@ export default {
 
   /* --- eventi ------------------------------------------------------------ */
   eventi: {
-    eyebrow: 'Eventi',
     titolo: 'Cosa succede',
     lead:
       'Incontri, annunci e cose che stiamo costruendo. Facciamo eventi in tutta Italia: se vuoi organizzarne uno dove stai tu, scrivici.',
+    unIncontro: '{n} incontro',
+    tantiIncontri: '{n} incontri',
+    organizzaTitolo: 'Un incontro YET nella tua città?',
+    organizzaTesto:
+      'Se vivi a Palermo o a Udine puoi trovare gente della tua stessa città e contribuire a fare eventi proprio dove sei tu.',
+    organizzaAzione: 'Scrivici',
   },
 
   /* --- contatti ---------------------------------------------------------- */
@@ -1310,6 +1324,10 @@ export default {
     nuovo: 'Nuovo incontro',
     intro:
       'Un incontro non è una notizia: ha una data e un posto, compare in cima finché non è passato, e poi scende da solo fra quelli già fatti. Lo vedete solo voi organizzatori.',
+    /* La nota sugli incontri scritti in config/prossimi.js. */
+    dalCodiceTitolo: 'Sul sito ci sono anche questi incontri, scritti nel codice:',
+    dalCodiceTesto:
+      'Da qui non si modificano. Per cambiarne uno (il posto quando è confermato, il link per iscriversi) create qui un incontro nello stesso giorno, con la città nel titolo o nel posto: sul sito comparirà il vostro al posto di quello.',
     titoloCampo: 'Titolo',
     titoloPlaceholder: 'Primo incontro di settembre',
     quando: 'Quando',

@@ -5,6 +5,7 @@ import Avatar from '../components/Avatar.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Icona from '../components/Icona.jsx'
 import { useAuth } from '../lib/auth.jsx'
+import { conProfiliDelCodice } from '../config/profili.js'
 import { etichettaRuolo } from '../lib/citta.js'
 import { formatDate, getMemberProfile, listUsers } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
@@ -74,7 +75,17 @@ async function risolviMembro(chiave) {
     if (diretto) return diretto
   }
 
-  const tutti = await listUsers()
+  /* Con i profili di config/profili.js, che in vetrina ci sono: senza, il
+     loro nome porterebbe a "questo profilo non c'e'". Se Firestore non
+     risponde quelle pagine si vedono lo stesso, perche' stanno nel codice. */
+  let tutti
+  try {
+    tutti = conProfiliDelCodice(await listUsers())
+  } catch (errore) {
+    const dalCodice = findMemberByKey(conProfiliDelCodice([]), chiave)
+    if (dalCodice) return dalCodice
+    throw errore
+  }
   const trovato = findMemberByKey(tutti, chiave)
   if (trovato) return trovato
 

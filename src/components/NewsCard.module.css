@@ -1,254 +1,124 @@
-/* Stili della card di un evento.
-
-   Spostati qui da Home.module.css quando la card e' diventata un componente a
-   se': il CSS segue il componente, non la pagina che per prima lo ha usato.
-   Cosi' la home e la pagina Eventi non possono mostrarla in due modi diversi. */
+/* =========================================================================
+   Una notizia, come la scheda "notizia" della tavola "Eventi — computer":
+   la cornice sottile senza fondo, la data, il titolo, due righe di testo.
+   Aperta mostra il testo intero e gli allegati.
+   ========================================================================= */
 
 .card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-6);
-  /* Alta quanto il contenitore, ed e' la riga che tiene in riga le notizie.
-     Le tessere non stanno direttamente nella griglia: ognuna e' avvolta dal
-     <div> che fa comparire le cose allo scorrimento. La griglia tira
-     quell'involucro all'altezza della riga, ma la tessera dentro restava
-     alta quanto il suo testo, e tre notizie di lunghezza diversa davano tre
-     riquadri scalati. */
-  block-size: 100%;
-  border: var(--border-soft);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) 28px;
+  border: var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-2);
-  background-color: var(--surface);
+  /* L'ancora /eventi#notizia-<id> ci porta il focus: un contorno qui
+     sarebbe rumore, la notizia si riconosce perche' e' aperta. */
+  outline: none;
+}
 
-  /* Quante righe di corpo si vedono prima di "Leggi tutto". È una custom
-     property e non un valore fisso in .body così .featured può alzarla senza
-     riscrivere il calcolo dell'altezza. */
-  --collapsed-lines: 7;
+.data {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
-/* Notizia in evidenza: prima card a piena larghezza, e si stacca ALZANDOSI
-   invece che con un bordo da 2px. Il bordo pieno era la scelta giusta quando
-   tutto il sito era a spigolo vivo e piatto; adesso che le tessere hanno
-   un'ombra sarebbe la cosa piu' dura della pagina, e peserebbe piu' del titolo
-   che ci sta dentro. La larghezza doppia dice gia' che e' la principale. */
-.featured {
-  grid-column: 1 / -1;
-  padding: var(--space-8);
-  box-shadow: var(--shadow-3);
-  --collapsed-lines: 10;
-}
-.badge {
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-coral);
-  border-radius: var(--radius-pill);
-  background-color: var(--coral-soft);
-  color: var(--ink);
-  font-size: var(--step--1);
+
+.titolo {
+  font-size: var(--text-heading-s);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-}
-.cardTitle {
-  font-size: var(--step-2);
-}
-.featured .cardTitle {
-  font-size: var(--step-3);
-}
-
-/* La notizia in evidenza e' larga il doppio delle altre, ma il testo andava a
-   capo alla stessa misura: due terzi di tessera scritti e un terzo bianco, che
-   da' l'impressione di una riga tagliata corta per sbaglio.
-
-   Qui la misura sale a 80 caratteri invece dei 65 di default. Non a tutta
-   larghezza: su questa tessera una riga piena sarebbe lunga centodieci
-   caratteri, e a quella lunghezza l'occhio sbaglia riga tornando a capo. 80 e'
-   il limite alto di quello che si legge ancora bene, e riempie la tessera. */
-.featured .body {
-  max-width: min(100%, 80ch);
-}
-.cardMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  color: var(--muted);
-  font-size: var(--step--1);
-}
-.sep {
-  color: var(--line);
-}
-.body {
-  /* pre-wrap: i ritorni a capo scritti dall'autore contano. Il testo resta
-     un nodo di testo React (escapato): mai innerHTML su contenuto di persone. */
-  white-space: pre-wrap;
-  max-width: var(--measure);
-  line-height: var(--lh-relaxed);
-  /* anywhere e non break-word: sono equivalenti su dove SPEZZANO, ma solo
-     `anywhere` entra nel calcolo della larghezza minima del contenuto. Con
-     break-word un indirizzo lungo incollato in una notizia continua a imporre
-     al contenitore una larghezza minima pari alla parola, e su telefono la
-     pagina scorre di lato. Sintomo trovato cosi': a 390px la finestra stessa
-     diventava 399. */
+  line-height: 1.37;
+  letter-spacing: -0.005em;
   overflow-wrap: anywhere;
 }
-/* Taglio in altezza, non troncamento: il testo c'è tutto nel DOM e nessuna
-   parola viene sostituita da puntini. calc() in em, così il numero di righe
-   resta corretto anche quando la scala fluida cambia il font-size. */
-.bodyClamped {
-  max-height: calc(var(--collapsed-lines) * var(--lh-relaxed) * 1em);
+
+.corpo {
+  display: -webkit-box;
   overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+  /* anywhere e non break-word: solo `anywhere` entra nel calcolo della
+     larghezza minima, e un indirizzo lungo incollato in una notizia non
+     allarga piu' la pagina sul telefono. */
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
-.moreBtn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-block: var(--space-1);
-  border-bottom: var(--border-coral);
-  color: var(--ink);
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  transition: color var(--transition-fast);
-}
-.moreBtn:hover {
-  color: var(--coral-dark);
-}
-/* -------------------------------------------------------------------------
-   3. STATI (caricamento, avviso di configurazione)
-   ---------------------------------------------------------------------- */
 
-/* Le card scheletro hanno la stessa forma di quelle vere (stesso bordo,
-   stesso padding, stessa griglia) così il passaggio a contenuto caricato
-   non sposta nulla. */
-.skelLine {
-  margin-bottom: var(--space-2);
-}
-/* =========================================================================
-   5. ALLEGATI
-   ====================================================================== */
-
-/* Una immagine sola occupa tutta la larghezza, due o più vanno in griglia.
-   auto-fit con minmax fa da solo il passaggio, senza media query: a 375px
-   torna comunque a colonna singola. */
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-3);
-  width: 100%;
-}
-.shot {
+/* I ritorni a capo scritti da chi ha pubblicato contano. Il testo resta un
+   nodo di testo React: mai innerHTML su quello che scrivono le persone. */
+.corpoAperto {
   display: block;
-  border: var(--border-soft);
-  border-radius: var(--radius);
-  overflow: hidden;
-  /* line-height a 0: altrimenti il baseline dell'immagine lascia una striscia
-     chiara sotto, dentro il bordo, e sembra un errore di allineamento. */
-  line-height: 0;
-  transition: border-color var(--transition);
+  overflow: visible;
+  white-space: pre-line;
+  -webkit-line-clamp: none;
+  line-clamp: none;
 }
-.shot img {
-  width: 100%;
-  /* Rapporto fisso: senza, le immagini di altezze diverse fanno una griglia a
-     denti di sega, e ogni caricamento sposta il testo sotto. */
+
+/* "Leggi tutto": il bottone testo, attaccato al testo che apre. */
+.leggi {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  margin-block: calc(var(--space-2) * -1) -10px;
+}
+
+/* --- allegati ------------------------------------------------------------ */
+
+/* Una immagine sola occupa tutta la larghezza, due o piu' vanno in griglia:
+   auto-fit fa da solo il passaggio. */
+.immagini {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+}
+
+.immagine {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--sunken);
+  line-height: 0;
+}
+
+.immagine img {
+  inline-size: 100%;
+  /* Rapporto fisso: immagini di altezze diverse farebbero una griglia a
+     denti di sega, e ogni caricamento sposterebbe il testo sotto. */
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  background-color: var(--surface-sunken);
+  transition: opacity var(--transition-fast);
 }
-.shot:hover {
-  border-color: var(--ink);
+
+a.immagine:hover img {
+  opacity: 0.85;
 }
-.shot:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-.links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+
+.allegati {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  width: 100%;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-3);
-  border: var(--border);
-  border-radius: var(--radius);
-  color: var(--ink);
-  text-decoration: none;
-  font-size: var(--step-0);
-  transition: background-color var(--transition), border-color var(--transition),
-    color var(--transition);
+
+.allegato {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  max-inline-size: 100%;
+  padding-inline: 14px var(--space-4);
+  white-space: normal;
 }
-.link:hover {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-.link:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-/* Un quadratino coral invece di un'icona: coerente con il resto e senza
-   aggiungere un altro svg da mantenere. */
-.linkIcon {
-  width: 0.6rem;
-  height: 0.6rem;
-  flex: 0 0 auto;
-  background-color: var(--coral);
-}
-.linkLabel {
-  /* Un'etichetta lunga va a capo invece di allargare la card. */
+
+.allegatoNome {
   overflow-wrap: anywhere;
-}
-@media (max-width: 47.9375rem) {
-  .featured {
-    padding: var(--space-6);
-    /* Su schermo stretto si alza di meno: li' la notizia e' larga quanto le
-       altre, quindi non deve anche pesare di piu'. */
-    box-shadow: var(--shadow-2);
-  }
-
-  .featured .cardTitle {
-    font-size: var(--step-2);
-  }
+  text-align: start;
 }
 
-/* ---- il bottone "mostra altre" ----------------------------------------- */
-
-/* Fuori dalla griglia e centrato: dentro, sarebbe una cella e si
-   allineerebbe a una colonna, come se fosse una tessera anche lui. */
-.altreRiga {
-  display: flex;
-  justify-content: center;
-  margin-block-start: var(--space-6);
-}
+/* --- il bottone sotto la griglia ----------------------------------------- */
 
 .altre {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-7);
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color var(--transition), background-color var(--transition);
-}
-
-.altre:hover {
-  border-color: var(--ink);
-}
-
-.altre:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  justify-self: start;
 }

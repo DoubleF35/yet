@@ -9,15 +9,10 @@ import Persone from '../components/Persone.jsx'
 import Serate from '../components/Serate.jsx'
 import { EVENTI, eventoDiSlug } from '../config/eventi.js'
 import gallerie from '../data/gallerie.json'
-import {
-  contaMembriEProfili,
-  formatDate,
-  listenMeetups,
-  listenNews,
-  listUsers,
-} from '../lib/db.js'
+import { contaMembriEProfili, formatDate, listenNews, listUsers } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { useIncontri } from '../lib/serate.js'
 
 import s from './Home.module.css'
 
@@ -327,27 +322,6 @@ function useProfiliConFoto() {
   }, [])
 
   return profili
-}
-
-/** Gli incontri del pannello: i prossimi e quelli gia' fatti. */
-function useIncontri() {
-  const [incontri, setIncontri] = useState({ prossimi: [], passati: [] })
-
-  useEffect(() => {
-    if (!isFirebaseConfigured) return undefined
-    let vivo = true
-    const stop = listenMeetups(
-      { onlyPublished: true },
-      (d) => vivo && setIncontri({ prossimi: d.prossimi ?? [], passati: d.passati ?? [] }),
-      (e) => console.warn('[YET] Non riesco a leggere gli incontri.', e),
-    )
-    return () => {
-      vivo = false
-      stop?.()
-    }
-  }, [])
-
-  return incontri
 }
 
 /** Le ultime notizie pubblicate, dalla piu' recente. */

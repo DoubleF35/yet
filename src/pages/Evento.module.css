@@ -1,291 +1,426 @@
 /* =========================================================================
-   Il resoconto di una serata.
+   Il resoconto di una serata, come la tavola "Evento — computer".
 
-   La copertina e' a tutta larghezza e il titolo ci sta SOPRA: e' la mossa che
-   distingue questa pagina da una scheda. Il velo (--scrim-foto) non e'
-   decorazione, e' quello che tiene il testo leggibile su una foto di cui non
-   sappiamo in anticipo se e' chiara o scura.
+   Dall'alto: il ritorno all'elenco, data e titolo, la copertina larga quanto
+   la colonna, il racconto con accanto la scheda (dove, chi e' intervenuto,
+   chi ha fatto le foto), il mosaico delle foto e, in fondo, due altre serate.
 
-   La copertina parte SOTTO la navbar e non dietro: la barra ha un fondo suo,
-   e farcela scorrere sopra vorrebbe dire o renderla trasparente (e allora le
-   voci di menu sparirebbero sui punti chiari della foto) o lasciare una
-   striscia piena in cima alla fotografia, che e' peggio di non averla.
+   Niente spazio sotto l'ultima sezione: lo mette il pie' di pagina.
    ========================================================================= */
 
-.page {
-  padding-block-end: var(--space-12);
-}
+/* --- il ritorno e la testata --------------------------------------------- */
 
-/* -------------------------------------------------------------------------
-   1. COPERTINA
-------------------------------------------------------------------------- */
-
-.copertina {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  /* svh e non vh: su iOS la barra degli indirizzi che si ritrae cambia vh a
-     meta' scroll e la copertina "salta". */
-  min-block-size: min(68svh, 34rem);
-  overflow: hidden;
-  background-color: var(--foto-sotto);
-  /* Come nell'apertura: qui sotto c'e' una fotografia, quindi il colore del
-     testo si decide una volta sola e non si eredita dal foglio. Senza, il
-     titolo prende --ink e diventa nero su foto scura. */
-  color: var(--su-foto);
-  border-block-end: var(--border-soft);
-}
-
-/* Senza foto la pagina deve comunque reggere. E senza foto non c'e' niente di
-   scuro sotto, quindi il testo torna a essere quello del foglio: e' l'unico
-   punto in cui il colore dipende davvero dal contenuto. */
-.copertinaVuota {
-  min-block-size: auto;
-  padding-block-start: var(--space-10);
-  background-color: var(--surface-band);
-  color: var(--ink);
-}
-
-.copertinaFoto {
-  position: absolute;
-  inset: 0;
-}
-
-.copertinaImg {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  /* La copertina riempie il riquadro: qui il rapporto della foto non comanda,
-     comanda il riquadro. Annulla l'aspect-ratio del componente Galleria. */
-  aspect-ratio: auto;
-}
-
-.velo {
-  position: absolute;
-  inset: 0;
-  background-image: var(--scrim-foto);
-}
-
-.copertinaVuota .velo {
-  display: none;
-}
-
-/* Senza foto le etichette tornano sul foglio, quindi il vetro scuro non ha
-   piu' niente da schiarire e diventerebbe un adesivo nero sul beige. */
-.copertinaVuota .etichetta {
-  background-color: var(--surface);
-  border-color: var(--line-soft);
-  color: var(--muted);
-}
-
-.copertinaTesto {
-  position: relative;
-  padding-block: var(--space-9) var(--space-8);
+.pagina {
+  /* 24 sul telefono, 40 dal computer. */
+  padding-block-start: clamp(1.5rem, 1.148rem + 1.502vw, 2.5rem);
 }
 
 .indietro {
-  display: inline-block;
-  color: var(--su-foto-muted);
-  font-size: var(--step--1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* L'area cliccabile cresce in alto e in basso, la riga resta quella. */
+  min-block-size: 44px;
+  margin-block: -13px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
+  line-height: 1.3;
   text-decoration: none;
-  margin-block-end: var(--space-5);
-  /* 44px di area toccabile anche se il testo e' alto la meta'. */
-  padding-block: var(--space-3);
-  margin-block-start: calc(var(--space-3) * -1);
+  transition: color var(--transition-fast);
 }
 
 .indietro:hover {
-  color: var(--su-foto);
-  text-decoration: underline;
-}
-
-.copertinaVuota .indietro {
-  color: var(--muted);
-}
-
-.copertinaVuota .indietro:hover {
   color: var(--ink);
 }
 
 .indietro:focus-visible {
+  border-radius: var(--radius-xs);
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-.etichette {
-  list-style: none;
-  margin: 0 0 var(--space-5) 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.indietro svg {
+  transition: translate var(--transition-fast);
 }
 
-.etichetta {
-  border: var(--border);
-  /* La pillola sta qui, sulle etichette, e NON sui bottoni: vedi la nota
-     sulla scala dei raggi in theme.css. */
-  border-radius: var(--radius-pill);
-  /* Semitrasparente: sotto c'e' una fotografia, un riempimento pieno
-     sembrerebbe un adesivo appiccicato sopra. */
-  background-color: var(--su-foto-vetro);
-  border-color: var(--su-foto-linea);
-  color: var(--su-foto);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  padding: var(--space-2) var(--space-4);
+.indietro:hover svg {
+  translate: -3px 0;
+}
+
+.testata {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-5);
+}
+
+.meta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
 }
 
 .titolo {
-  margin: 0;
-  font-size: var(--step-6);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-display);
-  line-height: var(--lh-display);
-  max-inline-size: 20ch;
+  composes: ui-titolo-pagina from global;
+  text-wrap: balance;
 }
 
-/* -------------------------------------------------------------------------
-   2. I FATTI IN FILA
-------------------------------------------------------------------------- */
+/* --- la copertina -------------------------------------------------------- */
 
-.fatti {
-  border-block-end: var(--border-soft);
-  background-color: var(--surface);
+/* Il bottone E' la foto: un tocco la apre a tutto schermo, come quelle del
+   mosaico. Il riquadro ha la sua proporzione e la foto lo riempie. */
+.copertina,
+.copertinaSagoma {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  margin-block-start: var(--space-5);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
 }
 
-.fattiLista {
-  margin: 0;
+.copertina {
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.copertina:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.copertinaImg {
+  transition: transform var(--transition-slow);
+}
+
+.copertina:hover .copertinaImg {
+  transform: scale(1.02);
+}
+
+@media (min-width: 48rem) {
+  .copertina,
+  .copertinaSagoma {
+    aspect-ratio: 15 / 8;
+    margin-block-start: var(--space-6);
+    border-radius: var(--radius-foto);
+  }
+}
+
+/* --- il racconto e la scheda --------------------------------------------- */
+
+.racconto {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--space-6);
-  padding-block: var(--space-7);
+  gap: var(--space-8);
+  /* 40 sul telefono, 56 dal computer. */
+  padding-block-start: clamp(2.5rem, 2.148rem + 1.502vw, 3.5rem);
 }
 
-.fatto {
+.testo {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  max-inline-size: 46.5rem;
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+
+/* La scheda: righe divise da un filo, l'etichetta piccola sopra il valore. */
+.informazioni {
+  display: grid;
+  align-content: start;
+  max-inline-size: 46.5rem;
+  margin: 0;
+}
+
+.voce {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: 18px;
+  border-block-start: 1px solid var(--line);
+}
+
+.voceEtichetta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.voceValore {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.voceForte {
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.37;
+  letter-spacing: -0.005em;
+}
+
+.voceSotto {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.voceNome {
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.voceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.voceLink:hover {
+  color: var(--coral-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.voceLink:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Dal computer la scheda sta accanto al racconto: 744 e 360 nella colonna da
+   1200, con 96 in mezzo. Prima ci starebbe stretta, e va sotto. */
+@media (min-width: 60rem) {
+  .racconto {
+    grid-template-columns: minmax(0, 31fr) minmax(0, 15fr);
+    column-gap: clamp(var(--space-8), 10vw - 3rem, 6rem);
+  }
+
+  .testo,
+  .informazioni {
+    max-inline-size: none;
+  }
+}
+
+/* --- le foto ------------------------------------------------------------- */
+
+.sezioneFoto {
+  padding-block-start: var(--space-10);
+}
+
+/* --- le altre serate ----------------------------------------------------- */
+
+.altri {
+  display: grid;
+  gap: 1.25rem;
+  padding-block-start: var(--space-11);
+}
+
+.altriTitolo {
+  composes: ui-titolo-sezione from global;
+  font-size: var(--text-heading-m);
+  line-height: 1.25;
+}
+
+.altriLista {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La scheda intera e' il link: il ::after del titolo la copre tutta. */
+.altra {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast);
+}
+
+.altra:hover {
+  border-color: var(--line-strong);
+}
+
+.altraFoto {
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-md);
+  background-color: var(--sunken);
+}
+
+.altraImg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.altra:hover .altraImg {
+  transform: scale(1.04);
+}
+
+.altraSenzaFoto {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  block-size: 100%;
+  padding: var(--space-2);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.altraSenzaFotoCitta {
+  font-size: min(var(--text-heading-m), 15cqi);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: var(--ls-tight);
+}
+
+/* Nel riquadro piccolo del telefono la riga non ci sta leggibile: resta il
+   nome della citta', che basta a riconoscere la serata. */
+.altraSenzaFotoTesto {
+  display: none;
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.altraTesto {
+  display: grid;
+  gap: var(--space-1);
   min-inline-size: 0;
 }
 
-.fattoEtichetta {
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-block-end: var(--space-2);
+.altraMeta,
+.altraLuogo {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-.fattoValore {
-  margin: 0;
-  font-size: var(--step-1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-heading);
-  line-height: var(--lh-heading);
-}
-
-.fattoSecondaria {
-  display: block;
-  font-size: var(--step--1);
-  font-weight: var(--weight-regular);
-  letter-spacing: var(--ls-base);
-  color: var(--muted);
-  margin-block-start: var(--space-1);
-}
-
-/* -------------------------------------------------------------------------
-   3. IL RACCONTO
-------------------------------------------------------------------------- */
-
-.racconto {
-  max-inline-size: var(--measure);
-  padding-block: var(--space-10) 0;
-}
-
-/* Il primo paragrafo piu' grande: e' il sommario, e fa capire in una riga di
-   cosa si parla prima che uno decida se leggere il resto. */
-.raccontoApertura {
-  margin: 0 0 var(--space-5) 0;
-  font-size: var(--step-1);
-  line-height: var(--lh-base);
-  color: var(--ink);
-}
-
-.raccontoTesto {
-  margin: 0 0 var(--space-5) 0;
-  font-size: var(--step-0);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
-}
-
-.senzaFoto {
-  margin-block: var(--space-10);
-  color: var(--muted);
-  font-size: var(--step-0);
-}
-
-.riprova {
-  margin-top: var(--space-4);
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-5);
-  font: inherit;
+.altraTitolo {
+  font-size: var(--text-heading-s);
   font-weight: var(--weight-semibold);
-  color: var(--ink);
-  background: none;
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
+  line-height: 1.37;
+  letter-spacing: -0.005em;
 }
 
-.riprova:hover {
-  border-color: var(--ink);
+.altraLink {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-fast);
 }
 
-.riprova:focus-visible {
+.altraLink::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-lg);
+}
+
+.altra:hover .altraLink {
+  color: var(--coral-ink);
+}
+
+.altraLink:focus-visible {
+  outline: none;
+}
+
+.altraLink:focus-visible::after {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-/* -------------------------------------------------------------------------
-   4. SLUG SCONOSCIUTO
-------------------------------------------------------------------------- */
-
-.titoloMancante {
-  margin: var(--space-11) 0 var(--space-4) 0;
-  font-size: var(--step-4);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-heading);
-  line-height: var(--lh-heading);
+.altraFreccia {
+  color: var(--ink-3);
+  transition:
+    color var(--transition-fast),
+    translate var(--transition-fast);
 }
 
-.testoMancante {
-  margin: 0 0 var(--space-6) 0;
-  color: var(--muted);
-  max-inline-size: var(--measure);
-}
-
-/* --- il credito al fotografo -------------------------------------------- */
-
-/* Piccolo e in grigio: e' una nota, non un titolo. Ma non piu' piccolo del
-   corpo meno uno, perche' resta un nome di persona e va potuto leggere. */
-.credito {
-  margin: var(--space-5) 0 0;
-  font-size: var(--step--1);
-  color: var(--muted);
-}
-
-.creditoLink {
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  transition: color var(--transition);
-}
-
-.creditoLink:hover {
+.altra:hover .altraFreccia {
   color: var(--ink);
+  translate: 3px 0;
 }
 
-.creditoLink:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+/* Dal telefono largo in su il riquadro torna quello della tavola, 168 per
+   112, e la riga sotto il nome della citta' ci sta. */
+@media (min-width: 30rem) {
+  .altra {
+    grid-template-columns: 10.5rem minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    padding: 14px 20px 14px 14px;
+  }
+
+  .altraSenzaFotoTesto {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  .altriLista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+/* --- la serata che non c'e' ---------------------------------------------- */
+
+.mancante {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-inline-size: 40rem;
+  padding-block: var(--space-9) var(--space-6);
+}
+
+.mancanteTitolo {
+  composes: ui-titolo-pagina from global;
+  text-wrap: balance;
+}
+
+.mancanteTesto {
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+}
+
+.mancanteAzione {
+  composes: ui-bottone ui-secondario from global;
+  margin-block-start: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copertina:hover .copertinaImg,
+  .altra:hover .altraImg {
+    transform: none;
+  }
+
+  .indietro:hover svg,
+  .altra:hover .altraFreccia {
+    translate: none;
+  }
 }

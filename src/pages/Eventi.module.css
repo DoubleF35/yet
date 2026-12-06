@@ -1,130 +1,550 @@
-.page {
-  padding-block-end: clamp(var(--space-9), 10vw, var(--space-11));
+/* =========================================================================
+   Eventi (rotta "/eventi"), come la tavola "Eventi — computer" del file
+   Figma. Il telefono non ha una tavola sua: le stesse cose, in colonna.
+
+   Dall'alto: il titolo, gli incontri in programma, quelli gia' fatti, le
+   notizie, e in fondo l'invito a organizzarne uno.
+   ========================================================================= */
+
+/* --- intestazione -------------------------------------------------------- */
+
+.intestazione {
+  padding-block-start: clamp(1.75rem, 0.914rem + 3.429vw, 4rem); /* 28 -> 64 */
 }
 
-.head {
-  padding-block: clamp(var(--space-9), 9vw, var(--space-11)) clamp(var(--space-7), 6vw, var(--space-9));
-}
-
-.eyebrow {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--coral-text);
-}
-
-.title {
-  margin: 0;
-  font-size: var(--step-5);
-  font-weight: var(--weight-black);
-  line-height: var(--lh-display);
-  letter-spacing: var(--ls-display);
+.titolo {
+  composes: ui-titolo-pagina from global;
 }
 
 .lead {
-  max-width: var(--measure);
-  margin: var(--space-5) 0 0;
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
-  text-wrap: pretty;
+  max-inline-size: 45rem;
+  margin-block-start: clamp(0.875rem, 0.736rem + 0.571vw, 1.25rem); /* 14 -> 20 */
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
 }
 
-.count {
-  margin: 0 0 var(--space-5);
-  font-size: var(--step--1);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
+/* Il titolo di ogni blocco della pagina: 24 sul computer, come in Figma,
+   un gradino sotto i titoli di sezione della home. */
+.titoloSezione {
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: var(--ls-tight);
 }
 
-/* min() dentro minmax: senza, a 375px una traccia da 18rem più i gap
-   sfonderebbe il contenitore e comparirebbe lo scroll orizzontale. */
-.grid {
+/* --- prossimi incontri --------------------------------------------------- */
+
+.prossimi {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--space-6);
-  /* `stretch` e non `start`: con `start` ogni tessera resta alta quanto il
-     suo testo, e tre notizie di lunghezza diversa danno tre riquadri scalati.
-     Tirate tutte all'altezza della riga stanno allineate, e il testo che non
-     ci sta si taglia da solo mostrando "Leggi tutto".
-
-     Serve anche `block-size: 100%` sulla tessera (in NewsCard.module.css),
-     perche' fra la griglia e la tessera c'e' il <div> che fa comparire le
-     cose allo scorrimento: senza quella riga la griglia tira l'involucro e la
-     tessera dentro resta corta. Una delle due da sola non basta. */
-  align-items: stretch;
+  gap: clamp(1rem, 0.907rem + 0.381vw, 1.25rem); /* 16 -> 20 */
+  padding-block-start: var(--space-9);
 }
 
-.cta {
-  display: inline-flex;
+.prossimiLista {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sul telefono: la data e il titolo affiancati, sotto il testo e il
+   bottone a tutta larghezza. Dal tablet in su: data, testo e bottone su una
+   riga, come in Figma. */
+.prossimo {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-areas:
+    'data testa'
+    'corpo corpo'
+    'azione azione';
   align-items: center;
-  min-height: 48px;
-  padding-inline: var(--space-6);
-  font-size: var(--step-0);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-foto);
+  background-color: var(--surface);
+  /* L'ancora /eventi#incontro-<id> ci porta il focus: l'incontro si
+     riconosce perche' e' aperto, un contorno sarebbe rumore. */
+  outline: none;
+}
+
+.data {
+  grid-area: data;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background-color: var(--dark);
+  text-align: center;
+}
+
+.dataSettimana {
+  color: var(--on-dark-2);
+  font-size: var(--text-label);
   font-weight: var(--weight-semibold);
+  line-height: 1.33;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dataGiorno {
+  color: var(--on-dark);
+  font-size: var(--text-number-m);
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dataMese {
+  color: var(--on-dark-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.33;
+}
+
+.prossimoTesta {
+  grid-area: testa;
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.prossimoSopra {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.prossimoTitolo {
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.prossimoCorpo {
+  grid-area: corpo;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* I ritorni a capo scritti nel pannello restano: spesso e' una scaletta.
+   Chiuso, il testo si ferma alla terza riga; aperto, c'e' tutto. */
+.prossimoTesto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.prossimoTestoAperto {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.prossimoLeggi {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  margin-block: calc(var(--space-2) * -1) -10px;
+}
+
+.iscriviti {
+  composes: ui-bottone ui-primario ui-pieno from global;
+  grid-area: azione;
+}
+
+/* Il posto del prossimo incontro mentre si legge: alto quanto la scheda. */
+.prossimoSagoma {
+  block-size: 9.625rem;
+  border-radius: var(--radius-foto);
+  background-color: var(--sunken);
+}
+
+/* --- gia' fatti ---------------------------------------------------------- */
+
+.fatti {
+  padding-block-start: var(--space-10);
+}
+
+.fattiTestata {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block-end: var(--space-3);
+}
+
+.conta {
+  flex: none;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.serate {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tutta la riga e' cliccabile, ma il link e' il titolo: il suo ::after si
+   stende sopra la riga intera. Un link solo per serata, invece di tre. */
+.serata {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding-block: clamp(1.25rem, 1.064rem + 0.762vw, 1.75rem); /* 20 -> 28 */
+  border-block-start: var(--border);
+}
+
+.serataFoto {
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+}
+
+.serataImg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.senzaFoto {
+  composes: ui-senza-foto from global;
+  block-size: 100%;
+}
+
+.senzaFotoCitta {
+  padding-inline: var(--space-4);
+  color: var(--ink-3);
+  /* Un nome lungo si rimpicciolisce col riquadro invece di andare a capo. */
+  font-size: min(var(--text-display-m), 9cqi);
+  font-weight: var(--weight-black);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.senzaFotoTesto {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.serataTesto {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.serataMeta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.serataTitolo {
+  font-size: var(--text-heading-l);
+  font-weight: var(--weight-bold);
+  line-height: 1.125;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  transition: color var(--transition-fast);
+}
+
+.serataLink {
+  color: inherit;
   text-decoration: none;
-  color: var(--on-coral);
-  background-color: var(--coral-text);
-  border: 2px solid var(--coral-text);
-  border-radius: var(--radius);
-  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
-.cta:hover {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
+.serataLink:hover {
+  color: inherit;
 }
 
-.cta:focus-visible {
-  outline: var(--focus-ring-invert);
+.serataLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+/* Il contorno del focus gira intorno alla riga intera, che e' quello che
+   il link apre. */
+.serataLink:focus-visible {
+  outline: none;
+}
+
+.serataLink:focus-visible::after {
+  outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-.notice {
-  padding: var(--space-6);
-  border: var(--border);
-  border-left: 4px solid var(--coral);
-  background-color: var(--surface);
+.serataDove {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-.noticeTitle {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step-1);
+.serataDove svg {
+  flex: none;
+}
+
+/* Tre righe di racconto: il resto sta nella pagina della serata. */
+.serataRacconto {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.serataAzioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding-block-start: 6px;
+}
+
+/* A vedersi e' il bottone testo; il link vero e' il titolo. */
+.guarda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 40px;
+  color: var(--ink);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  transition: color var(--transition-fast);
 }
 
-.noticeText {
-  max-width: var(--measure);
-  margin: 0;
-  color: var(--muted);
-  line-height: var(--lh-relaxed);
+.quanteFoto {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-/* Il corpo della pagina. Il padding inferiore lo mette .page: qui serve solo
-   che la sezione esista come blocco, senza margini propri che si sommerebbero
-   a quelli dell'intestazione. */
-.body {
-  padding-block-end: 0;
+.serataConLink:hover .serataTitolo,
+.serataConLink:hover .guarda {
+  color: var(--coral-ink);
 }
 
-/* Titolo della sezione notizie. Ha lo stesso peso del titolo degli incontri
-   sopra: sono due cose diverse dello stesso rango, non una principale e una
-   secondaria. */
-.sezioneTitolo {
-  margin: 0 0 var(--space-6);
-  font-size: var(--step-3);
+.serataConLink:hover .serataImg {
+  transform: scale(1.02);
+}
+
+/* --- notizie ------------------------------------------------------------- */
+
+.notizie {
+  display: grid;
+  gap: clamp(1rem, 0.907rem + 0.381vw, 1.25rem); /* 16 -> 20 */
+  padding-block-start: var(--space-10);
+}
+
+/* Chiuse, le notizie della stessa riga sono alte uguali, come in Figma.
+   Appena se ne apre una, ognuna torna alta quanto il suo testo: quella
+   aperta si allunga da sola, senza tirarsi dietro quella accanto con mezzo
+   metro di vuoto. */
+.griglia {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.griglia:has(> [data-aperta]) {
+  align-items: start;
+}
+
+.avviso {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+}
+
+.avvisoTitolo {
+  font-size: var(--text-heading-s);
   font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
+  line-height: 1.37;
 }
 
-/* L'involucro della notizia in evidenza: e' lui il figlio della griglia, e
-   quindi e' lui a dover chiedere la riga intera. Vedi il commento in
-   Eventi.jsx. */
-.cellaLarga {
-  grid-column: 1 / -1;
+.avvisoTesto {
+  max-inline-size: 40rem;
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+}
+
+.vuotoAzione {
+  composes: ui-bottone ui-primario from global;
+}
+
+/* --- in fondo: organizzane uno ------------------------------------------- */
+
+.organizza {
+  padding-block-start: var(--space-11);
+}
+
+.organizzaFascia {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--sunken);
+}
+
+.organizzaTesto {
+  display: grid;
+  gap: 10px;
+}
+
+.organizzaTitolo {
+  font-size: var(--text-heading-l);
+  font-weight: var(--weight-bold);
+  line-height: 1.125;
+  letter-spacing: -0.015em;
+}
+
+.organizzaCorpo {
+  max-inline-size: 42rem;
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+.organizzaAzione {
+  composes: ui-bottone ui-scuro ui-pieno from global;
+}
+
+/* -------------------------------------------------------------------------
+   Dal tablet in su
+   ---------------------------------------------------------------------- */
+
+@media (min-width: 48rem) {
+  .prossimo {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'data testa azione'
+      'data corpo azione';
+    column-gap: 28px;
+    row-gap: 6px;
+    padding: var(--space-5) 28px var(--space-5) var(--space-5);
+  }
+
+  /* Data e bottone al centro della scheda; titolo e testo si stringono
+     intorno alla meta', cosi' il blocco di testo resta centrato anch'esso. */
+  .data,
+  .iscriviti {
+    align-self: center;
+  }
+
+  .prossimoTesta {
+    align-self: end;
+    gap: 6px;
+  }
+
+  .prossimoCorpo {
+    align-self: start;
+  }
+
+  /* Aperto, il testo e' lungo: data e bottone salgono accanto al titolo
+     invece di restare a meta' di una scheda alta mezzo schermo. */
+  .prossimo[data-aperto] .data,
+  .prossimo[data-aperto] .iscriviti {
+    align-self: start;
+  }
+
+  /* Senza testo il titolo sta da solo al centro, e non nella meta' alta. */
+  .prossimoSenzaCorpo .prossimoTesta {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .data {
+    border-radius: var(--radius-lg);
+  }
+
+  .dataGiorno {
+    font-size: var(--text-number-l);
+  }
+
+  .dataMese {
+    font-size: var(--text-ui-s);
+    line-height: 1.3;
+  }
+
+  .prossimoTitolo {
+    font-size: var(--text-heading-l);
+    line-height: 1.125;
+  }
+
+  .iscriviti {
+    inline-size: auto;
+  }
+
+  /* 480 di foto e 672 di testo nella colonna da 1200: cinque dodicesimi e
+     sette, a qualunque larghezza. */
+  .serata {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    column-gap: clamp(1.5rem, -0.214rem + 3.571vw, 3rem); /* 24 -> 48 */
+  }
+
+  .serataTesto {
+    gap: 10px;
+  }
+
+  .griglia {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px var(--space-5);
+  }
+
+  .organizzaFascia {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-7);
+    padding: var(--space-7) var(--space-8);
+  }
+
+  .organizzaAzione {
+    inline-size: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serataConLink:hover .serataImg {
+    transform: none;
+  }
 }

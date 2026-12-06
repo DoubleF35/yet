@@ -14,6 +14,8 @@ import {
   ordinaPersone,
   tutteLeCitta,
 } from '../lib/citta.js'
+import { conProfiliDelCodice } from '../config/profili.js'
+import { eUnaRegione } from '../lib/mappa.js'
 import { listUsers } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
@@ -103,7 +105,8 @@ export default function Membri() {
         /* Un documento senza uid non e' indicizzabile come key di React e
            non e' nemmeno un profilo utile: si scarta. */
         const clean = (Array.isArray(list) ? list : []).filter((item) => item && item.uid)
-        setMembers(sortMembers(clean))
+        /* Piu' chi fa parte di YET senza un account: vedi config/profili.js. */
+        setMembers(sortMembers(conProfiliDelCodice(clean)))
         setStatus('ready')
       })
       .catch((err) => {
@@ -233,7 +236,12 @@ export default function Membri() {
 
   const numeri =
     status === 'ready' && count > 0
-      ? { persone: inTutto, citta: citta.length, regioni: luoghi?.regioni ?? null }
+      ? {
+          persone: inTutto,
+          /* "Calabria" e' un filtro come le citta', ma una citta' non e'. */
+          citta: citta.filter((c) => !eUnaRegione(c.chiave)).length,
+          regioni: luoghi?.regioni ?? null,
+        }
       : null
 
   return (

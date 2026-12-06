@@ -12,6 +12,7 @@ import {
 } from '../lib/db.js'
 import { useAuth } from '../lib/auth.jsx'
 import { useI18n } from '../lib/i18n.jsx'
+import { unisciProssimi } from '../lib/serate.js'
 
 import s from './MeetupAdmin.module.css'
 
@@ -91,6 +92,11 @@ export default function MeetupAdmin() {
   if (!isAdmin) return null
 
   const tutti = [...elenco.prossimi, ...elenco.passati]
+  /* Quelli del codice che sul sito si vedono ancora: uno che ha gia' il suo
+     doppione qui nel pannello si e' fatto da parte, e non si nomina. */
+  const dalCodice = unisciProssimi(elenco.prossimi.filter((m) => m.published)).filter(
+    (m) => m.dalCodice,
+  )
 
   return (
     <section className={s.wrap} aria-labelledby="gestione-incontri">
@@ -109,6 +115,23 @@ export default function MeetupAdmin() {
       </div>
 
       <p className={s.intro}>{t('incontriAdmin.intro')}</p>
+
+      {dalCodice.length > 0 && (
+        /* Gli incontri di config/prossimi.js: sul sito ci sono, qui non
+           si possono toccare, e senza questa nota nessuno capirebbe da dove
+           arrivano. */
+        <div className={s.dalCodice}>
+          <p className={s.dalCodiceTitolo}>{t('incontriAdmin.dalCodiceTitolo')}</p>
+          <ul className={s.dalCodiceLista}>
+            {dalCodice.map((m) => (
+              <li key={m.id}>
+                {m.title} · {formatMeetupDate(m._quando, lang)}
+              </li>
+            ))}
+          </ul>
+          <p className={s.dalCodiceTesto}>{t('incontriAdmin.dalCodiceTesto')}</p>
+        </div>
+      )}
 
       {aperto && (
         <form className={s.form} onSubmit={invia}>

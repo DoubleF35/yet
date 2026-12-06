@@ -55,6 +55,63 @@ function cerca(pezzo, comuni) {
   return senzaPrefisso !== nome && senzaPrefisso in comuni ? senzaPrefisso : null
 }
 
+/* Chi scrive una regione invece di una città ("Calabria", "Sicilia") sta
+   sul puntino del capoluogo, col nome che ha scritto lui. La regione si
+   accende e la persona conta, ma il capoluogo non diventa una città in più
+   della mappa: non è detto che abiti lì. Ci sono anche i nomi in inglese,
+   come per le città (ESONIMI), e le metà più usate da sole. */
+const CAPOLUOGHI = {
+  piemonte: 'torino',
+  piedmont: 'torino',
+  valledaosta: 'aosta',
+  valdaosta: 'aosta',
+  aostavalley: 'aosta',
+  lombardia: 'milano',
+  lombardy: 'milano',
+  trentinoaltoadige: 'trento',
+  trentinosudtirol: 'trento',
+  trentino: 'trento',
+  altoadige: 'bolzano',
+  sudtirol: 'bolzano',
+  southtyrol: 'bolzano',
+  veneto: 'venezia',
+  friuliveneziagiulia: 'trieste',
+  friuli: 'udine',
+  liguria: 'genova',
+  emiliaromagna: 'bologna',
+  emilia: 'bologna',
+  toscana: 'firenze',
+  tuscany: 'firenze',
+  umbria: 'perugia',
+  marche: 'ancona',
+  lazio: 'roma',
+  abruzzo: 'laquila',
+  abruzzi: 'laquila',
+  molise: 'campobasso',
+  campania: 'napoli',
+  puglia: 'bari',
+  puglie: 'bari',
+  apulia: 'bari',
+  basilicata: 'potenza',
+  lucania: 'potenza',
+  calabria: 'catanzaro',
+  sicilia: 'palermo',
+  sicily: 'palermo',
+  sardegna: 'cagliari',
+  sardinia: 'cagliari',
+}
+
+/** Se un posto scritto e' il nome di una regione ("Calabria"): non e' una
+ *  citta', e il conto delle citta' della vetrina non lo conta. */
+export function eUnaRegione(testo) {
+  return normalizza(testo) in CAPOLUOGHI
+}
+
+function cercaRegione(pezzo, comuni) {
+  const capoluogo = CAPOLUOGHI[normalizza(pezzo)]
+  return capoluogo && capoluogo in comuni ? capoluogo : null
+}
+
 /**
  * I comuni scritti in un `location`, ciascuno con la forma in cui l'ha
  * scritto la persona.
@@ -64,6 +121,10 @@ function cerca(pezzo, comuni) {
  * un posto ("Sondrio/Milano", "Torino e Milano") o una sigla ("Moncalieri
  * (TO)"), e si tengono i pezzi che sono comuni veri. Di un pezzo che non si
  * trova non si inventa niente.
+ *
+ * Le regioni contano solo se di comuni non ce n'è nessuno: in "Cosenza,
+ * Calabria" la persona sta a Cosenza, e la regione è solo una precisazione.
+ * Un posto trovato per regione ha `regione: true`.
  */
 function comuniScritti(testo, comuni) {
   const grezzo = typeof testo === 'string' ? testo.trim() : ''
@@ -72,11 +133,20 @@ function comuniScritti(testo, comuni) {
   const intero = cerca(grezzo, comuni)
   if (intero) return [{ chiave: intero, scritta: grezzo }]
 
+  const pezzi = grezzo.split(SEPARATORI)
   const trovati = []
-  for (const pezzo of grezzo.split(SEPARATORI)) {
+  for (const pezzo of pezzi) {
     const chiave = cerca(pezzo, comuni)
     if (chiave && !trovati.some((t) => t.chiave === chiave)) {
       trovati.push({ chiave, scritta: pezzo.trim() })
+    }
+  }
+  if (trovati.length > 0) return trovati
+
+  for (const pezzo of [grezzo, ...pezzi]) {
+    const chiave = cercaRegione(pezzo, comuni)
+    if (chiave && !trovati.some((t) => t.chiave === chiave)) {
+      trovati.push({ chiave, scritta: pezzo.trim(), regione: true })
     }
   }
   return trovati
@@ -131,8 +201,8 @@ export function luoghiDeiMembri(membri, comuni, citta = []) {
     const regioniDelMembro = new Set()
     const chiaviFiltro = chiaviDelMembro(membro)
 
-    for (const { chiave, scritta } of trovati) {
-      comuniVisti.add(chiave)
+    for (const { chiave, scritta, regione: daRegione } of trovati) {
+      if (!daRegione) comuniVisti.add(chiave)
       const indice = comuni[chiave]
       const base = indice * CAMPI_PUNTINO
       const regione = MAPPA.puntini[base + 2]

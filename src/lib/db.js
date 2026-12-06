@@ -222,6 +222,12 @@ function tagLingua(lang) {
   return lang === 'en' ? 'en-GB' : 'it-IT'
 }
 
+/* Le date e le ore si scrivono SEMPRE all'ora italiana, non a quella di chi
+   guarda: un incontro alle 16:30 a Pescara e' alle 16:30 anche per chi apre
+   il sito da Londra, o da un computer con l'orologio in UTC. Senza, la
+   stessa serata cambierebbe ora (e a volte giorno) secondo il browser. */
+const FUSO = 'Europe/Rome'
+
 /* Un formattatore per lingua, creato una volta sola: costruire un
    Intl.DateTimeFormat costa, e queste funzioni girano una volta per riga di
    elenco. La cache è una mappa e non due costanti così aggiungere una terza
@@ -233,7 +239,7 @@ function formattatoreData(lang) {
   if (!formattatoriData.has(tag)) {
     formattatoriData.set(
       tag,
-      new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric' }),
+      new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', timeZone: FUSO }),
     )
   }
   return formattatoriData.get(tag)
@@ -1083,9 +1089,42 @@ export function formatMeetupDate(value, lang = 'it') {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    timeZone: FUSO,
   }).format(d)
-  const ora = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' }).format(d)
+  const ora = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', timeZone: FUSO }).format(d)
   return `${giorno}, ${ora}`
+}
+
+/** "domenica 13 settembre 2026": la data di una serata, sopra il suo titolo. */
+export function formatDateLong(value, lang = 'it') {
+  const d = toDate(value)
+  if (!d) return null
+  return new Intl.DateTimeFormat(tagLingua(lang), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: FUSO,
+  }).format(d)
+}
+
+/**
+ * I pezzi della data di un incontro in arrivo, per il riquadro scuro della
+ * pagina Eventi: "sab", "17", "gennaio" e l'ora a parte. Pezzi e non una
+ * frase perche' ognuno ha la sua misura; l'ordine lo decide chi li impagina,
+ * e il testo intero per chi usa un lettore di schermo e' formatMeetupDate.
+ */
+export function meetupDateParts(value, lang = 'it') {
+  const d = toDate(value)
+  if (!d) return null
+  const tag = tagLingua(lang)
+  const parte = (opzioni) => new Intl.DateTimeFormat(tag, { ...opzioni, timeZone: FUSO }).format(d)
+  return {
+    settimana: parte({ weekday: 'short' }).replace('.', ''),
+    giorno: parte({ day: 'numeric' }),
+    mese: parte({ month: 'long' }),
+    ora: parte({ hour: '2-digit', minute: '2-digit' }),
+  }
 }
 
 /* --------------------------------------------------------------------------

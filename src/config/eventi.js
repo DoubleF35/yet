@@ -78,7 +78,7 @@ export const EVENTI = [
     },
     racconto: [
       'Il 13 settembre Blox Space ci ha aperto le porte per un pomeriggio riservato ai membri del club, dai 16 ai 23 anni.',
-      'Si e’ partiti con il networking di apertura, per conoscersi prima di cominciare. Poi la presentazione di YET, gli interventi di Blox Space ed Enter Academy, e una sessione di domande aperta a tutti. Si e’ chiuso con l’aperitivo e il networking libero.',
+      'Si è partiti con il networking di apertura, per conoscersi prima di cominciare. Poi la presentazione di YET, gli interventi di Blox Space ed Enter Academy, e una sessione di domande aperta a tutti. Si è chiuso con l’aperitivo e il networking libero.',
     ],
   },
   {
@@ -99,8 +99,8 @@ export const EVENTI = [
     /* Gli scatti arrivano dal gruppo, non da un fotografo: nessuno da citare. */
     fotografo: null,
     racconto: [
-      'Il 10 ottobre YET e\u2019 entrato dentro Wave by Vento, i tre giorni in cui Torino diventa il centro del mondo tech. Da Feat House il palco e\u2019 stato tutto nostro: un pomeriggio riservato agli Yets, dentro l\u2019energia di una delle conferenze tech piu\u2019 importanti d\u2019Europa.',
-      'Si e\u2019 partiti col networking, poi tre speaker sul palco e confronto diretto con la sala: domande vere da chi sta costruendo qualcosa, non discorsi da palco distante. Si e\u2019 chiuso con l\u2019aperitivo e le interviste davanti al fondale YET.',
+      'Il 10 ottobre YET è entrato dentro Wave by Vento, i tre giorni in cui Torino diventa il centro del mondo tech. Da Feat House il palco è stato tutto nostro: un pomeriggio riservato agli Yets, dentro l\u2019energia di una delle conferenze tech più importanti d\u2019Europa.',
+      'Si è partiti col networking, poi tre speaker sul palco e confronto diretto con la sala: domande vere da chi sta costruendo qualcosa, non discorsi da palco distante. Si è chiuso con l\u2019aperitivo e le interviste davanti al fondale YET.',
     ],
   },
   {
@@ -116,7 +116,7 @@ export const EVENTI = [
     /* Non sappiamo ancora chi ha fotografato la serata di Roma. */
     fotografo: null,
     racconto: [
-      'Il 18 settembre il primo incontro YET a Roma: un aperitivo per conoscersi di persona, confrontarsi sui progetti e incontrare altri della stessa eta’ che stanno costruendo qualcosa.',
+      'Il 18 settembre il primo incontro YET a Roma: un aperitivo per conoscersi di persona, confrontarsi sui progetti e incontrare altri della stessa età che stanno costruendo qualcosa.',
     ],
   },
 ]
