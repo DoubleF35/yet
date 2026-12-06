@@ -365,7 +365,7 @@ export default {
     controllo: 'Sto controllando i permessi…',
     riservataTitolo: 'Area riservata',
     riservataTesto:
-      'Questa pagina serve a pubblicare le notizie del sito. Accedi con l’account YET per continuare.',
+      'Da qui si seguono le candidature e si scrivono notizie e incontri. Accedi con il tuo account Google da admin per continuare.',
     accediGoogle: 'Accedi con Google',
     nonAdminTitolo: 'Non hai i permessi',
     nonAdminTesto:

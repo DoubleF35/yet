@@ -340,7 +340,7 @@ export default {
     controllo: 'Checking your permissions…',
     riservataTitolo: 'Restricted area',
     riservataTesto:
-      'This page is for publishing the site news. Sign in with your YET account to continue.',
+      'This is where applications are followed up and news and meetups are written. Sign in with your admin Google account to continue.',
     accediGoogle: 'Sign in with Google',
     nonAdminTitolo: 'You do not have permission',
     nonAdminTesto:

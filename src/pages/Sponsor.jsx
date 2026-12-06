@@ -181,11 +181,8 @@ export default function Sponsor() {
             {t('sponsor.cosaOffriamo')}
           </h2>
           <ul className={s.offerta}>
-            {OFFERTA.map((id, i) => (
+            {OFFERTA.map((id) => (
               <li className={s.punto} key={id}>
-                <span className={s.numero} aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <h3 className={s.puntoTitolo}>{t(`sponsor.offerta.${id}.titolo`)}</h3>
                 <p className={s.puntoTesto}>{t(`sponsor.offerta.${id}.testo`)}</p>
               </li>

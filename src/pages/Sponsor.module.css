@@ -1,232 +1,205 @@
-.page { padding-block-end: clamp(var(--space-9), 10vw, var(--space-11)); }
+/* =========================================================================
+   PARTNER (rotta "/partner"), con l'intestazione e i titoli delle altre
+   pagine: chi c'e' gia', cosa offriamo, come si fa.
+   ========================================================================= */
 
-.head {
-  padding-block: clamp(var(--space-9), 9vw, var(--space-11)) clamp(var(--space-6), 5vw, var(--space-8));
+.page {
+  padding-block-end: var(--section-gap-s);
 }
 
+.head {
+  padding-block-start: clamp(1.75rem, 0.914rem + 3.429vw, 4rem); /* 28 -> 64 */
+}
+
+/* «Partner» sopra il titolo, perche' il titolo («Chi cammina con noi») da
+   solo non dice di che pagina si tratta. Piccolo e grigio: un'indicazione,
+   non un secondo titolo. */
 .eyebrow {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step--1);
+  margin-block-end: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--coral-text);
 }
 
 .title {
-  margin: 0;
-  font-size: var(--step-5);
-  font-weight: var(--weight-black);
-  line-height: var(--lh-display);
-  letter-spacing: var(--ls-display);
+  composes: ui-titolo-pagina from global;
 }
 
 .lead {
-  max-width: var(--measure);
-  margin: var(--space-5) 0 0;
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
+  max-inline-size: 45rem;
+  margin-block-start: clamp(0.875rem, 0.736rem + 0.571vw, 1.25rem); /* 14 -> 20 */
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
-.section { padding-block-start: clamp(var(--space-8), 7vw, var(--space-10)); }
+.section {
+  padding-block-start: var(--space-9);
+}
 
 .section + .section {
-  margin-block-start: clamp(var(--space-8), 7vw, var(--space-10));
-  border-block-start: var(--border);
+  padding-block-start: var(--section-gap-s);
 }
 
 .h2 {
-  margin: 0 0 var(--space-6);
-  font-size: var(--step-3);
+  margin-block-end: clamp(1rem, 0.907rem + 0.381vw, 1.25rem); /* 16 -> 20 */
+  font-size: var(--text-heading-m);
   font-weight: var(--weight-bold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
+  line-height: 1.25;
+  letter-spacing: var(--ls-tight);
 }
 
-/* Sponsor e partnership, uno sotto l'altro. Il titolo del gruppo e' piu'
-   piccolo di quello della sezione e in maiuscoletto, come un'etichetta: sono
-   due scaffali dello stesso mobile, non due sezioni della pagina. */
+/* Sponsor e partnership, uno sotto l'altro: due scaffali dello stesso
+   mobile, non due sezioni della pagina. Il titolo del gruppo e' quindi
+   un'etichetta, non un titolo. */
 .gruppo + .gruppo {
-  margin-top: var(--space-8);
+  margin-block-start: var(--space-8);
 }
 
 .h3 {
-  margin: 0 0 var(--space-4);
-  font-size: var(--step--1);
+  margin-block-end: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 /* --- la griglia dei loghi ------------------------------------------------ */
 
 .griglia {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.cella { display: flex; }
+.cella {
+  display: flex;
+}
 
 .link {
+  composes: ui-scheda from global;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-
-  width: 100%;
-  min-height: 11rem;
-  padding: var(--space-5);
-  border: var(--border);
-  background-color: var(--surface);
-  text-decoration: none;
+  inline-size: 100%;
+  min-block-size: 11rem;
+  padding: 20px;
   color: var(--ink);
-  transition: border-color var(--transition), background-color var(--transition);
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
 }
 
-a.link:hover { border-color: var(--ink); background-color: var(--surface-sunken); }
-a.link:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+a.link:hover {
+  border-color: var(--ink);
+}
+
+a.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
 
 /* I loghi arrivano in mille formati e proporzioni: contain dentro un box di
-   altezza fissa è l'unico modo di allinearli senza deformarne nessuno.
-
-   L'altezza è più che raddoppiata rispetto ai 3,5rem di prima. Un marchio
-   piccolo in mezzo a una tessera grande sembra un segnaposto, non uno
-   sponsor: chi ci mette dei soldi deve vedersi. `min-height` oltre a
-   `max-height` perché un logo molto largo e basso (una scritta orizzontale)
-   con il solo max-height verrebbe fuori alto due centimetri mentre uno
-   quadrato riempirebbe tutto, e la fila sembrerebbe sbilanciata. */
+   altezza fissa e' l'unico modo di allinearli senza deformarne nessuno. Un
+   marchio piccolo in mezzo a una tessera grande sembra un segnaposto, non
+   uno sponsor: chi ci mette dei soldi deve vedersi. */
 .logo {
-  max-width: 100%;
-  max-height: clamp(5rem, 12vw, 7rem);
-  min-height: clamp(3.5rem, 8vw, 4.5rem);
-  width: auto;
-  height: auto;
+  inline-size: auto;
+  block-size: auto;
+  min-block-size: clamp(3.5rem, 8vw, 4.5rem);
+  max-inline-size: 100%;
+  max-block-size: clamp(5rem, 12vw, 7rem);
   object-fit: contain;
 }
 
 /* Il nome accanto al logo: presente ma non in gara con lui. */
 .nome {
-  font-size: var(--step-0);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-heading);
   text-align: center;
   text-wrap: balance;
 }
 
 /* Senza logo il nome diventa l'elemento grafico della tessera. */
 .nomeGrande {
-  font-size: var(--step-2);
+  font-size: var(--text-heading-s);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-heading);
+  line-height: 1.3;
   text-align: center;
   text-wrap: balance;
 }
 
-/* La nota sta sotto il nome ed è chiaramente secondaria: più piccola, in
-   grigio, e con un filo di spazio in meno sopra così si legge come didascalia
-   del nome invece che come terza riga indipendente. */
+/* La nota si legge come didascalia del nome, non come terza riga a se'. */
 .nota {
   margin-block-start: calc(var(--space-2) * -1);
-  /* Valori scritti a mano e non variabili del tema: la scala tipografica
-     arriva a --step--1 (14px) e qui serve un gradino sotto, che nel tema non
-     esiste. Inventarlo per un punto solo vorrebbe dire aggiungere un token
-     usato una volta. */
-  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
   line-height: 1.45;
-  color: var(--muted);
   text-align: center;
   text-wrap: pretty;
 }
 
-/* --- cosa offriamo -------------------------------------------------------- */
+/* --- cosa offriamo ------------------------------------------------------- */
 
 .offerta {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-6);
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .punto {
   padding-block-start: var(--space-4);
-  border-block-start: var(--border-coral);
-}
-
-.numero {
-  display: block;
-  margin-bottom: var(--space-3);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  color: var(--coral-text);
+  border-block-start: var(--border);
 }
 
 .puntoTitolo {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-1);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
+  margin-block-end: var(--space-2);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .puntoTesto {
-  margin: 0;
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
-/* --- contatto -------------------------------------------------------------- */
+/* --- il contatto --------------------------------------------------------- */
 
 .nota2 {
-  max-width: var(--measure);
-  margin: 0 0 var(--space-6);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
+  max-inline-size: 40rem;
+  margin-block-end: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
-.azioni { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-
-.primario,
-.secondario {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding-inline: var(--space-6);
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-  border-radius: var(--radius);
-  /* Una mail lunga non deve sfondare il bottone su schermo stretto. */
-  overflow-wrap: anywhere;
-  text-align: center;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
+/* Il bottone contiene l'indirizzo: sul telefono deve poter andare a capo
+   invece di uscire dallo schermo. */
 .primario {
-  color: var(--on-coral);
-  background-color: var(--coral-text);
-  border: 2px solid var(--coral-text);
+  composes: ui-bottone ui-primario from global;
+  padding-block: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-
-.primario:hover { background-color: var(--ink); border-color: var(--ink); color: var(--bg); }
-.primario:focus-visible { outline: var(--focus-ring-invert); outline-offset: var(--focus-offset); }
 
 .secondario {
-  color: var(--ink);
-  background: none;
-  border: var(--border-strong);
+  composes: ui-bottone ui-secondario from global;
 }
-
-.secondario:hover { background-color: var(--ink); color: var(--bg); }
-.secondario:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }

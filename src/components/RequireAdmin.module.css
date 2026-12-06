@@ -1,83 +1,59 @@
+/* =========================================================================
+   LA PORTA DEL PANNELLO: chi non ha fatto l'accesso, o non e' admin, vede
+   questa pagina al posto del pannello. Come l'intestazione delle altre
+   pagine: il titolo grande, la riga sotto, un bottone.
+   ========================================================================= */
+
 .gate {
-  padding-block: clamp(var(--space-9), 14vw, var(--space-12));
+  padding-block: clamp(1.75rem, 0.914rem + 3.429vw, 4rem) var(--section-gap);
 }
 
 .loading {
-  font-size: var(--step-1);
-  color: var(--muted);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
 }
 
 .title {
-  font-size: var(--step-5);
-  font-weight: var(--weight-black);
-  line-height: var(--lh-display);
-  letter-spacing: var(--ls-display);
-  margin: 0 0 var(--space-5);
+  composes: ui-titolo-pagina from global;
   text-wrap: balance;
 }
 
 .text {
-  max-inline-size: var(--measure);
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
-  margin: 0 0 var(--space-7);
+  max-inline-size: 40rem;
+  margin-block-start: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
+/* Un percorso di file non deve mandare in scorrimento orizzontale il
+   telefono. */
 .code {
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background-color: var(--sunken);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
-  padding: 0.15em 0.4em;
-  background-color: var(--surface-sunken);
-  border: var(--border-soft);
-  /* Un percorso di file non deve mandare in scroll orizzontale il telefono. */
   overflow-wrap: anywhere;
 }
 
 .button {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 48px;
-  padding-inline: var(--space-6);
-
-  font: inherit;
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-
-  color: var(--bg);
-  background-color: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition);
+  composes: ui-bottone ui-scuro from global;
+  margin-block-start: var(--space-6);
 }
 
-.button:hover {
-  background-color: var(--coral-dark);
-  border-color: var(--coral-dark);
-}
-
-/* Fondo scuro: l'anello coral non si vedrebbe, serve quello chiaro. */
-.button:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
-}
-
-/* Il motivo per cui l'accesso non e' andato. Compare sotto il bottone, dove
-   l'utente sta guardando: role="alert" nel JSX lo fa leggere anche a chi usa
-   uno screen reader, che altrimenti non saprebbe che e' comparso qualcosa. */
+/* Il motivo per cui l'accesso non e' andato, sotto il bottone, dove si sta
+   guardando: role="alert" nel JSX lo fa leggere anche a chi usa uno screen
+   reader. */
 .error {
-  max-inline-size: var(--measure);
-  margin: var(--space-5) 0 0;
-  padding: var(--space-4);
-
-  font-size: var(--step-0);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block-start: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--coral-soft);
   color: var(--ink);
-
-  border-inline-start: 3px solid var(--danger);
-  background-color: var(--danger-soft);
+  font-size: var(--text-ui-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
