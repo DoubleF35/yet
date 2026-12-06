@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import TestataPannello from './TestataPannello.jsx'
 import Avatar from './Avatar.jsx'
 import ErrorState from './ErrorState.jsx'
+import Icona from './Icona.jsx'
 import Skeleton from './Skeleton.jsx'
 import { adminSaveUserProfile, listUsers } from '../lib/db.js'
 import { ordinaPersone } from '../lib/citta.js'
@@ -61,7 +63,9 @@ function daProfilo(m) {
   }
 }
 
-export default function MembriAdmin() {
+/* `pagina`: e' la pagina intera del pannello, e la testata diventa quella
+   delle pagine (un h1 con la sua riga sotto) invece del titolo di sezione. */
+export default function MembriAdmin({ pagina = false }) {
   const { t } = useI18n()
 
   const [membri, setMembri] = useState([])
@@ -196,10 +200,16 @@ export default function MembriAdmin() {
 
   return (
     <section className={s.sezione} aria-labelledby="membri-admin-titolo">
-      <h2 className={s.titolo} id="membri-admin-titolo">
-        {t('membriAdmin.titolo')}
-      </h2>
-      <p className={s.intro}>{t('membriAdmin.intro')}</p>
+      {pagina ? (
+        <TestataPannello id="membri-admin-titolo" titolo={t('membriAdmin.titolo')} lead={t('membriAdmin.intro')} />
+      ) : (
+        <>
+          <h2 className={s.titolo} id="membri-admin-titolo">
+            {t('membriAdmin.titolo')}
+          </h2>
+          <p className={s.intro}>{t('membriAdmin.intro')}</p>
+        </>
+      )}
 
       {stato === 'loading' && <Skeleton count={3} height="3.5rem" />}
 
@@ -214,8 +224,9 @@ export default function MembriAdmin() {
         <>
           <label className={s.cerca}>
             <span className="sr-only">{t('membriAdmin.cerca')}</span>
+            <Icona nome="cerca" size={18} className={s.cercaIcona} />
             <input
-              className={s.input}
+              className={s.cercaCampo}
               type="search"
               value={cerca}
               onChange={(e) => {

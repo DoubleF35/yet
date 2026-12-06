@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 
+import AdminLayout from './components/AdminLayout.jsx'
 import Layout from './components/Layout.jsx'
-import RequireAdmin from './components/RequireAdmin.jsx'
 import ScrollToTop from './components/ScrollToTop.jsx'
 
 import Intro from './pages/Intro.jsx'
@@ -20,6 +20,7 @@ import Contatti from './pages/Contatti.jsx'
 import Privacy from './pages/Privacy.jsx'
 import Cookie from './pages/Cookie.jsx'
 import Admin from './pages/Admin.jsx'
+import { PannelloEventi, PannelloMembri, PannelloOspiti, PannelloPartner } from './pages/Pannello.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -62,54 +63,38 @@ export default function App() {
           <Route path="/contatti" element={<Contatti />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/cookie" element={<Cookie />} />
-          <Route
-            path="/admin"
-            element={
-              <RequireAdmin>
-                <Admin />
-              </RequireAdmin>
-            }
-          />
-          {/* Le sole richieste, su un indirizzo loro. Stesso componente del
-              pannello e stessa protezione: una pagina che fa una cosa sola. */}
-          <Route
-            path="/admin/richieste"
-            element={
-              <RequireAdmin>
-                <Richieste />
-              </RequireAdmin>
-            }
-          />
-          {/* Le candidature gia' mandate, che e' una domanda diversa da
-              "chi devo approvare adesso": qui si guarda a chi si e' gia'
-              scritto, chi manca e come e' finita. Stessa protezione delle
-              richieste, perche' qui dentro ci sono numeri di telefono e date
-              di nascita. */}
-          <Route
-            path="/admin/candidature"
-            element={
-              <RequireAdmin>
-                <Candidature />
-              </RequireAdmin>
-            }
-          />
-          {/* La scheda di una, con il suo indirizzo: si manda a un altro
-              admin e si riapre dov'eri rimasto. Annidata sotto l'elenco per
-              la stessa ragione per cui il profilo sta sotto /vetrina. */}
-          <Route
-            path="/admin/candidature/:uid"
-            element={
-              <RequireAdmin>
-                <Candidatura />
-              </RequireAdmin>
-            }
-          />
           {/* Una 404 vera al posto del redirect silenzioso alla home.
               Il redirect sembrava gentile ed era dannoso: chi cliccava un link
               rotto non sapeva di averlo fatto, `replace` cancellava
               l'indirizzo sbagliato dalla cronologia, e per un motore di
               ricerca qualunque indirizzo inventato risultava esistente. */}
           <Route path="*" element={<NotFound />} />
+        </Route>
+
+        {/* IL PANNELLO, con un guscio suo: la barra laterale al posto della
+            barra del sito, e una pagina per sezione. AdminLayout fa anche
+            da cancello: chi non e' admin vede la pagina di accesso dentro
+            il guscio del sito, qualunque indirizzo del pannello abbia
+            aperto. La protezione vera restano le regole del database.
+
+            /admin da solo porta alle candidature, che sono la ragione per
+            cui il pannello si apre. Lo stesso per un indirizzo che non c'e'
+            piu': un segnalibro vecchio deve portare da qualche parte. */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="candidature" replace />} />
+          <Route path="candidature" element={<Candidature />} />
+          {/* La scheda di una, con il suo indirizzo: si manda a un altro
+              admin e si riapre dov'eri rimasto. */}
+          <Route path="candidature/:uid" element={<Candidatura />} />
+          {/* I profili nati prima delle domande di selezione, che una
+              candidatura non ce l'hanno. Ci si arriva dalle candidature. */}
+          <Route path="richieste" element={<Richieste />} />
+          <Route path="notizie" element={<Admin />} />
+          <Route path="eventi" element={<PannelloEventi />} />
+          <Route path="ospiti" element={<PannelloOspiti />} />
+          <Route path="partner" element={<PannelloPartner />} />
+          <Route path="membri" element={<PannelloMembri />} />
+          <Route path="*" element={<Navigate to="/admin/candidature" replace />} />
         </Route>
       </Routes>
     </>

@@ -2,65 +2,41 @@
    SOLO LE RICHIESTE
 
    Una pagina che fa una cosa sola, quindi stretta: a tutta larghezza
-   sembrerebbe che manchi qualcosa a destra.
+   sembrerebbe che manchi qualcosa a destra. Ci si arriva dall'elenco delle
+   candidature: e' un'eccezione, e nella barra non ha una voce sua.
    ========================================================================= */
 
 .pagina {
-  padding-block: var(--space-9) var(--space-10);
   max-inline-size: 48rem;
 }
 
-.ritorno {
-  margin: 0 0 var(--space-5);
+.navigazione {
+  margin-block-end: var(--space-4);
 }
 
-.link {
+.indietro {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
-  color: var(--muted);
-  font-size: var(--step--1);
+  gap: var(--space-2);
+  min-block-size: 44px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
   text-decoration: none;
 }
 
-.link:hover {
+.indietro:hover {
   color: var(--ink);
 }
 
-.link:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.titolo {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step-4);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-display);
-  line-height: var(--lh-heading);
-}
-
-.intro {
-  margin: 0 0 var(--space-4);
-  color: var(--muted);
-  font-size: var(--step-0);
-  line-height: var(--lh-relaxed);
-  text-wrap: pretty;
-}
-
-/* Perche' non arriva nessuna mail. Filetto coral e non riquadro rosso: e'
-   una spiegazione, non un errore. */
+/* Perche' non arriva nessuna mail: una spiegazione, non un errore. */
 .nota {
-  margin: 0 0 var(--space-7);
+  margin-block-end: var(--space-6);
   padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--coral);
   border-radius: var(--radius);
-  background-color: var(--coral-soft);
-  color: var(--ink);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+  background-color: var(--sunken);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
   text-wrap: pretty;
 }

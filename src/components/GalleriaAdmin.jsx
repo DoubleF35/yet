@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import ErrorState from './ErrorState.jsx'
+import Icona from './Icona.jsx'
 import Skeleton from './Skeleton.jsx'
 import {
   createMedia,
@@ -42,7 +43,7 @@ import s from './GalleriaAdmin.module.css'
 const MAX_FOTO = 30
 
 export default function GalleriaAdmin() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { user } = useAuth()
 
   const [passati, setPassati] = useState([])
@@ -233,10 +234,15 @@ export default function GalleriaAdmin() {
                 <div className={s.riga}>
                   <span className={s.info}>
                     <span className={s.nome}>{incontro.title}</span>
+                    {/* Senza data (un incontro scritto a meta') resta solo il
+                        numero delle foto, senza il puntino davanti. */}
                     <span className={s.meta}>
-                      {formatMeetupDate(incontro.startsAt, 'it') ?? ''}
-                      {' · '}
-                      {t('galleriaAdmin.quante', { n: g.foto.length })}
+                      {[
+                        formatMeetupDate(incontro.startsAt, lang),
+                        t('galleriaAdmin.quante', { n: g.foto.length }),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
                   </span>
                   <button
@@ -317,7 +323,7 @@ export default function GalleriaAdmin() {
                                 disabled={i === 0}
                                 aria-label={t('galleriaAdmin.suAria')}
                               >
-                                &#8593;
+                                <Icona nome="su" size={18} />
                               </button>
                               <button
                                 type="button"
@@ -326,7 +332,7 @@ export default function GalleriaAdmin() {
                                 disabled={i === bozza.foto.length - 1}
                                 aria-label={t('galleriaAdmin.giuAria')}
                               >
-                                &#8595;
+                                <Icona nome="giu" size={18} />
                               </button>
                               <button
                                 type="button"
@@ -334,7 +340,7 @@ export default function GalleriaAdmin() {
                                 onClick={() => togli(i)}
                                 aria-label={t('galleriaAdmin.togliAria')}
                               >
-                                &#215;
+                                <Icona nome="chiudi" size={18} />
                               </button>
                             </div>
                           </li>

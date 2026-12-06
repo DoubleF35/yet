@@ -1,45 +1,87 @@
 /* =========================================================================
-   CHI CI HA OSPITATO, DENTRO /admin
-
-   Una riga per nome, con la casella larga e i tre comandi a destra. L'ordine
-   dell'elenco e' l'ordine sulla home, quindi le frecce non sono un di piu':
+   CHI CI HA OSPITATO, nel pannello: una scheda con un nome per riga, nello
+   stesso ordine della striscia sulla home. Le frecce non sono un di piu':
    sono il modo di decidere chi si vede per primo.
    ========================================================================= */
 
-.sezione {
-  margin-block-start: var(--space-10);
-}
-
+/* Senza `pagina` (oggi non succede piu', ma il componente lo prevede) il
+   titolo e' quello di una sezione e non della pagina. */
 .titolo {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-2);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .intro {
-  margin: 0 0 var(--space-5);
-  max-inline-size: var(--measure);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block: var(--space-2) var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
+/* Un avviso, non un errore: l'elenco si puo' comunque scrivere e salvare, e
+   quello che si vede nel modulo e' quello che il sito mostra adesso. */
+.avviso {
+  max-inline-size: 44rem;
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--todo-soft);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
+}
+
+/* Stretta di proposito: sono nomi, non paragrafi, e una casella larga un
+   metro fa sembrare l'elenco vuoto. */
+.scheda {
+  composes: ui-scheda from global;
+  max-inline-size: 44rem;
+  padding: 8px 16px 20px;
+}
+
+@media (min-width: 40rem) {
+  .scheda {
+    padding: 12px 28px 28px;
+  }
+}
+
+/* --- l'elenco ------------------------------------------------------------ */
+
 .elenco {
-  list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-inline-size: 34rem;
+  list-style: none;
+  counter-reset: ospite;
 }
 
 .voce {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  padding-block: 10px;
+  border-block-end: var(--border);
+  counter-increment: ospite;
+}
+
+/* Il numero dice il posto nella striscia: il primo e' quello che si vede
+   per primo quando il nastro parte. Sul telefono lo spazio serve al nome. */
+.voce::before {
+  content: counter(ospite);
+  flex: none;
+  inline-size: 1.25rem;
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+@media (max-width: 30rem) {
+  .voce::before {
+    display: none;
+  }
 }
 
 .campo {
@@ -48,146 +90,90 @@
 }
 
 .input {
-  inline-size: 100%;
-  min-block-size: 2.75rem;
-  padding: var(--space-3) var(--space-4);
-  font: inherit;
-  font-size: var(--step--1);
-  color: var(--ink);
-  background-color: var(--surface);
-  border: var(--border);
-  border-radius: var(--radius);
-}
-
-.input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-  border-color: var(--ink);
+  composes: ui-input from global;
+  min-block-size: 44px;
+  padding-block: 10px;
 }
 
 .comandi {
   display: flex;
-  gap: var(--space-1);
-  flex: 0 0 auto;
+  flex: none;
+  gap: 2px;
 }
 
+/* Tre icone senza bordo: il bordo su tre bottoni di fila diventava una
+   griglia di quadratini piu' forte del nome accanto. */
 .mini {
-  inline-size: 2.75rem;
-  min-block-size: 2.75rem;
-  border: var(--border);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
   border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step-0);
-  line-height: 1;
-  cursor: pointer;
+  color: var(--ink-2);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .mini:hover:not(:disabled) {
-  border-color: var(--ink);
+  background-color: var(--sunken);
+  color: var(--ink);
 }
 
 .mini:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
   cursor: default;
 }
 
-/* ---- i bottoni --------------------------------------------------------- */
+.mini:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .mini {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+.vuoto {
+  padding-block: var(--space-4);
+  border-block-end: var(--border);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+}
+
+/* --- i bottoni ----------------------------------------------------------- */
 
 .azioni {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.primario {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-6);
-  border: 2px solid var(--coral-dark);
-  border-radius: var(--radius);
-  background-color: var(--coral-dark);
-  color: var(--on-coral);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.primario:hover:not(:disabled) {
-  background-color: var(--ink);
-  border-color: var(--ink);
-}
-
-.primario:disabled {
-  opacity: 0.6;
-  cursor: default;
+  margin-block-start: var(--space-5);
 }
 
 .piccolo {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border: var(--border);
-  border-radius: var(--radius);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step--1);
-  cursor: pointer;
+  composes: ui-bottone ui-secondario ui-piccolo from global;
 }
 
-.piccolo:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-
-.piccolo:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.primario:focus-visible,
-.piccolo:focus-visible,
-.mini:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.primario {
+  composes: ui-bottone ui-primario ui-piccolo from global;
 }
 
 .fatto {
-  color: var(--coral-text);
-  font-size: var(--step--1);
+  color: var(--ok);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
 }
 
 .aiuto {
-  margin: var(--space-3) 0 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-}
-
-.vuoto {
-  margin: 0 0 var(--space-4);
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-style: italic;
+  composes: ui-aiuto from global;
+  margin-block-start: var(--space-4);
 }
 
 .errore {
-  margin: var(--space-3) 0 0;
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-}
-
-/* Un avviso, non un errore: l'elenco si puo' comunque scrivere e salvare, e
-   quello che si vede nel modulo e' quello che il sito mostra adesso. */
-.avviso {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-soft);
-  border-radius: var(--radius);
-  background-color: var(--surface-sunken);
-  color: var(--muted);
-  font-size: var(--step--1);
-  max-inline-size: var(--measure);
+  composes: ui-errore from global;
+  margin-block-start: var(--space-3);
 }

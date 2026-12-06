@@ -1,0 +1,16 @@
+/* Le pagine-cornice del pannello. */
+
+.sezioni {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.spento {
+  max-inline-size: 40rem;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--todo-soft);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
+}

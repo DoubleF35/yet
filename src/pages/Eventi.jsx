@@ -5,7 +5,6 @@ import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import { Foto } from '../components/Galleria.jsx'
 import Icona from '../components/Icona.jsx'
-import MeetupAdmin from '../components/MeetupAdmin.jsx'
 import {
   AltreNotizie,
   NewsCard,
@@ -21,6 +20,7 @@ import {
   listenNews,
   meetupDateParts,
 } from '../lib/db.js'
+import { useAuth } from '../lib/auth.jsx'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { unisciSerate, useGallerieCaricate, useIncontri } from '../lib/serate.js'
@@ -61,10 +61,7 @@ export default function Eventi() {
         <p className={s.lead}>{t('eventi.lead')}</p>
       </header>
 
-      {/* Agli admin compare il pannello degli incontri; agli altri niente. */}
-      <div className="container">
-        <MeetupAdmin />
-      </div>
+      <AlPannello />
 
       <Prossimi stato={incontri.stato} prossimi={incontri.prossimi} />
       <GiaFatti serate={serate} caricate={caricate} />
@@ -74,6 +71,23 @@ export default function Eventi() {
       <Notizie sopraPronto={incontri.stato !== 'caricamento'} />
       <Organizza />
     </>
+  )
+}
+
+/* Gli incontri si scrivono dal pannello («Eventi e foto»), non da qui: la
+   pagina pubblica resta quella che vedono tutti. Agli admin una riga sola,
+   per arrivarci in un tocco. */
+function AlPannello() {
+  const { isAdmin } = useAuth()
+  const { t } = useI18n()
+  if (!isAdmin) return null
+  return (
+    <p className={`${s.alPannello} container`}>
+      <Link className={s.alPannelloLink} to="/admin/eventi">
+        <Icona nome="matita" size={16} />
+        {t('eventi.alPannello')}
+      </Link>
+    </p>
   )
 }
 

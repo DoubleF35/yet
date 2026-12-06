@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 
+import AttachmentEditor from '../components/AttachmentEditor.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
-import HandsDivider from '../components/HandsDivider.jsx'
-import AttachmentEditor from '../components/AttachmentEditor.jsx'
-import GalleriaAdmin from '../components/GalleriaAdmin.jsx'
-import MembriAdmin from '../components/MembriAdmin.jsx'
-import OspitiAdmin from '../components/OspitiAdmin.jsx'
-import SponsorAdmin from '../components/SponsorAdmin.jsx'
+import Icona from '../components/Icona.jsx'
 import Skeleton from '../components/Skeleton.jsx'
+import TestataPannello from '../components/TestataPannello.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { BODY_MAX, createNews, deleteNews, formatDate, listenNews, updateNews } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
@@ -69,52 +65,72 @@ function validateDraft(t, lang, draft) {
   return errors
 }
 
+/* Due bozze dicono la stessa cosa? Serve a capire se nell'editor c'e'
+   qualcosa che andrebbe perso aprendo un'altra notizia. */
+function uguali(a, b) {
+  return (
+    a.title === b.title &&
+    a.body === b.body &&
+    a.published === b.published &&
+    JSON.stringify(a.attachments) === JSON.stringify(b.attachments)
+  )
+}
+
+function cx(...parti) {
+  return parti.filter(Boolean).join(' ')
+}
+
+/* =========================================================================
+   LE NOTIZIE, come "Notizie — computer" nel file Figma: l'elenco a sinistra,
+   l'editor a destra. Come tutte le parti del pannello.
+
+   UN EDITOR SOLO, per scrivere e per correggere. Prima c'erano un modulo
+   "nuova notizia" in cima e un modulo che si apriva dentro ogni riga
+   dell'elenco: due posti diversi per fare la stessa cosa. Adesso si tocca
+   una notizia e si apre a destra; «Scrivi una notizia» svuota l'editor.
+
+   Sul telefono l'editor non c'e' finche' non serve: compare in cima quando
+   si tocca una notizia o «Scrivi una notizia», e si chiude con la X.
+   ========================================================================= */
 export default function Admin() {
-  /* RequireAdmin ha già fatto il controllo dei permessi: qui non lo ripetiamo.
-     Ma `user` va comunque letto e trattato come potenzialmente null: durante un
-     logout la rotta resta montata per un frame prima che RequireAdmin cambi
-     schermata, e in quel frame l'autore della notizia non esiste. */
+  /* AdminLayout ha gia' fatto il controllo dei permessi: qui non lo
+     ripetiamo. Ma `user` va comunque trattato come potenzialmente null:
+     durante un logout la rotta resta montata per un frame, e in quel frame
+     l'autore della notizia non esiste. */
   const { user, profile } = useAuth()
   const { lang, t } = useI18n()
-
-  const [form, setForm] = useState(EMPTY_DRAFT)
-  const [formErrors, setFormErrors] = useState({})
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState(null)
-  const [formSuccess, setFormSuccess] = useState(null)
 
   const [news, setNews] = useState([])
   const [listState, setListState] = useState('loading') // loading | ready | error | unconfigured
   const [listError, setListError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
 
-  const [editingId, setEditingId] = useState(null)
-  const [editDraft, setEditDraft] = useState(EMPTY_DRAFT)
-  const [editErrors, setEditErrors] = useState({})
-
-  const [confirmId, setConfirmId] = useState(null)
-  /* Stato PER RIGA e non globale: con un solo flag "busy" l'utente non capisce
-     quale notizia sta salvando, e con un solo errore non capisce quale ha
-     fallito. Le mappe sono id -> valore. */
-  const [rowBusy, setRowBusy] = useState({})
-  const [rowErrors, setRowErrors] = useState({})
+  /* L'editor: quale notizia e' aperta (null = una nuova), la bozza che si
+     sta scrivendo e quella di partenza, per sapere se c'e' qualcosa da
+     perdere. `aperto` serve solo al telefono, dove l'editor si mostra a
+     richiesta. */
+  const [apertaId, setApertaId] = useState(null)
+  const [aperto, setAperto] = useState(false)
+  const [bozza, setBozza] = useState(EMPTY_DRAFT)
+  const [partenza, setPartenza] = useState(EMPTY_DRAFT)
+  const [errori, setErrori] = useState({})
+  const [occupato, setOccupato] = useState(null) // null | salvo | elimino
+  const [conferma, setConferma] = useState(false)
+  const [esito, setEsito] = useState(null)
+  const [errore, setErrore] = useState(null)
 
   const titleRef = useRef(null)
   const bodyRef = useRef(null)
-  const editTitleRef = useRef(null)
-  /* Quando un bottone viene sostituito dal suo pannello di conferma o dal form
-     di editing, il focus cadrebbe sul <body> e chi naviga da tastiera si
-     perderebbe. Teniamo un riferimento al bottone che ha aperto il pannello per
-     riportarci il focus alla chiusura. */
-  const editButtonRefs = useRef(new Map())
-  const deleteButtonRefs = useRef(new Map())
+  const eliminaRef = useRef(null)
+  /* Il bottone della riga che ha aperto l'editor: chiudendo, il fuoco torna
+     li', e chi usa la tastiera non si ritrova in cima alla pagina. */
+  const righeRef = useRef(new Map())
 
   const author = useMemo(() => {
     const uid = user?.uid ?? null
     const name = profile?.displayName || user?.displayName || user?.email || 'Redazione YET'
-    /* Passiamo il nome in due forme perché db.js può leggere `displayName`
-       (trattando `author` come un utente) oppure già `authorName`: così la
-       chiamata regge in entrambi i casi senza indovinare. */
+    /* Il nome in due forme perche' db.js puo' leggere `displayName`
+       (trattando `author` come un utente) oppure gia' `authorName`. */
     return { uid, displayName: name, authorUid: uid, authorName: name, email: user?.email ?? null }
   }, [user, profile])
 
@@ -160,269 +176,212 @@ export default function Admin() {
        messaggio si riscrive invece di restare nella lingua di prima. */
   }, [reloadKey, t])
 
-  /* Ogni modifica al form spegne la conferma precedente: una scritta
-     "Bozza salvata" accanto a un testo nuovo appena digitato è un'informazione
-     falsa. L'errore invece resta finché non si riprova. */
-  const updateForm = useCallback((patch) => {
-    setForm((prev) => ({ ...prev, ...patch }))
-    setFormSuccess(null)
+  const sporca = !uguali(bozza, partenza)
+
+  /* Ogni modifica spegne la conferma precedente: "Salvata" accanto a un
+     testo appena cambiato sarebbe un'informazione falsa. */
+  const cambia = useCallback((patch) => {
+    setBozza((prima) => ({ ...prima, ...patch }))
+    setEsito(null)
   }, [])
 
-  const setBusy = useCallback((id, value) => {
-    setRowBusy((prev) => {
-      const next = { ...prev }
-      if (value) next[id] = value
-      else delete next[id]
-      return next
-    })
-  }, [])
-
-  const setRowError = useCallback((id, message) => {
-    setRowErrors((prev) => {
-      const next = { ...prev }
-      if (message) next[id] = message
-      else delete next[id]
-      return next
-    })
-  }, [])
-
-  // --- creazione -----------------------------------------------------------
-  async function handleCreate(event) {
-    event.preventDefault()
-
-    const errors = validateDraft(t, lang, form)
-    setFormErrors(errors)
-    if (Object.keys(errors).length > 0) {
-      // Il focus va sul primo campo sbagliato, altrimenti chi usa uno screen
-      // reader sente l'errore ma non sa dove tornare.
-      if (errors.title) titleRef.current?.focus()
-      else bodyRef.current?.focus()
-      return
+  /* Apre l'editor su `valori` e ci porta il fuoco. Con modifiche non salvate
+     non si cambia notizia: lo si dice, e il fuoco va su Salva. */
+  function carica(id, valori) {
+    if (sporca && id !== apertaId) {
+      setErrore(t('admin.nonSalvate'))
+      return false
     }
-
-    if (!author.uid) {
-      setFormError(t('admin.errori.utenteAssente'))
-      return
-    }
-
-    setSaving(true)
-    setFormError(null)
-    setFormSuccess(null)
-    const wasPublished = form.published
-    try {
-      await createNews(
-        {
-          title: form.title.trim(),
-          body: form.body.trim(),
-          published: wasPublished,
-          attachments: form.attachments,
-        },
-        author,
-      )
-      setForm(EMPTY_DRAFT)
-      setFormErrors({})
-      setFormSuccess(wasPublished ? t('admin.pubblicataOk') : t('admin.bozzaOk'))
-      titleRef.current?.focus()
-    } catch (error) {
-      setFormError(describeError(t, error))
-    } finally {
-      // In finally e non nel try: se la scrittura fallisce il bottone deve
-      // tornare attivo, altrimenti la pagina resta bloccata e serve un refresh.
-      setSaving(false)
-    }
+    setApertaId(id)
+    setAperto(true)
+    setBozza(valori)
+    setPartenza(valori)
+    setErrori({})
+    setConferma(false)
+    setEsito(null)
+    setErrore(null)
+    requestAnimationFrame(() => titleRef.current?.focus())
+    return true
   }
 
-  // --- azioni per riga -----------------------------------------------------
-  async function handleTogglePublished(item) {
-    setRowError(item.id, null)
-    setBusy(item.id, item.published ? 'hide' : 'publish')
-    try {
-      await updateNews(item.id, { published: !item.published })
-    } catch (error) {
-      setRowError(item.id, describeError(t, error))
-    } finally {
-      setBusy(item.id, null)
-    }
-  }
+  const nuova = () => carica(null, EMPTY_DRAFT)
 
-  function startEditing(item) {
-    setConfirmId(null)
-    setEditErrors({})
-    setRowError(item.id, null)
-    setEditingId(item.id)
-    setEditDraft({
+  const apri = (item) =>
+    carica(item.id, {
       title: item.title ?? '',
       body: item.body ?? '',
       attachments: Array.isArray(item.attachments) ? item.attachments : [],
       published: Boolean(item.published),
     })
+
+  function chiudi() {
+    const daDove = apertaId
+    setApertaId(null)
+    setAperto(false)
+    setBozza(EMPTY_DRAFT)
+    setPartenza(EMPTY_DRAFT)
+    setErrori({})
+    setConferma(false)
+    setErrore(null)
+    if (daDove) requestAnimationFrame(() => righeRef.current.get(daDove)?.focus())
   }
 
-  const cancelEditing = useCallback((id) => {
-    // Annulla = i valori originali restano quelli del documento: l'editing
-    // lavora su una copia (editDraft), quindi basta buttarla via.
-    setEditingId(null)
-    setEditDraft(EMPTY_DRAFT)
-    setEditErrors({})
-    requestAnimationFrame(() => editButtonRefs.current.get(id)?.focus())
-  }, [])
-
-  async function handleSaveEdit(event, item) {
+  // --- salvataggio ---------------------------------------------------------
+  async function salva(event) {
     event.preventDefault()
 
-    const errors = validateDraft(t, lang, editDraft)
-    setEditErrors(errors)
-    if (Object.keys(errors).length > 0) {
-      editTitleRef.current?.focus()
+    const trovati = validateDraft(t, lang, bozza)
+    setErrori(trovati)
+    if (Object.keys(trovati).length > 0) {
+      // Il fuoco va sul primo campo sbagliato, altrimenti chi usa uno screen
+      // reader sente l'errore ma non sa dove tornare.
+      if (trovati.title) titleRef.current?.focus()
+      else bodyRef.current?.focus()
       return
     }
 
-    setRowError(item.id, null)
-    setBusy(item.id, 'save')
+    if (!author.uid) {
+      setErrore(t('admin.errori.utenteAssente'))
+      return
+    }
+
+    const pulita = {
+      title: bozza.title.trim(),
+      body: bozza.body.trim(),
+      published: bozza.published,
+      attachments: bozza.attachments,
+    }
+
+    setOccupato('salvo')
+    setErrore(null)
+    setEsito(null)
     try {
-      await updateNews(item.id, {
-        title: editDraft.title.trim(),
-        body: editDraft.body.trim(),
-        attachments: editDraft.attachments,
-        published: editDraft.published,
-      })
-      setEditingId(null)
-      setEditDraft(EMPTY_DRAFT)
-      requestAnimationFrame(() => editButtonRefs.current.get(item.id)?.focus())
+      if (apertaId) {
+        await updateNews(apertaId, pulita)
+        setPartenza(bozza)
+        setEsito(t('admin.salvata'))
+      } else {
+        await createNews(pulita, author)
+        setBozza(EMPTY_DRAFT)
+        setPartenza(EMPTY_DRAFT)
+        setErrori({})
+        setEsito(pulita.published ? t('admin.pubblicataOk') : t('admin.bozzaOk'))
+        titleRef.current?.focus()
+      }
     } catch (error) {
-      // Restiamo in editing: il testo appena scritto non va perso.
-      setRowError(item.id, describeError(t, error))
+      // Restiamo dove siamo: il testo appena scritto non va perso.
+      setErrore(describeError(t, error))
     } finally {
-      setBusy(item.id, null)
+      // In finally e non nel try: se la scrittura fallisce il bottone deve
+      // tornare attivo, altrimenti la pagina resta bloccata.
+      setOccupato(null)
     }
   }
 
-  const cancelConfirm = useCallback((id) => {
-    setConfirmId(null)
-    requestAnimationFrame(() => deleteButtonRefs.current.get(id)?.focus())
-  }, [])
-
-  async function handleDelete(item) {
-    setRowError(item.id, null)
-    setBusy(item.id, 'delete')
+  async function elimina() {
+    setOccupato('elimino')
+    setErrore(null)
     try {
-      await deleteNews(item.id)
-      setConfirmId(null)
-      if (editingId === item.id) setEditingId(null)
-      // Nessun setBusy(null) in caso di successo servirebbe, la riga sparisce
-      // dallo snapshot, ma lo facciamo nel finally per non lasciare voci
-      // orfane nella mappa se il documento tornasse (undo lato server).
+      await deleteNews(apertaId)
+      setOccupato(null)
+      setApertaId(null)
+      setAperto(false)
+      setBozza(EMPTY_DRAFT)
+      setPartenza(EMPTY_DRAFT)
+      setConferma(false)
+      setEsito(t('admin.eliminata'))
     } catch (error) {
-      setRowError(item.id, describeError(t, error))
-      setConfirmId(null)
-      requestAnimationFrame(() => deleteButtonRefs.current.get(item.id)?.focus())
-    } finally {
-      setBusy(item.id, null)
+      setErrore(describeError(t, error))
+      setConferma(false)
+      setOccupato(null)
+      requestAnimationFrame(() => eliminaRef.current?.focus())
     }
   }
 
   const drafts = news.filter((item) => !item.published).length
+  const lead =
+    listState === 'ready' && news.length > 0
+      ? t(news.length === 1 ? 'admin.leadUna' : 'admin.leadTante', { n: news.length }) +
+        (drafts > 0 ? t('admin.diCuiBozze', { n: drafts }) : '') +
+        t('admin.leadDove')
+      : t('admin.lead')
+  const bloccato = occupato !== null
 
   return (
     <div className={s.page}>
-      <div className="container">
-        <header className={s.head}>
-          <p className={s.eyebrow}>{t('admin.eyebrow')}</p>
-          <h1>{t('admin.titolo')}</h1>
-          <p className={s.lead}>{t('admin.lead')}</p>
+      <TestataPannello
+        titolo={t('pannello.voci.notizie')}
+        lead={lead}
+        azioni={
+          <button type="button" className={s.scrivi} onClick={nuova}>
+            <Icona nome="piu" size={18} />
+            {t('admin.scriviNotizia')}
+          </button>
+        }
+      />
 
-          {/* Promemoria per chi arriva qui fra sei mesi: i due posti da toccare
-              sono due, e solo uno protegge davvero i dati. */}
-          <p className={s.note}>
-            {t('admin.notaAdmin1')} <code>src/config/admins.js</code>{' '}
-            <strong>{t('admin.notaAdmin2')}</strong> <code>firestore.rules</code>,{' '}
-            {t('admin.notaAdmin3')}
-          </p>
-        </header>
+      {listState === 'unconfigured' && (
+        <p className={s.warning} role="alert">
+          {t('admin.spento1')} <code>VITE_FIREBASE_*</code>
+          {t('admin.spento2')} <code>.env.example</code> {t('admin.spento3')} <code>.env</code>{' '}
+          {t('admin.spento4')}
+        </p>
+      )}
 
-        {listState === 'unconfigured' && (
-          <p className={s.warning} role="alert">
-            {t('admin.spento1')} <code>VITE_FIREBASE_*</code>
-            {t('admin.spento2')} <code>.env.example</code> {t('admin.spento3')} <code>.env</code>{' '}
-            {t('admin.spento4')}
-          </p>
-        )}
+      <div className={s.corpo}>
+        {/* L'editor viene prima nel codice: dal telefono e' quello che si
+            vuole vedere appena aperto, e dal computer il CSS lo mette a
+            destra. */}
+        <section
+          className={cx(s.editor, aperto && s.editorAperto)}
+          aria-labelledby="editor-titolo"
+        >
+          <div className={s.editorTesta}>
+            <h2 className={s.editorTitolo} id="editor-titolo">
+              {apertaId ? t('admin.modificaNotizia') : t('admin.nuovaNotizia')}
+            </h2>
+            {(apertaId || aperto) && (
+              <button
+                type="button"
+                className={s.chiudi}
+                onClick={chiudi}
+                aria-label={t('admin.chiudiEditor')}
+                title={t('admin.chiudiEditor')}
+              >
+                <Icona nome="chiudi" size={20} />
+              </button>
+            )}
+          </div>
 
-        {/* 1. Le candidature -------------------------------------------
-            Il bottone in CIMA, prima di tutto il resto, perche' e' la cosa
-            per cui si apre questo pannello.
-
-            Qui sotto prima c'era la coda delle richieste, con i profili in
-            attesa uno per uno: era il posto dove si approvava qualcuno, e
-            chi apriva il pannello doveva scorrerla tutta per arrivare alle
-            candidature. Adesso si approva dalla scheda della candidatura
-            (Conferma mette il profilo nel sito, Escludi lo toglie), quindi la
-            coda qui non serve piu'.
-
-            La pagina della coda resta, e il link qui sotto ci porta: serve
-            per i profili che una candidatura non ce l'hanno, cioe' quelli
-            nati prima delle domande di selezione, che altrimenti non
-            avrebbero piu' nessun posto da cui essere approvati. */}
-        {isFirebaseConfigured && (
-          <>
-            <p className={s.scorciatoia}>
-              <Link className={s.bottoneCandidature} to="/admin/candidature">
-                {t('candidaturePagina.apriPannello')}
-              </Link>
-            </p>
-            <p className={s.scorciatoia}>
-              <Link className={s.scorciatoiaLink} to="/admin/richieste">
-                {t('richiestePagina.senzaCandidatura')}
-              </Link>
-            </p>
-          </>
-        )}
-
-        {isFirebaseConfigured && <GalleriaAdmin />}
-
-        {/* Accanto alle foto delle serate perche' parla della stessa cosa:
-            chi c'era quella sera. */}
-        {isFirebaseConfigured && <OspitiAdmin />}
-
-        {isFirebaseConfigured && <MembriAdmin />}
-
-        <HandsDivider />
-
-        {/* 2. Nuova notizia --------------------------------------------- */}
-        <section className={s.section} aria-labelledby="nuova-notizia">
-          <h2 id="nuova-notizia" className={s.sectionTitle}>
-            {t('admin.nuovaNotizia')}
-          </h2>
-
-          <form className={s.form} onSubmit={handleCreate} noValidate>
+          <form className={s.form} onSubmit={salva} noValidate>
             <div className={s.field}>
               <div className={s.labelRow}>
                 <label className={s.label} htmlFor="news-title">
                   {t('admin.titoloCampo')}
                 </label>
                 <span className={s.counter} aria-hidden="true">
-                  {form.title.length}/{TITLE_MAX}
+                  {bozza.title.length}/{TITLE_MAX}
                 </span>
               </div>
               <input
                 id="news-title"
                 ref={titleRef}
-                className={`${s.input} ${formErrors.title ? s.inputInvalid : ''}`}
+                className={s.input}
                 type="text"
-                value={form.title}
+                value={bozza.title}
                 maxLength={TITLE_MAX}
                 autoComplete="off"
-                aria-invalid={formErrors.title ? 'true' : undefined}
-                aria-describedby={formErrors.title ? 'news-title-error' : undefined}
+                aria-invalid={errori.title ? 'true' : undefined}
+                aria-describedby={errori.title ? 'news-title-error' : undefined}
                 onChange={(e) => {
-                  updateForm({ title: e.target.value })
-                  if (formErrors.title) setFormErrors((prev) => ({ ...prev, title: undefined }))
+                  cambia({ title: e.target.value })
+                  if (errori.title) setErrori((prima) => ({ ...prima, title: undefined }))
                 }}
-                disabled={saving}
+                disabled={bloccato}
               />
-              {formErrors.title && (
+              {errori.title && (
                 <p className={s.fieldError} id="news-title-error">
-                  {formErrors.title}
+                  {errori.title}
                 </p>
               )}
             </div>
@@ -434,24 +393,24 @@ export default function Admin() {
               <textarea
                 id="news-body"
                 ref={bodyRef}
-                className={`${s.textarea} ${formErrors.body ? s.inputInvalid : ''}`}
-                rows={12}
-                value={form.body}
-                aria-invalid={formErrors.body ? 'true' : undefined}
-                aria-describedby={formErrors.body ? 'news-body-error news-body-hint' : 'news-body-hint'}
+                className={s.textarea}
+                rows={8}
+                value={bozza.body}
+                aria-invalid={errori.body ? 'true' : undefined}
+                aria-describedby={errori.body ? 'news-body-error news-body-hint' : 'news-body-hint'}
                 maxLength={BODY_MAX}
                 onChange={(e) => {
-                  updateForm({ body: e.target.value })
-                  if (formErrors.body) setFormErrors((prev) => ({ ...prev, body: undefined }))
+                  cambia({ body: e.target.value })
+                  if (errori.body) setErrori((prima) => ({ ...prima, body: undefined }))
                 }}
-                disabled={saving}
+                disabled={bloccato}
               />
               <p className={s.hint} id="news-body-hint">
                 {t('admin.corpoHint')}
               </p>
-              {formErrors.body && (
+              {errori.body && (
                 <p className={s.fieldError} id="news-body-error">
-                  {formErrors.body}
+                  {errori.body}
                 </p>
               )}
             </div>
@@ -459,90 +418,131 @@ export default function Admin() {
             <div className={s.field}>
               <span className={s.label}>{t('admin.allegati')}</span>
               <AttachmentEditor
-                value={form.attachments}
-                onChange={(next) => updateForm({ attachments: next })}
-                disabled={saving}
+                value={bozza.attachments}
+                onChange={(next) => cambia({ attachments: next })}
+                disabled={bloccato}
               />
             </div>
 
-            <div className={s.field}>
-              <label className={s.check} htmlFor="news-published">
-                <input
-                  id="news-published"
-                  className={s.checkbox}
-                  type="checkbox"
-                  checked={form.published}
-                  onChange={(e) => updateForm({ published: e.target.checked })}
-                  disabled={saving}
-                />
-                <span>
-                  <span className={s.checkLabel}>{t('admin.pubblicata')}</span>
-                  <span className={s.hint}>{t('admin.pubblicataHint')}</span>
+            {/* L'interruttore della tavola Figma: dice cosa succede, acceso e
+                spento. E' una casella vera (role="switch"), quindi si usa
+                da tastiera con lo spazio come tutte le altre. */}
+            <label className={cx(s.interruttore, bozza.published && s.interruttoreAcceso)}>
+              <input
+                className={s.levetta}
+                type="checkbox"
+                role="switch"
+                checked={bozza.published}
+                onChange={(e) => cambia({ published: e.target.checked })}
+                disabled={bloccato}
+              />
+              <span className={s.interruttoreTesto}>
+                <span className={s.interruttoreTitolo}>{t('admin.pubblicata')}</span>
+                <span className={s.hint}>
+                  {bozza.published ? t('admin.pubblicataSi') : t('admin.pubblicataHint')}
                 </span>
-              </label>
-            </div>
+              </span>
+            </label>
 
             <div className={s.actions}>
-              <button
-                type="submit"
-                className={`${s.btn} ${s.primary}`}
-                /* Disabilitato durante l'invio: due click = due notizie. */
-                disabled={saving || !isFirebaseConfigured}
-              >
-                {saving ? t('admin.salvataggio') : t('admin.salvaNotizia')}
-              </button>
-              {(form.title || form.body || form.published || form.attachments.length > 0) && !saving && (
+              <div className={s.actionsMain}>
                 <button
-                  type="button"
-                  className={s.btn}
-                  onClick={() => {
-                    setForm(EMPTY_DRAFT)
-                    setFormErrors({})
-                    setFormSuccess(null)
-                    setFormError(null)
-                    titleRef.current?.focus()
-                  }}
+                  type="submit"
+                  className={s.salva}
+                  /* Disabilitato durante l'invio: due click = due notizie. */
+                  disabled={bloccato || !isFirebaseConfigured}
                 >
-                  {t('admin.svuota')}
+                  {occupato === 'salvo'
+                    ? t('admin.salvataggio')
+                    : apertaId
+                      ? t('admin.salva')
+                      : t('admin.salvaNotizia')}
                 </button>
-              )}
+                {(apertaId || aperto || sporca) && (
+                  <button type="button" className={s.annulla} onClick={chiudi} disabled={bloccato}>
+                    {t('admin.annulla')}
+                  </button>
+                )}
+              </div>
+
+              {/* Eliminazione in due passi, reversibile fino all'ultimo
+                  click. Niente window.confirm: non e' stilabile, non e'
+                  annunciato bene e su telefono e' un dialogo di sistema
+                  fuori contesto. */}
+              {apertaId &&
+                (conferma ? (
+                  <span
+                    className={s.confirm}
+                    role="group"
+                    aria-label={t('admin.confermaEliminazione', {
+                      titolo: partenza.title || t('admin.senzaTitolo'),
+                    })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.stopPropagation()
+                        setConferma(false)
+                        requestAnimationFrame(() => eliminaRef.current?.focus())
+                      }
+                    }}
+                  >
+                    <span className={s.confirmText} aria-hidden="true">
+                      {t('admin.sicuro')}
+                    </span>
+                    <button
+                      type="button"
+                      className={s.siElimina}
+                      onClick={elimina}
+                      disabled={bloccato}
+                    >
+                      {occupato === 'elimino' ? t('admin.elimino') : t('admin.siElimina')}
+                    </button>
+                    <button
+                      type="button"
+                      className={s.annulla}
+                      /* Il fuoco va sull'opzione sicura: due Invio di fila
+                         non cancellano niente. */
+                      autoFocus
+                      onClick={() => {
+                        setConferma(false)
+                        requestAnimationFrame(() => eliminaRef.current?.focus())
+                      }}
+                      disabled={bloccato}
+                    >
+                      {t('admin.no')}
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={s.elimina}
+                    ref={eliminaRef}
+                    onClick={() => setConferma(true)}
+                    disabled={bloccato}
+                  >
+                    {t('admin.elimina')}
+                  </button>
+                ))}
             </div>
 
-            {/* Due live region distinte: `status` non interrompe la lettura in
-                corso, `alert` sì. La region del successo è sempre nel DOM
-                se comparisse solo al momento del successo alcuni screen reader
-                non la annuncerebbero, e si nasconde da sola quando è vuota. */}
+            {/* Due live region distinte: `status` non interrompe la lettura
+                in corso, `alert` si'. Quella del successo e' sempre nel DOM:
+                se comparisse solo al momento giusto alcuni screen reader non
+                la annuncerebbero. */}
             <p className={s.statusLine} role="status">
-              {formSuccess ? <span className={s.success}>{formSuccess}</span> : null}
+              {esito}
             </p>
-            {formError && (
+            {errore && (
               <p className={s.formError} role="alert">
-                {formError}
+                {errore}
               </p>
             )}
           </form>
         </section>
 
-        <HandsDivider />
-
-        {/* 3. Sponsor ---------------------------------------------------- */}
-        {isFirebaseConfigured && <SponsorAdmin />}
-
-        <HandsDivider />
-
-        {/* 4. Tutte le notizie ------------------------------------------ */}
-        <section className={s.section} aria-labelledby="tutte-le-notizie">
-          <div className={s.sectionHead}>
-            <h2 id="tutte-le-notizie" className={s.sectionTitle}>
-              {t('admin.tutteLeNotizie')}
-            </h2>
-            {listState === 'ready' && news.length > 0 && (
-              <p className={s.count}>
-                {news.length} {news.length === 1 ? t('admin.unaNotizia') : t('admin.tanteNotizie')}
-                {drafts > 0 && t('admin.diCuiBozze', { n: drafts })}
-              </p>
-            )}
-          </div>
+        <section className={s.elenco} aria-labelledby="tutte-le-notizie">
+          <h2 id="tutte-le-notizie" className="sr-only">
+            {t('admin.tutteLeNotizie')}
+          </h2>
 
           {listState === 'loading' && (
             <>
@@ -550,7 +550,7 @@ export default function Admin() {
                 {t('admin.caricamentoLive')}
               </p>
               <div className={s.skeletons}>
-                <Skeleton height="9rem" count={3} />
+                <Skeleton height="4.5rem" count={4} />
               </div>
             </>
           )}
@@ -570,233 +570,39 @@ export default function Admin() {
           {listState === 'ready' && news.length > 0 && (
             <ul className={s.list}>
               {news.map((item) => {
-                const busy = rowBusy[item.id]
-                const isEditing = editingId === item.id
-                const isConfirming = confirmId === item.id
-                const rowError = rowErrors[item.id]
-                const date = formatDate(item.createdAt, lang)
-
+                const data = formatDate(item.createdAt, lang)
+                const aperta = apertaId === item.id
                 return (
                   <li key={item.id}>
-                    <article
-                      className={`${s.item} ${item.published ? '' : s.itemDraft}`}
-                      aria-busy={busy ? 'true' : undefined}
+                    <button
+                      type="button"
+                      className={cx(s.voce, aperta && s.voceAperta)}
+                      aria-current={aperta ? 'true' : undefined}
+                      ref={(el) => {
+                        if (el) righeRef.current.set(item.id, el)
+                        else righeRef.current.delete(item.id)
+                      }}
+                      onClick={() => apri(item)}
                     >
-                      <div className={s.itemTop}>
-                        <h3 className={s.itemTitle}>{item.title || t('admin.senzaTitolo')}</h3>
-                        {item.published ? (
-                          <span className={s.badgePublished}>{t('admin.pubblicata')}</span>
-                        ) : (
-                          <span className={s.badgeDraft}>{t('admin.bozza')}</span>
-                        )}
-                      </div>
-
-                      <p className={s.meta}>
-                        <span>{item.authorName || t('admin.autoreSconosciuto')}</span>
-                        {/* createdAt è null per un istante dopo la creazione:
-                            serverTimestamp non è ancora tornato dal server. */}
-                        <span>{date || t('admin.inPubblicazione')}</span>
-                      </p>
-
-                      {isEditing ? (
-                        <form className={s.editForm} onSubmit={(e) => handleSaveEdit(e, item)} noValidate>
-                          <div className={s.field}>
-                            <label className={s.label} htmlFor={`edit-title-${item.id}`}>
-                              {t('admin.titoloCampo')}
-                            </label>
-                            <input
-                              id={`edit-title-${item.id}`}
-                              ref={editTitleRef}
-                              className={`${s.input} ${editErrors.title ? s.inputInvalid : ''}`}
-                              type="text"
-                              value={editDraft.title}
-                              maxLength={TITLE_MAX}
-                              /* Il campo appena aperto prende il focus: chi ha
-                                 premuto "Modifica" si trova già dentro. */
-                              autoFocus
-                              aria-invalid={editErrors.title ? 'true' : undefined}
-                              aria-describedby={
-                                editErrors.title ? `edit-title-error-${item.id}` : undefined
-                              }
-                              onChange={(e) => {
-                                setEditDraft((prev) => ({ ...prev, title: e.target.value }))
-                                if (editErrors.title)
-                                  setEditErrors((prev) => ({ ...prev, title: undefined }))
-                              }}
-                              disabled={busy === 'save'}
-                            />
-                            {editErrors.title && (
-                              <p className={s.fieldError} id={`edit-title-error-${item.id}`}>
-                                {editErrors.title}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className={s.field}>
-                            <label className={s.label} htmlFor={`edit-body-${item.id}`}>
-                              {t('admin.corpo')}
-                            </label>
-                            <textarea
-                              id={`edit-body-${item.id}`}
-                              className={`${s.textarea} ${editErrors.body ? s.inputInvalid : ''}`}
-                              rows={10}
-                              value={editDraft.body}
-                              aria-invalid={editErrors.body ? 'true' : undefined}
-                              aria-describedby={
-                                editErrors.body ? `edit-body-error-${item.id}` : undefined
-                              }
-                                maxLength={BODY_MAX}
-                              onChange={(e) => {
-                                setEditDraft((prev) => ({ ...prev, body: e.target.value }))
-                                if (editErrors.body)
-                                  setEditErrors((prev) => ({ ...prev, body: undefined }))
-                              }}
-                              disabled={busy === 'save'}
-                            />
-                            {editErrors.body && (
-                              <p className={s.fieldError} id={`edit-body-error-${item.id}`}>
-                                {editErrors.body}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className={s.field}>
-                            <span className={s.label}>{t('admin.allegati')}</span>
-                            <AttachmentEditor
-                              value={editDraft.attachments}
-                              onChange={(next) =>
-                                setEditDraft((prev) => ({ ...prev, attachments: next }))
-                              }
-                              disabled={busy === 'save'}
-                            />
-                          </div>
-
-                          <label className={s.check} htmlFor={`edit-published-${item.id}`}>
-                            <input
-                              id={`edit-published-${item.id}`}
-                              className={s.checkbox}
-                              type="checkbox"
-                              checked={editDraft.published}
-                              onChange={(e) =>
-                                setEditDraft((prev) => ({ ...prev, published: e.target.checked }))
-                              }
-                              disabled={busy === 'save'}
-                            />
-                            <span className={s.checkLabel}>{t('admin.pubblicata')}</span>
-                          </label>
-
-                          <div className={s.rowActions}>
-                            <button
-                              type="submit"
-                              className={`${s.btn} ${s.small} ${s.primary}`}
-                              disabled={busy === 'save'}
-                            >
-                              {busy === 'save' ? t('admin.salvataggio') : t('admin.salva')}
-                            </button>
-                            <button
-                              type="button"
-                              className={`${s.btn} ${s.small}`}
-                              onClick={() => cancelEditing(item.id)}
-                              disabled={busy === 'save'}
-                            >
-                              {t('admin.annulla')}
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <>
-                          {item.body && <p className={s.body}>{item.body}</p>}
-
-                          <div className={s.rowActions}>
-                            <button
-                              type="button"
-                              className={`${s.btn} ${s.small}`}
-                              onClick={() => handleTogglePublished(item)}
-                              disabled={Boolean(busy)}
-                            >
-                              {busy === 'publish' && t('admin.pubblico')}
-                              {busy === 'hide' && t('admin.nascondo')}
-                              {!busy && (item.published ? t('admin.nascondi') : t('admin.pubblica'))}
-                            </button>
-
-                            <button
-                              type="button"
-                              className={`${s.btn} ${s.small}`}
-                              ref={(el) => {
-                                if (el) editButtonRefs.current.set(item.id, el)
-                                else editButtonRefs.current.delete(item.id)
-                              }}
-                              onClick={() => startEditing(item)}
-                              disabled={Boolean(busy)}
-                            >
-                              {t('admin.modifica')}
-                            </button>
-
-                            {/* Eliminazione in due passi, reversibile fino
-                                all'ultimo click. Niente window.confirm: non è
-                                stilabile, non è annunciato bene e su mobile è
-                                un dialogo di sistema fuori contesto. */}
-                            {isConfirming ? (
-                              <span
-                                className={s.confirm}
-                                role="group"
-                                aria-label={t('admin.confermaEliminazione', {
-                                  titolo: item.title || t('admin.senzaTitolo'),
-                                })}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Escape') {
-                                    e.stopPropagation()
-                                    cancelConfirm(item.id)
-                                  }
-                                }}
-                              >
-                                <span className={s.confirmText} aria-hidden="true">
-                                  {t('admin.sicuro')}
-                                </span>
-                                <button
-                                  type="button"
-                                  className={`${s.btn} ${s.small} ${s.danger}`}
-                                  onClick={() => handleDelete(item)}
-                                  disabled={busy === 'delete'}
-                                >
-                                  {busy === 'delete' ? t('admin.elimino') : t('admin.siElimina')}
-                                </button>
-                                <button
-                                  type="button"
-                                  className={`${s.btn} ${s.small}`}
-                                  /* Il focus va sull'opzione sicura: se qualcuno
-                                     tira due Invio di fila non cancella niente. */
-                                  autoFocus
-                                  onClick={() => cancelConfirm(item.id)}
-                                  disabled={busy === 'delete'}
-                                >
-                                  {t('admin.no')}
-                                </button>
-                              </span>
-                            ) : (
-                              <button
-                                type="button"
-                                className={`${s.btn} ${s.small} ${s.danger}`}
-                                ref={(el) => {
-                                  if (el) deleteButtonRefs.current.set(item.id, el)
-                                  else deleteButtonRefs.current.delete(item.id)
-                                }}
-                                onClick={() => setConfirmId(item.id)}
-                                disabled={Boolean(busy)}
-                              >
-                                {t('admin.elimina')}
-                              </button>
-                            )}
-                          </div>
-                        </>
-                      )}
-
-                      {rowError && (
-                        <p className={s.rowError} role="alert">
-                          {rowError}
-                        </p>
-                      )}
-                    </article>
+                      <span className={s.voceTesto}>
+                        <span className={s.voceTitolo}>
+                          {item.title || t('admin.senzaTitolo')}
+                        </span>
+                        <span className={s.voceMeta}>
+                          {/* createdAt e' null per un istante dopo la
+                              creazione: serverTimestamp non e' ancora
+                              tornato dal server. */}
+                          {data || t('admin.inPubblicazione')}
+                          {' · '}
+                          {item.authorName || t('admin.autoreSconosciuto')}
+                        </span>
+                      </span>
+                      <span className={item.published ? s.badgePublished : s.badgeDraft}>
+                        {item.published ? t('admin.pubblicata') : t('admin.bozza')}
+                      </span>
+                      <Icona nome="matita" size={18} className={s.matita} />
+                      <span className="sr-only">{t('admin.modifica')}</span>
+                    </button>
                   </li>
                 )
               })}

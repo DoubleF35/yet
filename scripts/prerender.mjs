@@ -287,7 +287,16 @@ for (const rotta of ROTTE) {
    sarebbero una per candidatura e cambierebbero a ogni iscrizione. Quelle le
    recupera public/404.html, con lo stesso meccanismo delle pagine dei membri.
    -------------------------------------------------------------------------- */
-const PANNELLO = ['/admin', '/admin/richieste', '/admin/candidature']
+const PANNELLO = [
+  '/admin',
+  '/admin/candidature',
+  '/admin/richieste',
+  '/admin/notizie',
+  '/admin/eventi',
+  '/admin/ospiti',
+  '/admin/partner',
+  '/admin/membri',
+]
 
 function scriviGuscioPannello(percorso) {
   let html = base

@@ -1,164 +1,111 @@
+/* Le richieste in attesa: una scheda bianca per persona, con i due tasti. */
+
 .wrap {
-  margin-block-end: clamp(var(--space-8), 8vw, var(--space-10));
+  margin-block-end: var(--space-8);
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-4);
-  margin-block-end: var(--space-3);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block-end: var(--space-2);
 }
 
 .title {
-  margin: 0;
-  font-size: var(--step-2);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .count {
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-coral);
-  background-color: var(--coral-soft);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  composes: ui-etichetta ui-tono-todo from global;
 }
 
 .intro {
-  max-inline-size: var(--measure);
-  margin: 0 0 var(--space-6);
-  color: var(--muted);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block-end: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
 .list {
-  list-style: none;
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-4);
+  list-style: none;
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
+  composes: ui-scheda from global;
+  display: grid;
   gap: var(--space-4);
-  padding: var(--space-5);
-  border: var(--border-strong);
-  background-color: var(--surface);
+  padding: 20px;
 }
 
 .person {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 14px;
 }
 
 .identity {
-  /* Permette al nome di andare a capo invece di allargare la riga. */
+  /* Il nome va a capo invece di allargare la riga. */
   min-inline-size: 0;
 }
 
 .name {
-  margin: 0;
-  font-size: var(--step-1);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .when {
-  margin: var(--space-1) 0 0;
-  font-size: var(--step--1);
-  color: var(--muted);
+  margin-block-start: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
 }
 
 .bio {
-  margin: 0;
-  max-inline-size: var(--measure);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 42rem;
+  color: var(--ink);
+  font-size: var(--text-body-s);
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .bioEmpty {
-  margin: 0;
-  color: var(--muted);
-  font-style: italic;
+  color: var(--ink-3);
+  font-size: var(--text-body-s);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
-.approve,
-.reject {
-  min-block-size: 44px;
-  padding-inline: var(--space-5);
-  font: inherit;
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition),
-    border-color var(--transition);
-}
-
-/* Approvare è l'azione normale, quindi è quella piena. Rifiutare è possibile
-   ma non è il percorso principale: bordo e basta. Un solo bottone pieno per
-   riga toglie ogni dubbio su quale sia la scelta di default. */
+/* Approvare e' l'azione normale, quindi e' quella piena; rifiutare e' un
+   contorno. Un solo bottone pieno per riga toglie ogni dubbio su quale sia
+   la scelta di default. */
 .approve {
-  color: var(--bg);
-  background-color: var(--ink);
-  border: 2px solid var(--ink);
-}
-
-.approve:hover:not(:disabled) {
-  background-color: var(--coral-dark);
-  border-color: var(--coral-dark);
-}
-
-.approve:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-scuro ui-piccolo from global;
 }
 
 .reject {
-  color: var(--ink);
-  background-color: transparent;
-  border: var(--border-strong);
-}
-
-.reject:hover:not(:disabled) {
-  background-color: var(--danger);
-  border-color: var(--danger);
-  color: var(--bg);
-}
-
-.reject:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-secondario ui-piccolo from global;
 }
 
 .approve:disabled,
 .reject:disabled {
-  opacity: 0.6;
   cursor: progress;
 }
 
 .rowError {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--danger);
-  background-color: var(--danger-soft);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  composes: ui-errore from global;
 }

@@ -211,6 +211,7 @@ export default function MeetupAdmin() {
 
           <label className={s.check}>
             <input
+              className={s.casella}
               type="checkbox"
               checked={form.published}
               onChange={aggiorna('published')}

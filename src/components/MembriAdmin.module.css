@@ -1,298 +1,258 @@
 /* =========================================================================
-   SISTEMARE IL PROFILO DI UN MEMBRO, DENTRO /admin
+   I PROFILI DEI MEMBRI, nel pannello.
 
-   Il modulo si apre DENTRO la riga della persona e non in una finestra: cosi'
-   si vede chi si sta modificando mentre lo si modifica. Una finestra che
-   copre l'elenco e' il modo piu' facile per correggere il profilo sbagliato.
+   Il modulo si apre DENTRO la scheda della persona e non in una finestra:
+   cosi' si vede chi si sta modificando mentre lo si modifica. Una finestra
+   che copre l'elenco e' il modo piu' facile per correggere il profilo
+   sbagliato.
    ========================================================================= */
 
 .sezione {
-  margin-block-start: var(--space-10);
+  container: membri / inline-size;
 }
 
+/* Senza `pagina` il titolo e' quello di una sezione e non della pagina. */
 .titolo {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-2);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .intro {
-  margin: 0 0 var(--space-5);
-  max-inline-size: var(--measure);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block: var(--space-2) var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
+/* --- la ricerca, come quella delle candidature --------------------------- */
+
 .cerca {
-  display: block;
-  margin-block-end: var(--space-4);
-  max-inline-size: 22rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-inline-size: 24rem;
+  margin-block-end: var(--space-5);
 }
 
-/* ---- l'elenco ---------------------------------------------------------- */
+.cercaIcona {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
 
-/* Tre per riga dove c'e' posto, una sotto l'altra sul telefono.
-   auto-fill con una larghezza minima e non `repeat(3, 1fr)` fisso: a 900px
-   tre colonne da 300 ci stanno, a 700 no, e con un numero fisso la terza
-   sarebbe andata a capo da sola lasciando un buco. Cosi' il numero di colonne
-   lo decide lo spazio. */
+/* 16px e non 14: sotto quella misura iOS ingrandisce la pagina al tocco. */
+.cercaCampo {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0 14px 0 40px;
+  border: var(--border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-ui-m);
+  transition: border-color var(--transition-fast);
+}
+
+.cercaCampo::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.cercaCampo:hover {
+  border-color: var(--ink-2);
+}
+
+.cercaCampo:focus-visible {
+  border-color: var(--ink);
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* --- l'elenco ------------------------------------------------------------ */
+
+/* Il numero di colonne lo decide lo spazio: a 900px tre schede da 300 ci
+   stanno, a 700 no, e con un numero fisso la terza sarebbe andata a capo da
+   sola lasciando un buco. */
 .elenco {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: var(--space-3);
-  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+/* Le schede di una stessa fila sono alte uguali (un nome lungo va su due
+   righe, e le altre non restano mozze); il contenuto sta in mezzo. */
 .voce {
-  border: var(--border-soft);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
+  composes: ui-scheda from global;
+  display: grid;
+  align-content: center;
   overflow: hidden;
 }
 
-/* La scheda aperta prende TUTTA la riga.
-   Senza, il modulo starebbe dentro una colonna da 18rem: tre caselle di
-   testo larghe sei centimetri, e la bio in una finestrella. Il modulo e' la
-   cosa che si sta usando, quindi e' lui a decidere la larghezza. */
+/* La scheda aperta prende TUTTA la riga: il modulo e' la cosa che si sta
+   usando, quindi e' lui a decidere la larghezza, non la colonna da 18rem. */
 .voceAperta {
   grid-column: 1 / -1;
+  border-color: var(--line-strong);
 }
 
 .riga {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: 14px;
+  padding: 14px 16px;
 }
 
 .info {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  flex: 1 1 auto;
   gap: 2px;
   min-inline-size: 0;
-  flex: 1 1 auto;
 }
 
 .nome {
-  font-size: var(--step-0);
+  color: var(--ink);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .meta {
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
 }
 
 .fatto {
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  flex: 0 0 auto;
+  composes: ui-etichetta ui-tono-ok from global;
+  flex: none;
 }
 
-/* ---- il modulo --------------------------------------------------------- */
+.piccolo {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  flex: none;
+}
+
+/* --- il modulo ----------------------------------------------------------- */
 
 /* Fondo appena diverso: dice "questa parte e' aperta" senza disegnare un
    secondo riquadro dentro al primo. */
 .form {
-  padding: var(--space-5);
-  border-block-start: var(--border-soft);
-  background-color: var(--surface-band);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  gap: 20px;
+  padding: 20px 16px;
+  border-block-start: var(--border);
+  background-color: color-mix(in srgb, var(--sunken) 40%, var(--surface));
+}
+
+@container membri (min-width: 40rem) {
+  .form {
+    padding: 24px 28px 28px;
+  }
 }
 
 .fotoRiga {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
-  flex-wrap: wrap;
 }
 
 .fotoAzioni {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  justify-items: start;
+  gap: 6px;
 }
 
 .fileLabel {
-  display: inline-block;
+  display: inline-flex;
   cursor: pointer;
 }
 
-/* E' una <label> travestita da bottone, quindi il bersaglio lo fa il padding
-   e non il tag: senza min-block-size resterebbe alta quanto il testo. */
+/* E' una <label> travestita da bottone: il clic arriva all'input nascosto,
+   e la tastiera funziona senza tabIndex inventati. */
 .fileBottone {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-5);
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-}
-
-.fileLabel:hover .fileBottone {
-  border-color: var(--ink);
+  composes: ui-bottone ui-secondario ui-piccolo from global;
 }
 
 .fileLabel:focus-within .fileBottone {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: 2px;
+}
+
+.fileLabel:has(input:disabled) {
+  cursor: progress;
 }
 
 .aiuto {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step--1);
+  composes: ui-aiuto from global;
 }
 
 .campo {
-  display: block;
+  composes: ui-campo from global;
 }
 
 .etichetta {
-  display: block;
-  margin-block-end: var(--space-2);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
+  composes: ui-campo-etichetta from global;
 }
 
 .input,
 .textarea {
-  inline-size: 100%;
-  min-block-size: 2.75rem;
-  padding: var(--space-3) var(--space-4);
-  font: inherit;
-  font-size: var(--step--1);
-  color: var(--ink);
-  background-color: var(--surface);
-  border: var(--border);
-  border-radius: var(--radius);
+  composes: ui-input from global;
 }
 
 .textarea {
-  min-block-size: 5rem;
-  resize: vertical;
-  line-height: var(--lh-base);
-}
-
-.input:focus-visible,
-.textarea:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-  border-color: var(--ink);
+  min-block-size: 6rem;
 }
 
 /* Tre colonne dove c'e' posto, una sotto l'altra sul telefono: a 375px tre
    caselle in riga sarebbero larghe un centimetro l'una. */
 .treCampi {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--space-4);
 }
-
-@media (min-width: 48rem) {
-  .treCampi {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ---- i bottoni --------------------------------------------------------- */
 
 .azioni {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  flex-wrap: wrap;
 }
 
 .primario {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-6);
-  border: 2px solid var(--coral-dark);
-  border-radius: var(--radius);
-  background-color: var(--coral-dark);
-  color: var(--on-coral);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.primario:hover:not(:disabled) {
-  background-color: var(--ink);
-  border-color: var(--ink);
-}
-
-.primario:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.piccolo {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border: var(--border);
-  border-radius: var(--radius);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step--1);
-  cursor: pointer;
-  flex: 0 0 auto;
-}
-
-.piccolo:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-
-.piccolo:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.primario:focus-visible,
-.piccolo:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-primario ui-piccolo from global;
 }
 
 .errore {
-  margin: 0;
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
+  composes: ui-errore from global;
 }
 
 .vuoto {
-  margin: var(--space-4) 0 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-style: italic;
+  margin-block-start: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
 }
 
-/* ---- mostrarne altri --------------------------------------------------- */
+/* --- mostrarne altri ----------------------------------------------------- */
 
 .ancora {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
-  flex-wrap: wrap;
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-5);
 }
 
 .conteggio {
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
   font-variant-numeric: tabular-nums;
 }

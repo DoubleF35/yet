@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import TestataPannello from './TestataPannello.jsx'
 import { COMPRESSIBLE, compressImage, humanBytes } from '../lib/imageCompress.js'
 import {
   createMedia,
@@ -34,7 +35,9 @@ const VUOTO = { tipo: 'sponsor', nome: '', url: '', nota: '', importo: '' }
  * linea, si cancella e si rifà: con quattro campi è più veloce che gestire
  * uno stato di editing.
  */
-export default function SponsorAdmin() {
+/* `pagina`: e' la pagina intera del pannello, e la testata diventa quella
+   delle pagine (un h1 con la sua riga sotto) invece del titolo di sezione. */
+export default function SponsorAdmin({ pagina = false }) {
   const { t } = useI18n()
   const { user } = useAuth()
   const [lista, setLista] = useState([])
@@ -253,10 +256,16 @@ export default function SponsorAdmin() {
 
   return (
     <section className={s.wrap} aria-labelledby="sponsor-admin">
-      <h2 className={s.titolo} id="sponsor-admin">
-        {t('sponsorAdmin.titolo')}
-      </h2>
-      <p className={s.intro}>{t('sponsorAdmin.intro')}</p>
+      {pagina ? (
+        <TestataPannello id="sponsor-admin" titolo={t('sponsorAdmin.titolo')} lead={t('sponsorAdmin.intro')} />
+      ) : (
+        <>
+          <h2 className={s.titolo} id="sponsor-admin">
+            {t('sponsorAdmin.titolo')}
+          </h2>
+          <p className={s.intro}>{t('sponsorAdmin.intro')}</p>
+        </>
+      )}
 
       {/* --- nuovo ------------------------------------------------------- */}
       <form className={s.form} onSubmit={salva} onPaste={incollaLogo} ref={formRef}>

@@ -34,6 +34,17 @@
   letter-spacing: var(--ls-tight);
 }
 
+/* Solo per chi e' admin: la scorciatoia verso «Eventi e foto» nel pannello,
+   dove gli incontri si scrivono. */
+.alPannello {
+  margin-block-start: var(--space-5);
+}
+
+.alPannelloLink {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  gap: var(--space-2);
+}
+
 /* --- prossimi incontri --------------------------------------------------- */
 
 .prossimi {

@@ -1,30 +1,87 @@
-.wrap {
-  margin-block-end: clamp(var(--space-8), 8vw, var(--space-10));
-}
+/* =========================================================================
+   SPONSOR E PARTNER, nel pannello.
 
+   In cima la scheda con il modulo (serve sia per aggiungere sia per
+   modificare: un modulo solo, che non puo' divergere da un secondo), sotto
+   l'elenco nell'ordine in cui il sito li mostra.
+   ========================================================================= */
+
+/* Senza `pagina` il titolo e' quello di una sezione e non della pagina. */
 .titolo {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step-2);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
-  letter-spacing: var(--ls-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .intro {
-  max-width: var(--measure);
-  margin: 0 0 var(--space-6);
-  color: var(--muted);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block: var(--space-2) var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
+/* --- il modulo ----------------------------------------------------------- */
+
+/* Il modulo e l'elenco si fermano a 52rem: un nome o un importo in una
+   casella larga tutto lo schermo sembrano campi vuoti. */
 .form {
+  composes: ui-scheda from global;
+  container: partner / inline-size;
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: var(--border-strong);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  margin-block-end: var(--space-6);
+  gap: 20px;
+  max-inline-size: 52rem;
+  margin-block-end: var(--space-5);
+  padding: 20px;
+}
+
+@media (min-width: 40rem) {
+  .form {
+    padding: 28px;
+  }
+}
+
+/* Sponsor o partnership: due pillole e non una tendina. Le scelte sono due,
+   si vedono entrambe senza aprire niente, e quella attiva si riconosce dal
+   riempimento, non solo dal colore. */
+.tipi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tipi > legend {
+  float: left;
+  margin-inline-end: var(--space-2);
+  padding: 0;
+}
+
+.tipo {
+  composes: ui-filtro from global;
+  position: relative;
+}
+
+.tipoScelto {
+  composes: ui-filtro-attivo from global;
+}
+
+/* Il pallino del radio non si vede, ma resta nel DOM e prende il fuoco:
+   l'anello va sulla pillola che lo contiene. */
+.tipoRadio {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.tipo:has(.tipoRadio:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .riga {
@@ -33,89 +90,88 @@
   gap: var(--space-4);
 }
 
+/* La nota e l'importo: la nota prende lo spazio, l'importo resta della
+   misura di una cifra. Prima stavano in due colonne uguali con la casella
+   dell'importo stretta dentro la sua, e le due righe non si allineavano. */
+@container partner (min-width: 36rem) {
+  .riga:has(> .campoStretto) {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+  }
+}
+
 .campo {
-  display: grid;
-  gap: var(--space-2);
+  composes: ui-campo from global;
+  align-content: start;
+  min-inline-size: 0;
 }
 
 .campoStretto {
-  max-width: 10rem;
+  min-inline-size: 0; /* la misura la decide la colonna, vedi sopra */
 }
 
 .etichetta {
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
+  composes: ui-campo-etichetta from global;
 }
 
 .opzionale {
-  text-transform: none;
-  letter-spacing: normal;
+  color: var(--ink-3);
   font-weight: var(--weight-regular);
 }
 
 .input {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  font-size: var(--step-0);
-  color: var(--ink);
-  background-color: var(--bg);
-  border: var(--border-strong);
-  border-radius: var(--radius);
+  composes: ui-input from global;
 }
 
-.input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.aiutoCampo {
+  composes: ui-aiuto from global;
 }
 
-/* --- logo ---------------------------------------------------------------- */
+/* --- il logo ------------------------------------------------------------- */
 
 .logoRiga {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
 }
 
 /* contain e non cover: i loghi arrivano in mille proporzioni, e ritagliarli
    taglierebbe via mezzo marchio a qualcuno. */
 .anteprima {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  object-fit: contain;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  padding: 4px;
   border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface-sunken);
-  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  object-fit: contain;
 }
 
 .senzaLogo {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  border: var(--border-coral);
-  border-radius: var(--radius-xs);
-  background-color: var(--coral-soft);
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border: 1px dashed var(--line-field);
+  border-radius: var(--radius-md);
+  background-color: var(--sunken);
 }
 
 .logoNome {
-  font-size: var(--step--1);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
 
 .peso {
-  color: var(--muted);
+  color: var(--ink-3);
+  font-weight: var(--weight-regular);
 }
 
 /* L'input file nativo non si impagina e ha un testo diverso in ogni browser:
-   si nasconde e si usa la label come bottone, così il clic arriva comunque
-   all'input e la tastiera continua a funzionare senza tabIndex inventati. */
+   si nasconde e si usa la label come bottone. Il clic arriva comunque
+   all'input, e la tastiera funziona senza tabIndex inventati. */
 .fileLabel {
   display: inline-flex;
   cursor: pointer;
@@ -123,267 +179,149 @@
 
 .file {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
+  inline-size: 1px;
+  block-size: 1px;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
+  border: 0;
   clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
 
+/* Il riquadro tratteggiato col +, come negli allegati delle notizie. */
 .fileBottone {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-5);
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border: 1px dashed var(--line-field);
+  border-radius: var(--radius-md);
   color: var(--ink);
-  border: var(--border-strong);
-  border-radius: var(--radius);
-  transition: background-color var(--transition), color var(--transition);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.fileBottone::before {
+  content: '+';
+  color: var(--ink-2);
+  font-size: 1.25em;
+  font-weight: var(--weight-regular);
+  line-height: 1;
 }
 
 .fileLabel:hover .fileBottone {
-  background-color: var(--ink);
-  color: var(--bg);
+  border-color: var(--ink);
+  background-color: var(--paper);
 }
 
-/* L'input è nascosto, quindi il focus va mostrato sul bottone finto: senza
-   questa riga chi naviga da tastiera non vede dove si trova. */
+/* L'input e' nascosto, quindi il fuoco va mostrato sul bottone finto. */
 .file:focus-visible + .fileBottone {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: 2px;
 }
 
 .file:disabled + .fileBottone {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* --- bottoni -------------------------------------------------------------- */
-
-.primario {
-  justify-self: start;
-  min-height: 48px;
-  padding-inline: var(--space-6);
-  font: inherit;
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  color: var(--on-coral);
-  background-color: var(--coral-text);
-  border: 2px solid var(--coral-text);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition),
-    color var(--transition);
-}
-
-.primario:hover:not(:disabled) {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.primario:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
-}
-
-.primario:disabled {
   opacity: 0.6;
   cursor: progress;
 }
 
-.piccolo,
+/* Detto a parole, perche' nessuno prova Ctrl+V se non sa che si puo'. */
+.incollaNota {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* --- i bottoni ----------------------------------------------------------- */
+
+/* "Annulla" accanto e non sotto: sono due passi della stessa decisione. */
+.azioniForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.primario {
+  composes: ui-bottone ui-primario ui-piccolo from global;
+}
+
+.piccolo {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+}
+
+/* «Si', elimina»: pieno e scuro come nelle notizie, perche' e' la conferma
+   di una cosa che non si puo' disfare. */
 .pericolo {
-  min-height: 44px;
-  padding-inline: var(--space-3);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-  background: none;
-  border: var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition),
-    border-color var(--transition);
-}
-
-.piccolo:hover {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.piccolo:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.pericolo {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.pericolo:hover {
-  background-color: var(--danger);
-  color: var(--bg);
-}
-
-.pericolo:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-scuro ui-piccolo from global;
 }
 
 .errore {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--danger);
-  border-radius: var(--radius);
-  background-color: var(--danger-soft);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  composes: ui-errore from global;
 }
 
-/* --- elenco --------------------------------------------------------------- */
+/* --- l'elenco ------------------------------------------------------------ */
 
 .elenco {
-  list-style: none;
+  composes: ui-scheda from global;
+  max-inline-size: 52rem;
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
+  padding: 0 16px;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .elenco {
+    padding-inline: 24px;
+  }
 }
 
 .voce {
   display: flex;
+  flex-wrap: wrap; /* sullo stretto i comandi vanno sotto */
   align-items: center;
-  gap: var(--space-3);
-  /* Su schermo stretto i comandi vanno sotto invece di stringere il nome fino
-     a renderlo illeggibile. */
-  flex-wrap: wrap;
-  padding: var(--space-3);
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
+  gap: var(--space-3) var(--space-4);
+  padding-block: 14px;
+}
+
+.voce + .voce {
+  border-block-start: var(--border);
 }
 
 .voceInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  /* min-width: 0 è quel che permette al testo di troncare invece di allargare
-     la riga oltre il contenitore. */
-  min-width: 0;
-  flex: 1 1 10rem;
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 3px;
+  min-inline-size: 0;
 }
 
 .voceNome {
+  color: var(--ink);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .voceMeta {
-  font-size: var(--step--1);
-  color: var(--muted);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .conferma {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .vuoto {
-  color: var(--muted);
-}
-
-/* La riga che dice che si puo' incollare.
-   Piccola e in grigio: e' un suggerimento, non un secondo bottone. Scritta
-   perche' nessuno prova Ctrl+V se non sa che funziona. */
-.incollaNota {
-  margin: var(--space-2) 0 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
-}
-
-/* I bottoni in fondo al modulo. In riga, e "Annulla" accanto e non sotto:
-   sono due passi della stessa decisione, non due cose diverse. */
-.azioniForm {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-/* La riga che spiega dove finisce l'importo. Dentro la <label>, quindi va
-   messa a blocco o finirebbe di fianco al campo. */
-.aiutoCampo {
-  display: block;
-  margin-block-start: var(--space-2);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
-}
-
-/* --- sponsor o partnership ------------------------------------------------ */
-
-.tipi {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  border: 0;
-}
-
-.tipi > legend {
-  float: left;
-  margin-inline-end: var(--space-3);
-  padding: 0;
-}
-
-.tipo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition);
-}
-
-.tipo:hover {
-  border-color: var(--ink);
-}
-
-/* La scelta attiva e' piena, come i filtri della vetrina: si distingue per
-   la forma e non solo per il colore. */
-.tipoScelto {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-/* Il pallino del radio non si vede, ma resta nel DOM e prende il focus:
-   l'anello va sulla pillola che lo contiene. */
-.tipoRadio {
-  position: absolute;
-  opacity: 0;
-  inline-size: 1px;
-  block-size: 1px;
-}
-
-.tipo:has(.tipoRadio:focus-visible) {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
 }

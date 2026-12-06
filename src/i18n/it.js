@@ -558,13 +558,10 @@ export default {
      sola candidatura (schedaCandidatura).
      --------------------------------------------------------------------- */
   candidaturePagina: {
-    apriPannello: 'Apri le candidature',
-    titolo: 'Candidature YET',
-    intro:
-      'Tutte le candidature mandate, non solo quelle in attesa: a chi hai già scritto, chi ti manca e come è finita. La coda delle richieste si svuota, questo elenco resta.',
+    titolo: 'Candidature',
+    intro: 'Chi si è candidato, a chi avete già scritto e com’è finita.',
     nienteEmail:
       'Qui non ci sono le email, e non è una dimenticanza: i profili non la contengono perché l’informativa promette che non finisca in vetrina, e senza un server non si può leggere quella di un altro. Si scrive su WhatsApp, che è il canale che la persona ha autorizzato mandando la candidatura.',
-    tornaAlPannello: 'Torna al pannello',
     spento: 'Firebase non è configurato, quindi non c’è niente da leggere.',
 
     erroreTitolo: 'Le candidature non si caricano',
@@ -575,43 +572,35 @@ export default {
     vuotoTitolo: 'Ancora nessuna candidatura',
     vuotoTesto: 'Quando qualcuno risponde alle domande di selezione, compare qui.',
 
-    numeriAria: 'I numeri delle candidature',
-    conteggi: {
-      totale: 'Totale',
+    gruppoBottone: 'Numeri del gruppo WhatsApp',
+    esportaBottone: 'Esporta CSV',
+
+    viste: {
+      aria: 'Quali candidature vedere',
       daScrivere: 'Da scrivere',
+      daDecidere: 'Da decidere',
       nelSito: 'Nel sito',
       esclusi: 'Esclusi',
-      u16: 'U16',
-      senzaLinkedin: 'Senza LinkedIn',
+      tutte: 'Tutte',
     },
-
     cerca: 'Cerca nome, telefono, città',
-    scrittoFiltro: {
-      aria: 'Filtra per scritto o no',
-      tutti: 'Scritto e non',
-      daScrivere: 'Da scrivere',
-      scritto: 'Scritto su WA',
-    },
+    altriFiltri: 'Età e LinkedIn',
     esito: {
-      aria: 'Filtra per esito',
-      tutti: 'Tutti gli esiti',
-      nonDeciso: 'Non ancora deciso',
       accettato: 'Nel sito',
       escluso: 'Esclusi',
     },
     fascia: {
       aria: 'Filtra per fascia d’età',
-      tutte: 'Tutte le fasce',
+      tutte: 'Tutte le età',
       u16: 'Sotto i 16',
       dentro: 'Dai 16 ai 23',
       over: 'Sopra i 23',
       ignota: 'Età non chiara',
     },
-    soloSenzaLinkedin: 'Senza LinkedIn',
-    filtra: 'Filtra',
+    soloSenzaLinkedin: 'Solo chi non ha LinkedIn',
     azzera: 'Azzera',
 
-    esporta: 'Esporta contatti CSV per esito finale:',
+    esporta: 'I contatti di chi è',
     scarica: 'Scarica CSV',
     csv: {
       nome: 'Nome',
@@ -621,20 +610,39 @@ export default {
       linkedin: 'LinkedIn',
     },
 
-    risultati: '{n} risultati',
-    unRisultato: '1 risultato',
-    nessunRisultato: 'Nessuna candidatura con questi filtri.',
+    risultati: '{n} candidature',
+    unRisultato: '1 candidatura',
+    nessunRisultato: 'Nessuna candidatura qui.',
+    cercaInTutte: 'Cerca in tutte',
 
+    colonne: {
+      persona: 'Persona',
+      progetto: 'Progetto',
+      arrivata: 'Arrivata',
+      whatsapp: 'WhatsApp',
+      esito: 'Esito',
+    },
     senzaNome: 'Senza nome',
+    anni: '{n} anni',
+    oggi: 'oggi',
+    ieri: 'ieri',
+    scrivi: 'Scrivi',
+    segnaScritto: 'Ho scritto a {nome}',
     daScrivere: 'Da scrivere',
-    scritto: 'Scritto su WA',
+    scritto: 'Scritto su WhatsApp',
+    daDecidere: 'Da decidere',
     senzaLinkedin: 'Senza LinkedIn',
     badge: {
       accettato: 'Nel sito',
       escluso: 'Escluso',
     },
     whatsapp: 'WhatsApp',
-    apri: 'Apri la scheda',
+
+    piede:
+      'Quando hai scritto a qualcuno spunta la casella: esce da «Da scrivere» e lo ritrovi in «Tutte».',
+    segnatoScritto: '{nome} segnato come scritto',
+    segnatoDaScrivere: '{nome} di nuovo da scrivere',
+    annulla: 'Annulla',
 
     scritturaRifiutata: 'Il database ha rifiutato la modifica.',
     operazioneFallita: 'Non è andata. Riprova.',
@@ -655,30 +663,42 @@ export default {
   },
 
   schedaCandidatura: {
-    tutte: 'Tutte le candidature',
     nonTrovata: 'Questa candidatura non c’è.',
+    navigazione: 'Le candidature',
+    posizione: '{n} di {tot}',
+    precedente: 'Candidatura precedente',
+    successiva: 'Candidatura successiva',
 
     fascia: {
       u16: 'sotto i {min}',
       dentro: 'fascia {min}-{max}',
       over: 'sopra i {max}',
     },
-    candidataIl: 'candidatura del {data}',
+    candidata: 'candidata {quando}',
+    oggi: 'oggi',
+    ieri: 'ieri',
+    il: 'il {data}',
+
+    profiloPubblico: 'Profilo pubblico',
+    profiloNota: 'quello che compare in vetrina, se entra nel sito',
+    senzaBio: 'Non ha ancora scritto niente di sé.',
+    risposteNota: 'le leggete solo voi',
 
     decisione: 'Decisione',
-    nelSito: 'Nel sito:',
-    si: 'sì',
-    noEscluso: 'no, escluso',
-    nonDeciso: 'non ancora deciso',
+    statoNonDecisa: 'Non ancora decisa',
+    statoNelSito: 'Nel sito',
+    statoEsclusa: 'Esclusa',
     ultimoContatto: 'Ultimo contatto:',
-    mai: '—',
+    mai: 'mai',
     conferma: {
-      accettato: 'Conferma Community Plus',
+      accettato: 'Metti nel sito',
       escluso: 'Escludi',
     },
     salvo: 'Salvo…',
     cosaFannoITasti:
-      'Conferma mette il profilo nel sito e manda la mail di conferma. Escludi lo toglie. Puoi cambiare idea quando vuoi.',
+      '«Metti nel sito» pubblica il profilo in vetrina e manda la mail di conferma. «Escludi» lo toglie. Puoi cambiare idea quando vuoi.',
+    scriviWa: 'Scrivi su WhatsApp',
+    senzaNumero: 'Nessun numero',
     mail: {
       'in-corso': 'Mando la mail di conferma…',
       mandata: 'Mail di conferma mandata.',
@@ -718,7 +738,7 @@ export default {
       motivazione: 'Cosa cerca in YET',
       chiE: 'Chi è',
     },
-    risposte: 'Risposte',
+    risposte: 'Risposte alle domande',
     consensi: 'Consensi — Privacy {privacy} · WhatsApp {whatsapp} · il {data}',
 
     scritturaRifiutata: 'Il database ha rifiutato la modifica.',
@@ -922,6 +942,7 @@ export default {
     organizzaTesto:
       'Se vivi a Palermo o a Udine puoi trovare gente della tua stessa città e contribuire a fare eventi proprio dove sei tu.',
     organizzaAzione: 'Scrivici',
+    alPannello: 'Aggiungi o modifica gli incontri dal pannello',
   },
 
   /* --- contatti ---------------------------------------------------------- */
@@ -1212,19 +1233,32 @@ export default {
     },
   },
 
+  /* ---------------------------------------------------------------------
+     IL GUSCIO DEL PANNELLO: la barra con le sezioni.
+     --------------------------------------------------------------------- */
+  pannello: {
+    nome: 'Pannello',
+    sezioni: 'Sezioni del pannello',
+    vaiAlSito: 'Vai al sito',
+    voci: {
+      candidature: 'Candidature',
+      notizie: 'Notizie',
+      eventi: 'Eventi e foto',
+      ospiti: 'Ospiti',
+      partner: 'Partner',
+      membri: 'Membri',
+    },
+    eventiLead: 'Gli incontri in arrivo, e le foto di quelli già fatti.',
+    spento: 'Firebase non è configurato: da qui non si legge e non si scrive niente.',
+  },
+
   /* --- area riservata: la redazione --------------------------------------
      La vedono solo gli organizzatori, ma è tradotta come il resto: uno
      organizzatore che legge il sito in inglese non deve trovarsi un pannello
      in un'altra lingua a metà del lavoro. */
   admin: {
-    eyebrow: 'Area riservata',
-    titolo: 'Redazione',
     lead:
       'Da qui si scrivono le notizie che compaiono sulla home. Le bozze restano visibili solo in questa pagina.',
-    notaAdmin1: 'Gli admin si impostano in',
-    notaAdmin2: 'e',
-    notaAdmin3:
-      'le regole sono la protezione vera. Il primo file decide solo chi vede questa pagina; senza la mail nella allowlist delle regole ogni scrittura viene rifiutata.',
     spento1: 'Firebase non è configurato: mancano le variabili',
     spento2: '. Copia',
     spento3: 'in',
@@ -1243,41 +1277,45 @@ export default {
       utenteAssente: 'Utente non disponibile: ricarica la pagina e accedi di nuovo.',
     },
 
+    scriviNotizia: 'Scrivi una notizia',
+    modificaNotizia: 'Modifica notizia',
+    chiudiEditor: 'Chiudi l’editor',
+    leadUna: '{n} notizia',
+    leadTante: '{n} notizie',
+    leadDove: '. Quelle pubblicate si vedono in home e nella pagina Eventi.',
+    pubblicataSi: 'Si vede sul sito. Spegnila e torna una bozza, visibile solo a voi.',
+    salvata: 'Salvata.',
+    eliminata: 'Notizia eliminata.',
+    nonSalvate:
+      'Ci sono modifiche non salvate: salva o annulla prima di aprire un’altra notizia.',
     nuovaNotizia: 'Nuova notizia',
     titoloCampo: 'Titolo',
     titoloObbligatorio: 'Il titolo è obbligatorio.',
-    corpo: 'Corpo',
+    corpo: 'Testo',
     corpoObbligatorio: 'Il corpo della notizia è obbligatorio.',
     corpoTroppoLungo: 'Il corpo supera i {max} caratteri: accorcialo di {troppi}.',
     corpoHint: 'Gli a-capo vengono rispettati. Niente HTML: il testo viene mostrato così com’è.',
-    allegati: 'Allegati',
+    allegati: 'Foto e link',
     pubblicata: 'Pubblicata',
     pubblicataHint: 'Se la lasci spenta la notizia resta una bozza, visibile solo qui.',
     salvaNotizia: 'Salva notizia',
     salvataggio: 'Salvataggio…',
-    svuota: 'Svuota',
     pubblicataOk: 'Notizia pubblicata: è già visibile sul sito.',
-    bozzaOk: 'Bozza salvata. Non si vede sul sito finché non la pubblichi da qui sotto.',
+    bozzaOk: 'Bozza salvata. Non si vede sul sito finché non accendi «Pubblicata».',
 
     tutteLeNotizie: 'Tutte le notizie',
-    unaNotizia: 'notizia',
-    tanteNotizie: 'notizie',
     diCuiBozze: ', di cui {n} in bozza',
     caricamentoLive: 'Caricamento delle notizie…',
     erroreLista: 'Non riesco a leggere le notizie',
     vuotoTitolo: 'Nessuna notizia, per ora',
     vuotoTesto:
-      'Scrivi la prima qui sopra: comparirà in questo elenco e, se pubblicata, sulla home.',
+      'Scrivi la prima con «Scrivi una notizia»: comparirà in questo elenco e, se pubblicata, sulla home.',
     senzaTitolo: '(senza titolo)',
     bozza: 'Bozza',
     autoreSconosciuto: 'autore sconosciuto',
     inPubblicazione: 'in pubblicazione…',
     salva: 'Salva',
     annulla: 'Annulla',
-    pubblico: 'Pubblico…',
-    nascondo: 'Nascondo…',
-    nascondi: 'Nascondi',
-    pubblica: 'Pubblica',
     modifica: 'Modifica',
     confermaEliminazione: 'Confermi l’eliminazione di “{titolo}”?',
     sicuro: 'Sicuro?',

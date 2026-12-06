@@ -1,428 +1,559 @@
 /* =========================================================================
-   LA SCHEDA DI UNA CANDIDATURA
+   LA SCHEDA DI UNA CANDIDATURA, come "Candidatura — computer" e
+   "Candidatura — telefono" nel file Figma.
 
-   Quattro riquadri in colonna: decisione, appunti, punteggio, risposte. In
-   quest'ordine e non in quello della lettura, perche' la pagina si apre
-   avendo gia' deciso di decidere: i tasti stanno in alto, dove arriva il
-   pollice, e le risposte sotto, dove si scorre.
+   Larga: due colonne. A sinistra quello che ha scritto la persona (profilo e
+   risposte), a destra quello che decidete voi (decisione, WhatsApp, note),
+   in una colonna da 360px.
 
-   I colori degli esiti vengono dai token --esito-* del tema: le stesse tre
-   parole devono avere lo stesso colore qui e nell'elenco.
+   Stretta (telefono, e il pannello a 1024px): una colonna sola, WhatsApp in
+   cima, e i due tasti della decisione in una barra ferma in basso. Lo
+   decide la larghezza della pagina, non dello schermo: vedi container.
    ========================================================================= */
 
-/* L'ancora di scorrimento spenta: quando i dati arrivano questa pagina
-   passa da uno scheletro corto a venti schede, e il browser, vedendo
-   comparire roba sopra, sposterebbe lo scorrimento per tenere fermo quello
-   che credeva stessi guardando. Li' sopra pero' non c'era niente da tenere
-   fermo: stava caricando. */
 .pagina {
-  overflow-anchor: none;
-  padding-block: var(--space-9) var(--space-10);
-  max-inline-size: 48rem;
+  container: scheda / inline-size;
+  overflow-anchor: none; /* vedi Candidature.module.css */
 }
 
-.ritorno {
-  margin: 0 0 var(--space-5);
+.nota {
+  max-inline-size: 40rem;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--todo-soft);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }
 
-.link {
-  color: var(--coral-text);
-  font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.scheletro {
+  display: grid;
+  gap: var(--space-4);
 }
 
-.ritorno .link {
+/* --- in cima: indietro, e la coda --------------------------------------- */
+
+.navigazione {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.indietro {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
-  color: var(--muted);
-  font-size: var(--step--1);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
-.ritorno .link:hover {
+.indietro:hover {
   color: var(--ink);
 }
 
-.link:focus-visible,
-.decide:focus-visible,
-.secondario:focus-visible,
-.salva:focus-visible,
-.whatsapp:focus-visible,
-.contatto:focus-visible,
-.textarea:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.coda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.testa {
-  margin-block-end: var(--space-6);
+.codaTesto {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.tondo {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border: var(--border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--ink);
+  transition: border-color var(--transition-fast);
+}
+
+a.tondo:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tondoSpento {
+  opacity: 0.4;
+}
+
+@media (pointer: coarse) {
+  .tondo {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+/* --- la testata: chi e' -------------------------------------------------- */
+
+.testata {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-end: var(--space-5);
+}
+
+.avatar {
+  flex: none;
+}
+
+.testataTesto {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.nomeRiga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 
 .titolo {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step-4);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-display);
-  line-height: var(--lh-heading);
-}
-
-.etichette {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 0 0 var(--space-2);
-}
-
-.badge {
-  padding: 0.15rem var(--space-2);
-  border-radius: var(--radius-pill);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  line-height: 1.6;
-}
-
-/* La proposta del punteggio, nei suoi tre toni. "Da accettare" non e' verde
-   pieno di proposito: non e' una decisione, e' una somma di quattro spunte. */
-.proposta_accettato {
-  background-color: var(--esito-plus-soft);
-  color: var(--esito-plus);
-}
-
-.proposta_valutare {
-  background-color: var(--esito-attesa-soft);
-  color: var(--esito-attesa);
-}
-
-.proposta_eventi {
-  background-color: var(--esito-event-soft);
-  color: var(--esito-event);
-}
-
-.badge_stato {
-  background-color: var(--surface-sunken);
-  color: var(--muted);
-}
-
-.meta {
-  margin: 0 0 var(--space-4);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
-}
-
-.contatti {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 0;
-}
-
-.whatsapp {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border-radius: var(--radius);
-  background-color: var(--whatsapp);
-  color: #ffffff;
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-}
-
-.contatto {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--ink);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-}
-
-/* --- i riquadri ------------------------------------------------------- */
-.scheda {
-  margin-block-end: var(--space-5);
-  padding: var(--space-5);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-}
-
-.schedaTitolo {
-  margin: 0 0 var(--space-3);
-  font-size: var(--step-2);
+  font-size: var(--text-heading-m);
   font-weight: var(--weight-bold);
+  line-height: 1.15;
   letter-spacing: var(--ls-heading);
 }
 
-.schedaRiga {
-  margin: 0 0 var(--space-4);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
-  color: var(--muted);
-  text-wrap: pretty;
+.meta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
 }
 
-.schedaRiga strong {
-  color: var(--ink);
+.badge {
+  composes: ui-etichetta from global;
 }
 
-.bottoni {
+.badgeOk {
+  composes: ui-etichetta ui-tono-ok from global;
+}
+
+.badgeTodo {
+  composes: ui-etichetta ui-tono-todo from global;
+}
+
+.badgeU16 {
+  composes: ui-etichetta ui-tono-u16 from global;
+}
+
+@container scheda (min-width: 40rem) {
+  .testata {
+    gap: 20px;
+    margin-block-end: 28px;
+  }
+
+  .titolo {
+    font-size: var(--text-heading-l);
+  }
+
+  .meta {
+    font-size: var(--text-ui-m);
+  }
+}
+
+/* --- le colonne ---------------------------------------------------------- */
+
+/* Stretta: una colonna sola. I due contenitori si sciolgono (display:
+   contents) e le schede si mettono in fila nell'ordine del telefono:
+   WhatsApp prima di tutto, perche' e' il primo gesto; la decisione per
+   ultima, perche' i suoi tasti stanno gia' nella barra in basso. */
+.colonne {
   display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  flex-wrap: wrap;
-  margin-block-end: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.decide {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border: 0;
-  border-radius: var(--radius);
-  color: #ffffff;
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
+.sinistra,
+.destra {
+  display: contents;
 }
 
-.decide_accettato {
-  background-color: var(--esito-plus);
+.contatto {
+  order: 1;
 }
 
-.decide_eventi {
-  background-color: var(--esito-event);
+.profilo {
+  order: 2;
 }
 
-.decide_escluso {
-  background-color: var(--ink);
-  color: var(--bg);
+.risposte {
+  order: 3;
 }
 
-/* Il bottone dell'esito gia' scelto resta a schermo ma spento: toglierlo
-   farebbe ballare la fila di tasti a ogni clic, e non si capirebbe piu'
-   quale delle tre e' la decisione presa. */
-.decide:disabled {
-  opacity: 0.45;
-  cursor: default;
+.consensi {
+  order: 4;
 }
 
-.secondario {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
+.note {
+  order: 5;
 }
 
-.spunta {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-block-size: 2.75rem;
-  font-size: var(--step--1);
+.decisione {
+  order: 6;
 }
 
-.spunta input {
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
-  accent-color: var(--coral);
+/* Larga: le due colonne della tavola, 360px a destra, ognuna nel suo
+   ordine (quello del codice: decisione, WhatsApp, note). */
+@container scheda (min-width: 56rem) {
+  .contatto,
+  .profilo,
+  .risposte,
+  .consensi,
+  .note,
+  .decisione {
+    order: 0;
+  }
+
+  .colonne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .sinistra {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .destra {
+    display: grid;
+    gap: var(--space-4);
+  }
 }
 
-.textarea {
-  inline-size: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step-0);
-  line-height: var(--lh-base);
-  resize: vertical;
-}
+/* --- le schede ----------------------------------------------------------- */
 
-/* Che le note le possa leggere anche la persona non e' un dettaglio tecnico:
-   sta sotto al campo, dove si guarda mentre si scrive. */
-.avviso {
-  margin: var(--space-2) 0 var(--space-3);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
-  text-wrap: pretty;
-}
-
-.salva {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-5);
-  border: 0;
-  border-radius: var(--radius);
-  background-color: var(--ink);
-  color: var(--bg);
-  font: inherit;
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.salvate {
-  margin-inline-start: var(--space-3);
-  color: var(--ok);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-}
-
-.spiega {
-  margin: 0 0 var(--space-3);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
-  text-wrap: pretty;
-}
-
-/* --- i criteri -------------------------------------------------------- */
-.criteri {
+.scheda {
+  composes: ui-scheda from global;
   display: grid;
-  gap: var(--space-2);
+  align-content: start;
+  gap: 14px;
+  padding: 20px;
+}
+
+@container scheda (min-width: 56rem) {
+  .sinistra .scheda {
+    gap: var(--space-5);
+    padding: 28px;
+  }
+
+  .destra .scheda {
+    padding: var(--space-5);
+  }
+}
+
+.schedaTesta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+/* Le etichette delle schede: Label, maiuscolo, come sulla tavola. Il
+   maiuscolo lo fa il CSS: nel catalogo le parole restano normali, e uno
+   screen reader non le compita lettera per lettera. */
+.occhiello {
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1.33;
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+
+.occhielloNota {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
+}
+
+/* Il profilo pubblico. */
+
+.bio {
+  max-inline-size: 42rem;
+  color: var(--ink);
+  font-size: var(--text-body-s);
+  line-height: 1.6;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+@container scheda (min-width: 56rem) {
+  .bio {
+    font-size: var(--text-body-m);
+  }
+}
+
+.vuoto {
+  color: var(--ink-3);
+  font-size: var(--text-body-s);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.criterioSi,
-.criterioNo {
-  display: flex;
+.socialLink,
+.socialAssente {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-2);
-  align-items: baseline;
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+  min-block-size: 44px;
+  font-size: var(--text-ui-s);
 }
 
-.criterioSi {
+.socialLink {
   color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
 }
 
-.criterioNo {
-  color: var(--muted);
+.socialLink:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
 }
 
-/* Il segno e non solo il colore: chi non distingue il verde dal grigio deve
-   comunque poter dire quali criteri sono scattati. */
-.segno {
-  inline-size: 1rem;
-  font-weight: var(--weight-bold);
-  text-align: center;
+.socialAssente {
+  color: var(--ink-3);
 }
 
-.criterioSi .segno {
-  color: var(--esito-plus);
-}
+/* Le risposte: domanda a sinistra, risposta a destra, una riga ciascuna.
+   Sul telefono la domanda va sopra. */
 
-/* --- le risposte ------------------------------------------------------ */
 .elenco {
-  display: grid;
-  gap: var(--space-3);
   margin: 0;
 }
 
 .riga {
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
+  padding-block: 10px;
+}
+
+.riga + .riga {
+  border-block-start: var(--border);
+}
+
+.riga:first-child {
+  padding-block-start: 0;
+}
+
+.riga:last-child {
+  padding-block-end: 0;
 }
 
 .domanda {
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
 }
 
 .risposta {
   margin: 0;
-  font-size: var(--step-0);
-  line-height: var(--lh-base);
+  color: var(--ink);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
+  white-space: pre-line;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--coral-ink);
+}
+
+@container scheda (min-width: 40rem) {
+  .riga {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: 14px;
+  }
 }
 
 .consensi {
-  margin: var(--space-5) 0 0;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--line-soft);
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }
 
-.nota {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--coral);
-  border-radius: var(--radius);
-  background-color: var(--coral-soft);
-  color: var(--ink);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+/* La decisione. */
+
+.statoDecisione {
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.spiega {
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
+}
+
+.bottoniScheda {
+  display: none;
+}
+
+@container scheda (min-width: 56rem) {
+  .bottoniScheda {
+    display: grid;
+    gap: 10px;
+  }
+}
+
+.mettiNelSito {
+  composes: ui-bottone ui-primario from global;
+}
+
+.escludi {
+  composes: ui-bottone ui-secondario from global;
+}
+
+.mail {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
+}
+
+.mailOk {
+  color: var(--ok);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
 }
 
 .errore {
-  margin: var(--space-2) 0 0;
-  color: var(--danger);
-  font-size: var(--step--1);
+  composes: ui-errore from global;
 }
 
-/* --- i criteri come nelle foto: segno, nome, punto, spiegazione -------- */
-.criterioNome {
+/* WhatsApp. */
+
+.numero {
+  font-size: var(--text-heading-s);
   font-weight: var(--weight-bold);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
-.criterioPunto {
-  color: var(--muted);
-  font-size: var(--step--1);
+.scriviWa {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
+  justify-self: start;
 }
 
-/* La spiegazione va a capo sotto il nome: su un telefono "Vuole diventare
-   founder, e' gia' founder o lavora in una startup" non ci sta accanto. */
-.criterioTesto {
-  display: block;
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+/* Nella colonna di destra, a tutta larghezza come i tasti della decisione. */
+@container scheda (min-width: 56rem) {
+  .scriviWa {
+    justify-self: stretch;
+  }
 }
 
-/* Il rosso del segno mancante. Non e' un errore ed e' per questo che non usa
-   --danger: e' un criterio che non e' scattato, non qualcosa che e' andato
-   storto. */
-.criterioNo .segno {
-  color: var(--segno-no);
+.spunta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  color: var(--ink);
+  font-size: var(--text-ui-m);
+  cursor: pointer;
 }
 
-/* L'esito accanto al nome: verde se e' nel sito, grigio se e' fuori. */
-.esito_accettato {
-  background-color: var(--esito-plus-soft);
-  color: var(--esito-plus);
+.casella {
+  composes: ui-casella from global;
 }
 
-.esito_escluso {
-  background-color: var(--line-soft);
-  color: var(--muted);
+.ultimo {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
 }
 
-/* La mail di conferma e' partita: verde, perche' e' l'unica di queste righe
-   che dice "fatto" e non "attenzione". */
-.mailOk {
-  margin: 0 0 var(--space-3);
+/* Le note. */
+
+.campo {
+  composes: ui-campo from global;
+}
+
+.area {
+  composes: ui-input from global;
+}
+
+.aiuto {
+  composes: ui-aiuto from global;
+}
+
+.azioniNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.salvaNote {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+}
+
+.salvate {
   color: var(--ok);
-  font-size: var(--step--1);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
+}
+
+.salvate:empty {
+  display: none;
+}
+
+/* --- la barra ferma in basso (solo stretta) ------------------------------ */
+
+/* Ferma in fondo allo schermo finche' si legge la scheda, e a fine pagina
+   si posa dopo l'ultima scheda. Va da bordo a bordo: i margini negativi
+   recuperano il respiro della colonna. */
+.barraFissa {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: var(--space-5) calc(-1 * var(--pannello-pad-x, var(--container-pad)))
+    calc(-1 * var(--pannello-pad-fondo, 0px));
+  padding: 12px var(--pannello-pad-x, var(--container-pad)) max(16px, env(safe-area-inset-bottom));
+  border-block-start: var(--border);
+  background-color: var(--surface);
+  box-shadow: 0 -8px 24px -12px rgba(20, 18, 15, 0.16);
+}
+
+.barraFissa > button {
+  padding-inline: var(--space-3);
+}
+
+@container scheda (min-width: 56rem) {
+  .barraFissa {
+    display: none;
+  }
 }

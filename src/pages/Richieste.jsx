@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 
+import Icona from '../components/Icona.jsx'
 import PendingRequests from '../components/PendingRequests.jsx'
+import TestataPannello from '../components/TestataPannello.jsx'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
 
@@ -30,15 +32,15 @@ export default function Richieste() {
   const { t } = useI18n()
 
   return (
-    <main className={`${s.pagina} container`}>
-      <p className={s.ritorno}>
-        <Link className={s.link} to="/admin">
-          {t('richiestePagina.tornaAlPannello')}
+    <div className={s.pagina}>
+      <nav className={s.navigazione} aria-label={t('schedaCandidatura.navigazione')}>
+        <Link className={s.indietro} to="/admin/candidature">
+          <Icona nome="freccia-sx" size={18} />
+          {t('pannello.voci.candidature')}
         </Link>
-      </p>
+      </nav>
 
-      <h1 className={s.titolo}>{t('richiestePagina.titolo')}</h1>
-      <p className={s.intro}>{t('richiestePagina.intro')}</p>
+      <TestataPannello titolo={t('richiestePagina.titolo')} lead={t('richiestePagina.intro')} />
 
       {/* Niente mail automatiche senza un server: detto qui e non nascosto nel
           README, perche' chi apre questa pagina e' esattamente la persona che
@@ -50,6 +52,6 @@ export default function Richieste() {
       ) : (
         <p className={s.nota}>{t('richiestePagina.spento')}</p>
       )}
-    </main>
+    </div>
   )
 }

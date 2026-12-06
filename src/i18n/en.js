@@ -505,13 +505,10 @@ export default {
   },
 
   candidaturePagina: {
-    apriPannello: 'Open applications',
-    titolo: 'YET applications',
-    intro:
-      'Every application sent, not just the ones waiting: who you have already written to, who is left, and how it ended. The requests queue empties itself, this list stays.',
+    titolo: 'Applications',
+    intro: 'Who applied, who you have already written to, and how it ended.',
     nienteEmail:
       'There are no email addresses here, and that is on purpose: profiles do not store one, because the privacy notice promises it never goes public, and without a server you cannot read someone else’s. You write on WhatsApp, the channel the person agreed to when they applied.',
-    tornaAlPannello: 'Back to the panel',
     spento: 'Firebase is not configured, so there is nothing to read.',
 
     erroreTitolo: 'The applications are not loading',
@@ -522,43 +519,35 @@ export default {
     vuotoTitolo: 'No applications yet',
     vuotoTesto: 'When someone answers the selection questions, they show up here.',
 
-    numeriAria: 'Application numbers',
-    conteggi: {
-      totale: 'Total',
+    gruppoBottone: 'WhatsApp group numbers',
+    esportaBottone: 'Export CSV',
+
+    viste: {
+      aria: 'Which applications to show',
       daScrivere: 'To write',
+      daDecidere: 'To decide',
       nelSito: 'On the site',
       esclusi: 'Turned down',
-      u16: 'U16',
-      senzaLinkedin: 'No LinkedIn',
+      tutte: 'All',
     },
-
     cerca: 'Search name, phone, city',
-    scrittoFiltro: {
-      aria: 'Filter by written or not',
-      tutti: 'Written or not',
-      daScrivere: 'To write',
-      scritto: 'Written on WA',
-    },
+    altriFiltri: 'Age and LinkedIn',
     esito: {
-      aria: 'Filter by outcome',
-      tutti: 'All outcomes',
-      nonDeciso: 'Not decided yet',
       accettato: 'On the site',
       escluso: 'Turned down',
     },
     fascia: {
       aria: 'Filter by age band',
-      tutte: 'All age bands',
+      tutte: 'All ages',
       u16: 'Under 16',
       dentro: '16 to 23',
       over: 'Over 23',
       ignota: 'Age unclear',
     },
-    soloSenzaLinkedin: 'No LinkedIn',
-    filtra: 'Filter',
+    soloSenzaLinkedin: 'Only people without LinkedIn',
     azzera: 'Reset',
 
-    esporta: 'Export contacts as CSV by final outcome:',
+    esporta: 'Contacts of people who are',
     scarica: 'Download CSV',
     csv: {
       nome: 'Name',
@@ -568,20 +557,39 @@ export default {
       linkedin: 'LinkedIn',
     },
 
-    risultati: '{n} results',
-    unRisultato: '1 result',
-    nessunRisultato: 'No application matches these filters.',
+    risultati: '{n} applications',
+    unRisultato: '1 application',
+    nessunRisultato: 'No applications here.',
+    cercaInTutte: 'Search all of them',
 
+    colonne: {
+      persona: 'Person',
+      progetto: 'Project',
+      arrivata: 'Arrived',
+      whatsapp: 'WhatsApp',
+      esito: 'Outcome',
+    },
     senzaNome: 'No name',
+    anni: '{n} years old',
+    oggi: 'today',
+    ieri: 'yesterday',
+    scrivi: 'Write',
+    segnaScritto: 'I wrote to {nome}',
     daScrivere: 'To write',
-    scritto: 'Written on WA',
+    scritto: 'Written on WhatsApp',
+    daDecidere: 'To decide',
     senzaLinkedin: 'No LinkedIn',
     badge: {
       accettato: 'On the site',
       escluso: 'Turned down',
     },
     whatsapp: 'WhatsApp',
-    apri: 'Open the file',
+
+    piede:
+      'When you have written to someone, tick the box: they leave «To write» and you find them in «All».',
+    segnatoScritto: '{nome} marked as written',
+    segnatoDaScrivere: '{nome} back to write',
+    annulla: 'Undo',
 
     scritturaRifiutata: 'The database refused the change.',
     operazioneFallita: 'That did not work. Try again.',
@@ -602,30 +610,42 @@ export default {
   },
 
   schedaCandidatura: {
-    tutte: 'All applications',
     nonTrovata: 'This application does not exist.',
+    navigazione: 'Applications',
+    posizione: '{n} of {tot}',
+    precedente: 'Previous application',
+    successiva: 'Next application',
 
     fascia: {
       u16: 'under {min}',
       dentro: 'band {min}-{max}',
       over: 'over {max}',
     },
-    candidataIl: 'applied on {data}',
+    candidata: 'applied {quando}',
+    oggi: 'today',
+    ieri: 'yesterday',
+    il: 'on {data}',
+
+    profiloPubblico: 'Public profile',
+    profiloNota: 'what shows in the showcase, if they get on the site',
+    senzaBio: 'They have not written anything about themselves yet.',
+    risposteNota: 'only you can read these',
 
     decisione: 'Decision',
-    nelSito: 'On the site:',
-    si: 'yes',
-    noEscluso: 'no, turned down',
-    nonDeciso: 'not decided yet',
+    statoNonDecisa: 'Not decided yet',
+    statoNelSito: 'On the site',
+    statoEsclusa: 'Turned down',
     ultimoContatto: 'Last contact:',
-    mai: '—',
+    mai: 'never',
     conferma: {
-      accettato: 'Confirm Community Plus',
+      accettato: 'Put on the site',
       escluso: 'Turn down',
     },
     salvo: 'Saving…',
     cosaFannoITasti:
-      'Confirm puts the profile on the site and sends the confirmation email. Turn down takes it off. You can change your mind whenever you like.',
+      '«Put on the site» publishes the profile in the showcase and sends the confirmation email. «Turn down» takes it off. You can change your mind whenever you like.',
+    scriviWa: 'Write on WhatsApp',
+    senzaNumero: 'No number',
     mail: {
       'in-corso': 'Sending the confirmation email…',
       mandata: 'Confirmation email sent.',
@@ -660,7 +680,7 @@ export default {
       motivazione: 'What they want from YET',
       chiE: 'About them',
     },
-    risposte: 'Answers',
+    risposte: 'Answers to the questions',
     consensi: 'Consents — Privacy {privacy} · WhatsApp {whatsapp} · on {data}',
 
     scritturaRifiutata: 'The database refused the change.',
@@ -851,6 +871,7 @@ export default {
     organizzaTesto:
       'If you live in Palermo or in Udine you can find people from your own city and help run events right where you are.',
     organizzaAzione: 'Write to us',
+    alPannello: 'Add or edit meetups from the admin',
   },
 
   /* --- contact ----------------------------------------------------------- */
@@ -1121,16 +1142,29 @@ export default {
     },
   },
 
+  /* ---------------------------------------------------------------------
+     THE ADMIN SHELL: the bar with the sections.
+     --------------------------------------------------------------------- */
+  pannello: {
+    nome: 'Admin',
+    sezioni: 'Admin sections',
+    vaiAlSito: 'Go to the site',
+    voci: {
+      candidature: 'Applications',
+      notizie: 'News',
+      eventi: 'Events and photos',
+      ospiti: 'Guests',
+      partner: 'Partners',
+      membri: 'Members',
+    },
+    eventiLead: 'The meetups coming up, and the photos of the ones already done.',
+    spento: 'Firebase is not configured: nothing can be read or written from here.',
+  },
+
   /* --- restricted area: the newsroom -------------------------------------- */
   admin: {
-    eyebrow: 'Restricted area',
-    titolo: 'Newsroom',
     lead:
       'This is where the news that shows on the home page gets written. Drafts stay visible only on this page.',
-    notaAdmin1: 'Administrators are set in',
-    notaAdmin2: 'and',
-    notaAdmin3:
-      'the rules are the real protection. The first file only decides who sees this page; without the address in the rules allowlist every write is refused.',
     spento1: 'Firebase is not configured: the',
     spento2: 'variables are missing. Copy',
     spento3: 'to',
@@ -1147,41 +1181,44 @@ export default {
       utenteAssente: 'User not available: reload the page and sign in again.',
     },
 
+    scriviNotizia: 'Write a news item',
+    modificaNotizia: 'Edit news item',
+    chiudiEditor: 'Close the editor',
+    leadUna: '{n} news item',
+    leadTante: '{n} news items',
+    leadDove: '. Published ones show on the home page and on the Events page.',
+    pubblicataSi: 'It shows on the site. Turn it off and it goes back to a draft, visible only to you.',
+    salvata: 'Saved.',
+    eliminata: 'News item deleted.',
+    nonSalvate: 'There are unsaved changes: save or cancel before opening another news item.',
     nuovaNotizia: 'New news item',
     titoloCampo: 'Title',
     titoloObbligatorio: 'The title is required.',
-    corpo: 'Body',
+    corpo: 'Text',
     corpoObbligatorio: 'The body of the news item is required.',
     corpoTroppoLungo: 'The body is over {max} characters: shorten it by {troppi}.',
     corpoHint: 'Line breaks are kept. No HTML: the text is shown exactly as it is.',
-    allegati: 'Attachments',
+    allegati: 'Photos and links',
     pubblicata: 'Published',
     pubblicataHint: 'If you leave it off the item stays a draft, visible only here.',
     salvaNotizia: 'Save the news item',
     salvataggio: 'Saving…',
-    svuota: 'Clear',
     pubblicataOk: 'News item published: it is already visible on the site.',
-    bozzaOk: 'Draft saved. It does not show on the site until you publish it from below.',
+    bozzaOk: 'Draft saved. It does not show on the site until you turn on «Published».',
 
     tutteLeNotizie: 'All the news',
-    unaNotizia: 'item',
-    tanteNotizie: 'items',
     diCuiBozze: ', {n} of them drafts',
     caricamentoLive: 'Loading the news…',
     erroreLista: 'I cannot read the news',
     vuotoTitolo: 'No news yet',
     vuotoTesto:
-      'Write the first one above: it will show up in this list and, once published, on the home page.',
+      'Write the first one with «Write a news item»: it will show up in this list and, once published, on the home page.',
     senzaTitolo: '(untitled)',
     bozza: 'Draft',
     autoreSconosciuto: 'unknown author',
     inPubblicazione: 'publishing…',
     salva: 'Save',
     annulla: 'Cancel',
-    pubblico: 'Publishing…',
-    nascondo: 'Hiding…',
-    nascondi: 'Hide',
-    pubblica: 'Publish',
     modifica: 'Edit',
     confermaEliminazione: 'Confirm the deletion of “{titolo}”?',
     sicuro: 'Sure?',

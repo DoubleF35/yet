@@ -1,221 +1,152 @@
+/* =========================================================================
+   FOTO E LINK DI UNA NOTIZIA, nell'editor del pannello.
+
+   Quelli gia' aggiunti in fila, con la miniatura; sotto, l'indirizzo da
+   incollare e il bottone per caricare un file dal dispositivo.
+   ========================================================================= */
+
 .wrap {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-4);
 }
 
 .hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
-  max-inline-size: var(--measure);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
 }
 
-/* --- elenco degli allegati già aggiunti ---------------------------------- */
+/* --- quelli gia' aggiunti ------------------------------------------------ */
 
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .item {
   display: flex;
+  flex-wrap: wrap; /* sullo stretto i comandi vanno sotto */
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-2) var(--space-3);
+  padding: 10px;
   border: var(--border);
+  border-radius: var(--radius-md);
   background-color: var(--surface);
-  /* Su schermo stretto i comandi vanno sotto invece di stringere il testo
-     fino a renderlo illeggibile. */
-  flex-wrap: wrap;
 }
 
 .thumb,
 .thumbFallback {
-  inline-size: 44px;
-  block-size: 44px;
-  flex: 0 0 auto;
-  border: var(--border);
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: var(--radius-sm);
+  background-color: var(--sunken);
   object-fit: cover;
-  background-color: var(--surface-sunken);
 }
 
-/* Un quadrato coral tiene la colonna allineata quando l'allegato è un link e
-   non c'è nessuna anteprima da mostrare. */
+/* Un link non ha anteprima: al suo posto il fondo incavato con il segno del
+   link, che tiene la colonna allineata. */
 .thumbFallback {
-  background-color: var(--coral-soft);
-  border: var(--border-coral);
+  background: var(--sunken)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f574e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1'/%3E%3C/svg%3E")
+    no-repeat center / 20px;
 }
 
 .info {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  flex: 1 1 10rem;
   gap: 2px;
-  /* min-width: 0 è quel che permette al testo di troncare invece di allargare
-     la riga oltre il contenitore. */
-  min-inline-size: 0;
-  flex: 1 1 12rem;
+  min-inline-size: 0; /* il testo si taglia invece di allargare la riga */
 }
 
 .label {
+  color: var(--ink);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  font-size: var(--step-0);
   overflow-wrap: anywhere;
 }
 
+/* L'URL intero non serve a nessuno in un elenco: una riga sola, tagliata. */
 .url {
-  font-size: var(--step--1);
-  color: var(--muted);
-  /* L'URL intero non serve a nessuno in un elenco: una riga sola, tagliata. */
-  white-space: nowrap;
   overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--text-label);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .itemActions {
   display: flex;
-  gap: var(--space-2);
   flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
 .small {
-  min-block-size: 44px;
-  padding-inline: var(--space-3);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-  background: none;
-  border: var(--border);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition),
-    border-color var(--transition);
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  padding-inline: var(--space-2);
+  font-size: var(--text-ui-s);
 }
 
-.small:hover:not(:disabled) {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.small:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.remove {
+  color: var(--coral-ink);
 }
 
 .remove:hover:not(:disabled) {
-  background-color: var(--danger);
-  border-color: var(--danger);
-  color: var(--bg);
+  color: var(--ink);
 }
 
-.small:disabled {
-  opacity: 0.55;
-}
+/* --- aggiungere un indirizzo --------------------------------------------- */
 
-/* --- form di aggiunta ----------------------------------------------------- */
-
+/* Due colonne solo se ognuna ha almeno 14rem: nell'editor da 480px stanno
+   una sotto l'altra, invece di stringere «Come si chiama (facoltativo)» su
+   due righe e disallineare le etichette. «Aggiungi» va sempre sotto. */
 .form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
   gap: var(--space-3);
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  /* L'indirizzo cresce, l'etichetta resta più stretta: sono le proporzioni
-     con cui vengono davvero riempiti. */
-  flex: 1 1 16rem;
+  display: grid;
+  gap: 6px;
   min-inline-size: 0;
 }
 
-.field:nth-child(2) {
-  flex: 1 1 10rem;
-}
-
 .fieldLabel {
-  font-size: var(--step--1);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .optional {
-  text-transform: none;
-  letter-spacing: normal;
+  color: var(--ink-3);
   font-weight: var(--weight-regular);
 }
 
 .input {
-  inline-size: 100%;
+  composes: ui-input from global;
   min-block-size: 44px;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  font-size: var(--step-0);
-  color: var(--ink);
-  background-color: var(--bg);
-  border: var(--border-strong);
-  border-radius: var(--radius);
-}
-
-.input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.input:disabled {
-  opacity: 0.55;
+  padding-block: 10px;
 }
 
 .add {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  grid-column: 1 / -1;
+  justify-self: start;
   min-block-size: 44px;
-  padding-inline: var(--space-5);
-  font: inherit;
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  color: var(--bg);
-  background-color: var(--ink);
-  border: 2px solid var(--ink);
-  cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.add:hover:not(:disabled) {
-  background-color: var(--coral-dark);
-  border-color: var(--coral-dark);
-}
-
-.add:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
-}
-
-.add:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .error {
-  margin: 0;
-  padding: var(--space-3);
-  border: 2px solid var(--danger);
-  background-color: var(--danger-soft);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  composes: ui-errore from global;
 }
 
 .full {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
 }
 
 /* =========================================================================
@@ -226,15 +157,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: var(--border);
+  gap: var(--space-2) var(--space-3);
 }
 
-/* L'input[type=file] nativo non si può impaginare in modo decente e ha un
+/* L'input[type=file] nativo non si puo' impaginare in modo decente e ha un
    testo diverso in ogni browser. Lo si nasconde e si usa la <label> come
-   bottone: essendo una label, il clic arriva comunque all'input e la tastiera
-   continua a funzionare senza tabIndex inventati. */
+   bottone: essendo una label, il clic arriva comunque all'input e la
+   tastiera continua a funzionare senza tabIndex inventati. */
 .fileLabel {
   display: inline-flex;
   cursor: pointer;
@@ -244,36 +173,50 @@
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
+  border: 0;
   clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
 
+/* Il riquadro tratteggiato col +, come sulla tavola: e' il posto dove la
+   prossima foto andra' a finire. */
 .fileButton {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-block-size: 44px;
-  padding-inline: var(--space-5);
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
+  padding-inline: var(--space-4);
+  border: 1px dashed var(--line-field);
+  border-radius: var(--radius-md);
   color: var(--ink);
-  border: var(--border-strong);
-  transition: background-color var(--transition), color var(--transition);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.fileButton::before {
+  content: '+';
+  color: var(--ink-2);
+  font-size: 1.25em;
+  font-weight: var(--weight-regular);
+  line-height: 1;
 }
 
 .fileLabel:hover .fileButton {
-  background-color: var(--ink);
-  color: var(--bg);
+  border-color: var(--ink);
+  background-color: var(--surface);
 }
 
-/* L'input è nascosto, quindi il focus va mostrato sul bottone finto:
-   senza questa riga chi naviga da tastiera non vede dove si trova. */
+/* L'input e' nascosto, quindi il fuoco va mostrato sul bottone finto: senza
+   questa regola chi naviga da tastiera non vede dove si trova. */
 .file:focus-visible + .fileButton {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: 2px;
 }
 
 .file:disabled + .fileButton {
@@ -282,20 +225,24 @@
 }
 
 .uploadHint {
-  font-size: var(--step--1);
-  color: var(--muted);
+  flex: 1 1 14rem;
+  color: var(--ink-3);
+  font-size: var(--text-label);
+  line-height: 1.45;
 }
 
 .progress {
+  appearance: none;
   inline-size: 100%;
   block-size: 6px;
-  appearance: none;
-  border: var(--border);
-  background-color: var(--surface-sunken);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--sunken);
+  overflow: hidden;
 }
 
 .progress::-webkit-progress-bar {
-  background-color: var(--surface-sunken);
+  background-color: var(--sunken);
 }
 
 .progress::-webkit-progress-value {
@@ -307,14 +254,13 @@
 }
 
 .uploadOff {
-  margin: 0;
+  max-inline-size: 40rem;
   padding: var(--space-4);
-  border: var(--border);
-  border-left: 4px solid var(--coral);
-  background-color: var(--surface-sunken);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
-  max-inline-size: var(--measure);
+  border-radius: var(--radius);
+  background-color: var(--sunken);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }
 
 .uploadOff code {

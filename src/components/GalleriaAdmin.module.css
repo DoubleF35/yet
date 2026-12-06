@@ -1,232 +1,302 @@
 /* =========================================================================
-   LE FOTO DELLE SERATE, DENTRO /admin
+   LE FOTO DELLE SERATE, nella pagina «Eventi e foto» del pannello: una
+   scheda come quella degli incontri, una riga per serata gia' fatta. Si apre
+   la serata e sotto compaiono le sue foto, nell'ordine in cui si vedranno.
    ========================================================================= */
 
-.sezione { margin-block-start: var(--space-10); }
+.sezione {
+  composes: ui-scheda from global;
+  padding: 20px;
+}
+
+@media (min-width: 40rem) {
+  .sezione {
+    padding: 28px;
+  }
+}
 
 .titolo {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-2);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .intro {
-  margin: 0 0 var(--space-3);
-  max-inline-size: var(--measure);
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
 /* Quanto pesa, detto prima di caricare e non dopo. */
 .peso {
-  margin: 0 0 var(--space-5);
+  max-inline-size: 40rem;
+  margin-block-start: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--coral);
-  border-radius: var(--radius);
-  background-color: var(--coral-soft);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+  border-radius: var(--radius-md);
+  background-color: var(--sunken);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
-.elenco, .griglia { list-style: none; margin: 0; padding: 0; }
+.elenco,
+.griglia {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-.elenco { display: flex; flex-direction: column; gap: var(--space-2); }
+/* Quello che viene dopo la nota (lo scheletro, l'errore, l'elenco o la
+   riga che dice che non c'e' niente) parte alla stessa distanza. Il
+   `.sezione >` davanti serve a vincere sul margine azzerato qui sopra. */
+.sezione > .peso + * {
+  margin-block-start: var(--space-5);
+}
+
+/* --- una serata ---------------------------------------------------------- */
 
 .voce {
-  border: var(--border-soft);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  overflow: hidden;
+  border-block-start: var(--border);
 }
 
 .riga {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3) var(--space-4);
+  padding-block: 14px;
 }
 
-.info { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-inline-size: 0; }
-.nome { font-size: var(--step-0); font-weight: var(--weight-semibold); }
-.meta { color: var(--muted); font-size: var(--step--1); }
+.voce:last-child > .riga:last-child {
+  padding-block-end: 0;
+}
 
+.info {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.nome {
+  color: var(--ink);
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+}
+
+.piccolo {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  flex: none;
+}
+
+/* La serata aperta: un fondo appena piu' scuro della scheda, che dice
+   "questa parte e' aperta" senza disegnare un riquadro dentro al riquadro. */
 .pannello {
-  padding: var(--space-5);
-  border-block-start: var(--border-soft);
-  background-color: var(--surface-band);
+  margin-block-end: 14px;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--sunken) 55%, var(--surface));
+}
+
+@media (min-width: 40rem) {
+  .pannello {
+    padding: 20px;
+  }
 }
 
 .azioniAlto {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
   flex-wrap: wrap;
-  margin-block-end: var(--space-5);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-4);
 }
 
-.fileLabel { display: inline-block; cursor: pointer; }
+.fileLabel {
+  display: inline-flex;
+  cursor: pointer;
+}
 
+/* Il riquadro tratteggiato col +, come negli allegati delle notizie: e' il
+   posto dove le prossime foto andranno a finire. */
 .fileBottone {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-5);
-  border: var(--border);
-  border-radius: var(--radius);
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border: 1px dashed var(--line-field);
+  border-radius: var(--radius-md);
   background-color: var(--surface);
-  font-size: var(--step--1);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
+  transition: border-color var(--transition-fast);
 }
 
-.fileLabel:hover .fileBottone { border-color: var(--ink); }
+.fileBottone::before {
+  content: '+';
+  color: var(--ink-2);
+  font-size: 1.25em;
+  font-weight: var(--weight-regular);
+  line-height: 1;
+}
+
+.fileLabel:hover .fileBottone {
+  border-color: var(--ink);
+}
+
 .fileLabel:focus-within .fileBottone {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: 2px;
 }
 
-.aiuto { color: var(--muted); font-size: var(--step--1); }
+.fileLabel:has(input:disabled) {
+  cursor: progress;
+}
 
-/* Le miniature. Larghezza minima e non un numero fisso di colonne: con tre
-   fisse, su schermo stretto sarebbero francobolli. */
+.fileLabel:has(input:disabled) .fileBottone {
+  opacity: 0.6;
+}
+
+.aiuto {
+  flex: 1 1 14rem;
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* --- le foto ------------------------------------------------------------- */
+
+/* Una larghezza minima e non un numero fisso di colonne: con tre fisse, sul
+   telefono sarebbero francobolli. */
 .griglia {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
 }
 
 .scatto {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border: var(--border-soft);
-  border-radius: var(--radius);
+  padding: 8px;
+  border: var(--border);
+  border-radius: var(--radius-md);
   background-color: var(--surface);
 }
 
 .anteprima {
   inline-size: 100%;
   aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  background-color: var(--sunken);
   object-fit: cover;
-  border-radius: var(--radius-xs);
-  background-color: var(--surface-sunken);
 }
 
 /* Quale fa da copertina, detto sulla foto stessa: la regola e' "la prima",
    e senza scriverlo bisognerebbe ricordarsela. */
 .copertinaTag {
   position: absolute;
-  inset-block-start: var(--space-4);
-  inset-inline-start: var(--space-4);
-  padding: 2px var(--space-2);
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background-color: var(--coral);
-  color: var(--on-coral);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  background-color: var(--ink);
+  color: var(--on-dark);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
 }
 
-.altCampo { display: block; }
+.altCampo {
+  display: block;
+}
 
 .input {
-  inline-size: 100%;
-  min-block-size: 2.5rem;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  font-size: var(--step--1);
-  color: var(--ink);
-  background-color: var(--surface);
-  border: var(--border);
-  border-radius: var(--radius);
+  composes: ui-input from global;
+  min-block-size: 40px;
+  padding: 8px 12px;
+  font-size: var(--text-ui-s);
 }
 
-.input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-  border-color: var(--ink);
+/* Sotto i 16px iOS ingrandisce la pagina al tocco. */
+@media (pointer: coarse) {
+  .input {
+    font-size: var(--text-ui-m);
+  }
 }
 
-.comandi { display: flex; gap: var(--space-2); }
+.comandi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
 
 .mini {
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--border);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
   border-radius: var(--radius);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
+  color: var(--ink-2);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
-.mini:hover:not(:disabled) { border-color: var(--ink); }
-.mini:disabled { opacity: 0.4; cursor: default; }
+.mini:hover:not(:disabled) {
+  background-color: var(--sunken);
+  color: var(--ink);
+}
+
+.mini:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.mini:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .mini {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+/* --- in fondo ------------------------------------------------------------ */
 
 .azioni {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  flex-wrap: wrap;
   margin-block-start: var(--space-5);
 }
 
 .primario {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-6);
-  border: 2px solid var(--coral-dark);
-  border-radius: var(--radius);
-  background-color: var(--coral-dark);
-  color: var(--on-coral);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.primario:hover:not(:disabled) { background-color: var(--ink); border-color: var(--ink); }
-.primario:disabled { opacity: 0.6; cursor: default; }
-
-.piccolo {
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-4);
-  border: var(--border);
-  border-radius: var(--radius);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--step--1);
-  cursor: pointer;
-  flex: 0 0 auto;
-}
-
-.piccolo:hover:not(:disabled) { border-color: var(--ink); }
-.piccolo:disabled { opacity: 0.6; cursor: default; }
-
-.primario:focus-visible, .piccolo:focus-visible, .mini:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-primario ui-piccolo from global;
 }
 
 .errore {
-  margin: var(--space-3) 0 0;
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
+  composes: ui-errore from global;
+  margin-block-start: var(--space-3);
 }
 
 .vuoto {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-style: italic;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }

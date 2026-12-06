@@ -1,12 +1,17 @@
-/* Pannello di servizio: si distingue dal contenuto pubblico con un bordo
-   coral a sinistra, lo stesso segno usato dagli altri avvisi del sito, cosi'
-   chi amministra riconosce a colpo d'occhio cosa vede solo lui. */
+/* =========================================================================
+   GLI INCONTRI, nella pagina «Eventi e foto» del pannello: una scheda bianca
+   come le altre, con il modulo che si apre a richiesta e l'elenco sotto.
+   ========================================================================= */
+
 .wrap {
-  margin-block-end: clamp(var(--space-8), 8vw, var(--space-10));
-  padding: clamp(var(--space-5), 5vw, var(--space-6));
-  border: var(--border);
-  border-inline-start: 4px solid var(--coral);
-  background-color: var(--surface);
+  composes: ui-scheda from global;
+  padding: 20px;
+}
+
+@media (min-width: 40rem) {
+  .wrap {
+    padding: 28px;
+  }
 }
 
 .head {
@@ -18,25 +23,24 @@
 }
 
 .title {
-  margin: 0;
-  font-size: var(--step-2);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
 .intro {
-  max-inline-size: var(--measure);
-  margin: var(--space-3) 0 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 40rem;
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.55;
 }
 
 /* Gli incontri scritti nel codice: una nota, non una lista da gestire. */
 .dalCodice {
   display: grid;
   gap: var(--space-2);
-  max-inline-size: var(--measure);
+  max-inline-size: 40rem;
   margin-block-start: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -46,7 +50,6 @@
 }
 
 .dalCodiceTitolo {
-  margin: 0;
   font-weight: var(--weight-semibold);
 }
 
@@ -58,180 +61,99 @@
 }
 
 .dalCodiceTesto {
-  margin: 0;
   color: var(--ink-2);
 }
 
-/* --- form ----------------------------------------------------------------- */
+/* --- il modulo ----------------------------------------------------------- */
 
 .form {
   display: grid;
   gap: var(--space-4);
-  margin-block-start: var(--space-6);
-  padding-block-start: var(--space-6);
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-5);
   border-block-start: var(--border);
 }
 
-/* Due campi affiancati sopra i 640px, in colonna sotto. auto-fit con minmax
-   fa il passaggio da solo: sotto quella soglia una data e un titolo
-   affiancati diventerebbero entrambi illeggibili. */
+/* Due campi affiancati quando c'e' posto, in colonna quando non c'e':
+   auto-fit con minmax fa il passaggio da solo. */
 .riga {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-4);
 }
 
 .campo {
-  display: grid;
-  gap: var(--space-2);
+  composes: ui-campo from global;
   min-inline-size: 0;
 }
 
 .etichetta {
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
+  composes: ui-campo-etichetta from global;
 }
 
 .opzionale {
-  text-transform: none;
-  letter-spacing: normal;
+  color: var(--ink-3);
   font-weight: var(--weight-regular);
 }
 
 .input,
 .textarea {
-  inline-size: 100%;
-  min-block-size: 44px;
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  font-size: var(--step-0);
-  color: var(--ink);
-  background-color: var(--bg);
-  border: var(--border-strong);
-  border-radius: var(--radius);
-}
-
-/* Il selettore di data nativo su fondo scuro disegna l'icona in nero, che
-   sparisce. color-scheme lo dice al browser, che ridisegna i suoi comandi
-   nella versione chiara: e' l'unico modo di sistemarli, non essendo
-   raggiungibili dal CSS. */
-.input[type='datetime-local'] {
-  color-scheme: dark;
+  composes: ui-input from global;
 }
 
 .textarea {
   min-block-size: 7rem;
-  resize: vertical;
-  line-height: var(--lh-relaxed);
-}
-
-.input:focus-visible,
-.textarea:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
 }
 
 .check {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 10px;
   min-block-size: 44px;
-  font-size: var(--step-0);
+  color: var(--ink);
+  font-size: var(--text-ui-m);
   cursor: pointer;
 }
 
-.check input {
-  inline-size: 20px;
-  block-size: 20px;
-  accent-color: var(--coral);
-  cursor: pointer;
+.casella {
+  composes: ui-casella from global;
 }
 
 .azioni {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.primario,
-.toggle {
-  min-block-size: 44px;
-  padding-inline: var(--space-5);
-  font: inherit;
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition),
-    border-color var(--transition);
-}
-
 .primario {
-  color: var(--on-coral);
-  background-color: var(--coral-text);
-  border: 2px solid var(--coral-text);
-}
-
-.primario:hover:not(:disabled) {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.primario:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
+  composes: ui-bottone ui-primario ui-piccolo from global;
 }
 
 .toggle {
-  color: var(--ink);
-  background: none;
-  border: var(--border-strong);
-}
-
-.toggle:hover {
-  background-color: var(--ink);
-  color: var(--bg);
-}
-
-.toggle:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.primario:disabled {
-  opacity: 0.6;
-  cursor: progress;
+  composes: ui-bottone ui-secondario ui-piccolo from global;
 }
 
 .stato {
-  margin: 0;
-  min-block-size: 1.5em;
   color: var(--ok);
-  font-size: var(--step--1);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+}
+
+.stato:empty {
+  display: none;
 }
 
 .errore {
-  margin: 0;
-  padding: var(--space-3);
-  border: 2px solid var(--danger);
-  background-color: var(--danger-soft);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  composes: ui-errore from global;
 }
 
-/* --- elenco di servizio --------------------------------------------------- */
+/* --- l'elenco ------------------------------------------------------------ */
 
 .lista {
+  margin: var(--space-5) 0 0;
+  padding: 0;
   list-style: none;
-  margin: var(--space-6) 0 0;
-  padding: var(--space-6) 0 0;
-  border-block-start: var(--border);
-  display: grid;
-  gap: var(--space-2);
 }
 
 .voce {
@@ -239,100 +161,75 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: var(--border);
+  gap: var(--space-2) var(--space-4);
+  padding-block: 14px;
+  border-block-start: var(--border);
+}
+
+.voce:last-child {
+  padding-block-end: 0;
 }
 
 .voceTesto {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 3px;
   min-inline-size: 0;
-  flex: 1 1 14rem;
 }
 
 .voceTitolo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0;
+  gap: 4px var(--space-2);
+  color: var(--ink);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
-  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 .voceMeta {
-  margin: var(--space-1) 0 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  overflow-wrap: anywhere;
-}
-
-.bozza,
-.passato {
-  padding: 0 var(--space-2);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
 }
 
 .bozza {
-  border: var(--border-coral);
-  background-color: var(--coral-soft);
+  composes: ui-etichetta from global;
 }
 
 .passato {
-  border: var(--border);
-  color: var(--muted);
+  composes: ui-etichetta ui-tono-spento from global;
 }
 
 .voceAzioni {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 
 .piccolo {
-  min-block-size: 44px;
-  padding-inline: var(--space-3);
-  font: inherit;
-  font-size: var(--step--1);
-  color: var(--ink);
-  background: none;
-  border: var(--border);
-  cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition),
-    color var(--transition);
+  composes: ui-bottone ui-secondario ui-piccolo from global;
 }
 
-.piccolo:hover:not(:disabled) {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-
-.piccolo:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.piccolo:disabled {
-  opacity: 0.55;
-  cursor: progress;
+.pericolo {
+  color: var(--coral-ink);
 }
 
 .pericolo:hover:not(:disabled) {
-  background-color: var(--danger);
-  border-color: var(--danger);
-  color: var(--bg);
+  border-color: var(--coral-ink);
+  color: var(--coral-ink);
 }
 
 .conferma {
-  display: flex;
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
 .confermaTesto {
-  font-size: var(--step--1);
-  color: var(--muted);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
 }

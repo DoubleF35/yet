@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import Icona from './Icona.jsx'
+import TestataPannello from './TestataPannello.jsx'
 import { EVENTI } from '../config/eventi.js'
 import { getOspiti, OSPITE_MAX, OSPITI_MAX, setOspiti } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
@@ -41,7 +43,9 @@ function nomiDaiResoconti() {
   return [...new Set(EVENTI.flatMap((e) => e.ospiti ?? []))]
 }
 
-export default function OspitiAdmin() {
+/* `pagina`: e' la pagina intera del pannello, e la testata diventa quella
+   delle pagine (un h1 con la sua riga sotto) invece del titolo di sezione. */
+export default function OspitiAdmin({ pagina = false }) {
   const { t } = useI18n()
 
   const [bozza, setBozza] = useState([])
@@ -131,17 +135,23 @@ export default function OspitiAdmin() {
 
   return (
     <section className={s.sezione} aria-labelledby="ospiti-admin-titolo">
-      <h2 className={s.titolo} id="ospiti-admin-titolo">
-        {t('ospitiAdmin.titolo')}
-      </h2>
-      <p className={s.intro}>{t('ospitiAdmin.intro')}</p>
+      {pagina ? (
+        <TestataPannello id="ospiti-admin-titolo" titolo={t('ospitiAdmin.titolo')} lead={t('ospitiAdmin.intro')} />
+      ) : (
+        <>
+          <h2 className={s.titolo} id="ospiti-admin-titolo">
+            {t('ospitiAdmin.titolo')}
+          </h2>
+          <p className={s.intro}>{t('ospitiAdmin.intro')}</p>
+        </>
+      )}
 
       {letturaRotta && (
         <p className={s.avviso}>{t('ospitiAdmin.erroreLettura')}</p>
       )}
 
       {stato === 'pronto' && (
-        <>
+        <div className={s.scheda}>
           {bozza.length === 0 ? (
             <p className={s.vuoto}>{t('ospitiAdmin.nessuno')}</p>
           ) : (
@@ -172,7 +182,7 @@ export default function OspitiAdmin() {
                       disabled={i === 0}
                       aria-label={t('ospitiAdmin.suAria')}
                     >
-                      &#8593;
+                      <Icona nome="su" size={18} />
                     </button>
                     <button
                       type="button"
@@ -181,7 +191,7 @@ export default function OspitiAdmin() {
                       disabled={i === bozza.length - 1}
                       aria-label={t('ospitiAdmin.giuAria')}
                     >
-                      &#8595;
+                      <Icona nome="giu" size={18} />
                     </button>
                     <button
                       type="button"
@@ -189,7 +199,7 @@ export default function OspitiAdmin() {
                       onClick={() => togli(i)}
                       aria-label={t('ospitiAdmin.togliAria')}
                     >
-                      &#215;
+                      <Icona nome="chiudi" size={18} />
                     </button>
                   </div>
                 </li>
@@ -204,6 +214,7 @@ export default function OspitiAdmin() {
               onClick={aggiungi}
               disabled={bozza.length >= OSPITI_MAX}
             >
+              <Icona nome="piu" size={16} />
               {t('ospitiAdmin.aggiungi')}
             </button>
             <button
@@ -222,7 +233,7 @@ export default function OspitiAdmin() {
           </div>
 
           <p className={s.aiuto}>{t('ospitiAdmin.perToglierla')}</p>
-        </>
+        </div>
       )}
 
       {errore && (

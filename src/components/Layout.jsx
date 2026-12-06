@@ -21,7 +21,10 @@ import s from './Layout.module.css'
    decidere se dare qualcosa a questo sito. */
 const SENZA_FOTO_SI_PUO = ['/join', '/privacy', '/cookie']
 
-export default function Layout() {
+/* `children` al posto dell'Outlet quando il guscio non arriva da una rotta:
+   lo usa il pannello per mostrare il cancello a chi non e' admin, con la
+   barra del sito intorno. */
+export default function Layout({ children = null }) {
   const { t } = useI18n()
   const { user, profile, profileLoading } = useAuth()
   const { pathname } = useLocation()
@@ -57,7 +60,7 @@ export default function Layout() {
           è quello che permette allo skip-link di spostare davvero il focus
           invece di limitarsi a muovere lo scroll. */}
       <main id="main" className={s.main} tabIndex={-1}>
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
 
       <Footer />

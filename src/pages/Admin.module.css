@@ -1,552 +1,382 @@
 /* =========================================================================
-   Admin, area riservata (redazione delle notizie)
-   -------------------------------------------------------------------------
-   Solo token di theme.css: nessun colore, nessuna dimensione tipografica
-   hardcodata. I bordi sono l'unico mezzo di separazione (niente ombre).
+   LE NOTIZIE NEL PANNELLO, come "Notizie — computer" nel file Figma.
+
+   Larga: l'elenco a sinistra, l'editor a destra in una scheda da 480px che
+   resta ferma mentre l'elenco scorre. Stretta: l'elenco, e l'editor sopra
+   solo quando serve (vedi Admin.jsx).
    ========================================================================= */
 
 .page {
-  /* Sotto la navbar fissa serve aria in cima; in fondo di più, così il footer
-     non sembra incollato all'ultima notizia. */
-  padding-block: var(--space-9) var(--space-12);
+  container: notizie / inline-size;
 }
 
-/* -------------------------------------------------------------------------
-   Testata
-   ---------------------------------------------------------------------- */
-
-.head {
-  max-width: var(--measure);
-}
-
-.eyebrow {
-  margin-bottom: var(--space-2);
-  color: var(--coral-dark); /* --coral puro qui sarebbe 3.7:1: testo piccolo, non basta */
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-wide);
-}
-
-.lead {
-  margin-top: var(--space-4);
-  color: var(--muted);
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-}
-
-/* Promemoria tecnico: discreto ma non invisibile. La barra coral a sinistra lo
-   distingue dal testo corrente senza usare un fondo colorato. */
-.note {
-  margin-top: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  border: var(--border-soft);
-  border-left: var(--border-coral);
-  background-color: var(--surface);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+.scrivi {
+  composes: ui-bottone ui-primario ui-piccolo from global;
 }
 
 .warning {
-  margin-top: var(--space-6);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--danger);
-  background-color: var(--danger-soft);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
-  max-width: var(--measure);
+  margin-block-end: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--todo-soft);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }
 
-/* Lo scoping del module rende queste regole locali a .note/.warning: non
-   toccano i <code> del resto del sito. */
-.note code,
 .warning code {
-  padding: 0 var(--space-1);
-  background-color: var(--coral-soft);
   font-size: 0.95em;
 }
 
-.warning code {
-  background-color: var(--surface);
-}
-
-/* -------------------------------------------------------------------------
-   Sezioni
-   ---------------------------------------------------------------------- */
-
-.section {
-  margin-top: var(--space-10);
-}
-
-.sectionHead {
+.corpo {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@container notizie (min-width: 56rem) {
+  .corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 480px;
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .elenco {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .editor {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* --- l'editor ------------------------------------------------------------ */
+
+.editor {
+  composes: ui-scheda from global;
+  display: none;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+.editorAperto {
+  display: block;
+}
+
+/* Dal computer c'e' sempre, e resta fermo mentre l'elenco scorre. Se e' piu'
+   alto dello schermo (un testo lungo, tanti allegati) scorre per conto suo:
+   altrimenti Salva finirebbe sotto il bordo, irraggiungibile. */
+@container notizie (min-width: 56rem) {
+  .editor {
+    position: sticky;
+    inset-block-start: var(--space-5);
+    display: block;
+    max-block-size: calc(100svh - 2 * var(--space-5));
+    padding: 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.editorTesta {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
 }
 
-.sectionTitle {
-  font-size: var(--step-3);
+.editorTitolo {
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
 }
 
-.count {
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
+.chiudi {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: -10px -10px -10px 0;
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
-/* -------------------------------------------------------------------------
-   Form
-   ---------------------------------------------------------------------- */
+.chiudi:hover {
+  background-color: var(--sunken);
+  color: var(--ink);
+}
 
 .form {
   display: grid;
-  gap: var(--space-5);
-  /* Un input largo 1120px è scomodo da leggere mentre si scrive: il form resta
-     nella colonna stretta anche quando la pagina è larga. */
-  max-width: var(--maxw-narrow);
-  margin-top: var(--space-6);
+  gap: 20px;
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  composes: ui-campo from global;
 }
 
 .labelRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
 .label {
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-wide);
+  composes: ui-campo-etichetta from global;
 }
 
 .counter {
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-3);
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
 
 .input,
 .textarea {
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border); /* --line: 3.3:1, l'unico peso ammesso per un controllo */
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font-size: var(--step-0);
-  transition: border-color var(--transition-fast);
-}
-
-.input:hover:not(:disabled),
-.textarea:hover:not(:disabled) {
-  border-color: var(--ink);
+  composes: ui-input from global;
 }
 
 .textarea {
-  /* Textarea alta: si scrive una notizia, non una riga. */
-  min-height: 16rem;
-  line-height: var(--lh-relaxed);
-}
-
-/* Il campo sbagliato non è segnalato SOLO dal colore (WCAG 1.4.1): sotto c'è
-   sempre il messaggio di testo, e il bordo passa da 1px a 2px. */
-.inputInvalid,
-.inputInvalid:hover:not(:disabled) {
-  border: 2px solid var(--danger);
-}
-
-.input:disabled,
-.textarea:disabled {
-  background-color: var(--surface-sunken);
-  border-color: var(--line-soft);
-  color: var(--muted);
-}
-
-.fieldError {
-  color: var(--danger);
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
+  min-block-size: 10rem;
 }
 
 .hint {
-  display: block;
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+  composes: ui-aiuto from global;
 }
 
-/* Checkbox: nativa, con accent-color. Una finta casella fatta di <span> avrebbe
-   richiesto di riscrivere focus, stato indeterminato e alto contrasto, la
-   nativa li ha già. */
-.check {
+.fieldError {
+  composes: ui-errore from global;
+}
+
+/* L'interruttore «Pubblicata»: verde tenue quando e' acceso, come la tavola;
+   incavato quando e' spento, perche' anche spento dice qualcosa. */
+.interruttore {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  align-items: center;
+  gap: 14px;
+  padding: var(--space-4);
+  border-radius: 14px;
+  background-color: var(--sunken);
   cursor: pointer;
+  transition: background-color var(--transition-fast);
 }
 
-.checkbox {
+.interruttoreAcceso {
+  background-color: var(--ok-soft);
+}
+
+.levetta {
+  appearance: none;
+  position: relative;
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
+  inline-size: 44px;
+  block-size: 26px;
   margin: 0;
-  /* L'allineamento con la prima riga di testo: 1.25rem di casella contro
-     1.6 di interlinea, quindi la si abbassa di poco. */
-  margin-top: 0.15em;
-  accent-color: var(--coral-dark);
+  border-radius: 13px;
+  background-color: var(--line-field);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
 }
 
-.checkLabel {
-  display: block;
+.levetta::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgba(20, 18, 15, 0.2);
+  transition: transform var(--transition-fast);
+}
+
+.levetta:checked {
+  background-color: var(--ok);
+}
+
+.levetta:checked::before {
+  transform: translateX(18px);
+}
+
+.levetta:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levetta::before {
+    transition: none;
+  }
+}
+
+.interruttoreTesto {
+  display: grid;
+  gap: 2px;
+}
+
+.interruttoreTitolo {
+  color: var(--ink);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
 }
-
-/* -------------------------------------------------------------------------
-   Bottoni
-   ---------------------------------------------------------------------- */
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  padding-block-start: 4px;
 }
 
-.btn {
-  display: inline-flex;
+.actionsMain {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border: var(--border-strong);
-  border-radius: var(--radius);
-  background-color: transparent;
+  gap: var(--space-2) var(--space-4);
+}
+
+.salva {
+  composes: ui-bottone ui-primario ui-piccolo from global;
+}
+
+.annulla {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+}
+
+.elimina {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  color: var(--coral-ink);
+}
+
+.elimina:hover:not(:disabled) {
   color: var(--ink);
-  font-size: var(--step-0);
+}
+
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.confirmText {
+  color: var(--ink);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  line-height: 1.2;
-  /* Bersaglio comodo sul telefono anche quando il testo è piccolo. */
-  min-height: 2.75rem;
-  transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
 }
 
-.btn:hover:not(:disabled) {
-  background-color: var(--ink);
-  color: var(--bg);
+.siElimina {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
 }
 
-.btn:disabled {
-  /* Non usiamo opacity: sbiadire il bordo di un bottone lo rende illeggibile.
-     Preferiamo un fondo incavato, che si legge come "spento". */
-  border-color: var(--line);
-  background-color: var(--surface-sunken);
-  color: var(--muted);
+.statusLine {
+  color: var(--ok);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
 }
 
-.primary {
-  border-color: var(--coral-dark);
-  background-color: var(--coral-dark); /* fill pieno: serve la variante scura, --coral puro non passa AA */
-  color: var(--on-coral);
-}
-
-.primary:hover:not(:disabled) {
-  border-color: var(--ink);
-  background-color: var(--ink);
-  color: var(--bg);
-}
-
-.small {
-  padding: var(--space-2) var(--space-4);
-  border: var(--border);
-  font-size: var(--step--1);
-  min-height: 2.5rem;
-}
-
-/* .small perde il bordo forte, ma il primario piccolo deve restare pieno:
-   la specificità di due classi basta, senza !important. */
-.small.primary {
-  border: 1px solid var(--coral-dark);
-}
-
-.danger {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.danger:hover:not(:disabled) {
-  border-color: var(--danger);
-  background-color: var(--danger);
-  color: var(--bg); /* 5.7:1 */
-}
-
-/* -------------------------------------------------------------------------
-   Messaggi del form
-   ---------------------------------------------------------------------- */
-
-/* La live region resta nel DOM anche vuota (vedi commento nel JSX) ma non deve
-   occupare spazio quando non ha niente da dire. */
 .statusLine:empty {
   display: none;
 }
 
-.success {
-  display: block;
-  padding: var(--space-3) var(--space-4);
-  border-left: 2px solid var(--ok);
-  background-color: var(--ok-soft);
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-}
-
 .formError {
-  padding: var(--space-3) var(--space-4);
-  border-left: 2px solid var(--danger);
-  background-color: var(--danger-soft);
-  color: var(--danger);
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-  line-height: var(--lh-relaxed);
+  composes: ui-errore from global;
 }
 
-/* -------------------------------------------------------------------------
-   Lista delle notizie
-   ---------------------------------------------------------------------- */
+/* --- l'elenco ------------------------------------------------------------ */
 
 .skeletons {
   display: grid;
-  gap: var(--space-5);
-  margin-top: var(--space-6);
+  gap: var(--space-2);
 }
 
 .list {
-  display: grid;
-  /* Una colonna sola: le righe hanno azioni e un corpo di testo, affiancarle
-     due a due renderebbe l'editing in linea strettissimo. */
-  gap: var(--space-5);
-  margin: var(--space-6) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.item {
-  padding: var(--space-5);
-  border: var(--border);
-  background-color: var(--surface);
+.list > li + li {
+  border-block-start: var(--border);
 }
 
-/* Le bozze si distinguono per DUE segnali: il bordo sinistro coral e
-   l'etichetta testuale. Il colore da solo non basterebbe. */
-.itemDraft {
-  border-left: var(--border-coral);
-  background-color: var(--bg);
-}
-
-.itemTop {
+/* Una riga e' un bottone intero: si tocca e si apre a destra. La matita
+   dice che cosa succede, l'etichetta dice com'e' adesso. */
+.voce {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  gap: var(--space-4);
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-align: start;
+  transition: background-color var(--transition-fast);
 }
 
-.itemTitle {
-  font-size: var(--step-2);
-  /* Il titolo non deve spingere il badge fuori dalla card a 375px. */
-  min-width: 0;
-  flex: 1 1 14ch;
+.voce:hover {
+  background-color: color-mix(in srgb, var(--sunken) 55%, transparent);
 }
 
-.badgeDraft,
-.badgePublished {
-  flex: none;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid;
-  font-size: var(--step--1);
+.voceAperta,
+.voceAperta:hover {
+  background-color: var(--sunken);
+}
+
+/* La riga aperta ha il fondo: le linee sopra e sotto spariscono, come sulla
+   tavola, invece di tagliarlo. */
+.list > li:has(.voceAperta),
+.list > li:has(.voceAperta) + li {
+  border-color: transparent;
+}
+
+.voceTesto {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.voceTitolo {
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-wide);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.badgeDraft {
-  border-color: var(--coral-dark);
-  background-color: var(--coral-soft);
-  color: var(--coral-dark);
-}
-
-.badgePublished {
-  border-color: var(--ok);
-  background-color: var(--ok-soft);
-  color: var(--ok);
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin-top: var(--space-2);
-  color: var(--muted);
-  font-size: var(--step--1);
-}
-
-.body {
-  margin-top: var(--space-4);
-  max-width: var(--measure);
-  /* pre-wrap: gli a-capo scritti nella textarea si vedono anche qui, così
-     l'admin rilegge esattamente quello che ha salvato. */
-  white-space: pre-wrap;
-  line-height: var(--lh-relaxed);
-  /* anywhere e non break-word: sono equivalenti su dove SPEZZANO, ma solo
-     `anywhere` entra nel calcolo della larghezza minima del contenuto. Con
-     break-word un indirizzo lungo incollato in una notizia continua a imporre
-     al contenitore una larghezza minima pari alla parola, e su telefono la
-     pagina scorre di lato. Sintomo trovato cosi': a 390px la finestra stessa
-     diventava 399. */
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.rowActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: var(--border-soft); /* divisorio decorativo: peso soft */
+.voceMeta {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
 }
 
-.editForm {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--border-soft);
+.badgePublished {
+  composes: ui-etichetta ui-tono-ok from global;
+  flex: none;
 }
 
-/* Nel form di editing le azioni sono già dentro una griglia con il suo gap:
-   il bordo in cima sarebbe una seconda riga a un pixel dal campo. */
-.editForm .rowActions {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
+.badgeDraft {
+  composes: ui-etichetta from global;
+  flex: none;
 }
 
-.confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
-  border: 1px solid var(--danger);
-  background-color: var(--danger-soft);
+.matita {
+  flex: none;
+  color: var(--ink-3);
 }
 
-.confirmText {
-  color: var(--danger);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-}
-
-.rowError {
-  margin-top: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-left: 2px solid var(--danger);
-  background-color: var(--danger-soft);
-  color: var(--danger);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
-}
-
-/* -------------------------------------------------------------------------
-   Da 768px in su
-   ---------------------------------------------------------------------- */
-
-@media (min-width: 48rem) {
-  .item {
-    padding: var(--space-6);
-  }
-
-  /* Sul telefono i bottoni riempiono la riga uno sotto l'altro se non ci
-     stanno; da tablet in su restano affiancati e non si allargano. */
-  .btn {
-    flex: none;
-  }
-}
-
-/* Sotto i 26rem (~416px) i bottoni di una riga d'azione stanno larghi: meglio
-   pieni e impilati che tagliati a metà. */
-@media (max-width: 26rem) {
-  .actions > .btn,
-  .rowActions > .btn {
-    flex: 1 1 100%;
-  }
-
-  .confirm {
-    flex: 1 1 100%;
-    justify-content: flex-start;
-  }
-}
-
-/* Il rimando alla pagina delle sole richieste. Una riga sotto la coda, non un
-   bottone: e' una scorciatoia per chi la vuole, non l'azione principale. */
-.scorciatoia {
-  margin: var(--space-3) 0 0;
-}
-
-.scorciatoiaLink {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.scorciatoiaLink:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* Il bottone per le candidature gia' mandate.
-   Pieno e non sottolineato come la scorciatoia qui sopra: la coda delle
-   richieste si svuota e sparisce, l'elenco delle candidature e' invece il
-   posto in cui si torna, e deve farsi trovare senza cercarlo. */
-.bottoneCandidature {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-5);
-  border-radius: var(--radius);
-  background-color: var(--ink);
-  color: var(--bg);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-}
-
-.bottoneCandidature:hover {
-  background-color: var(--coral-dark);
-  color: var(--on-coral);
-}
-
-.bottoneCandidature:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.voceAperta .matita {
+  color: var(--ink);
 }

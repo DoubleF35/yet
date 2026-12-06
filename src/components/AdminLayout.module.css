@@ -1,0 +1,259 @@
+/* =========================================================================
+   Il guscio del pannello: "Admin/Barra laterale" nel file Figma.
+
+   Dal computer: una colonna bianca di 256px, alta quanto lo schermo e ferma
+   mentre il contenuto scorre. Sul telefono: una testata ferma in alto, con
+   le sezioni in fila da scorrere.
+   ========================================================================= */
+
+.guscio {
+  min-block-size: 100svh;
+  background-color: var(--paper);
+}
+
+@media (min-width: 60rem) {
+  .guscio {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
+}
+
+/* --- la barra ----------------------------------------------------------- */
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  border-block-end: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+@media (min-width: 60rem) {
+  .barra {
+    display: flex;
+    flex-direction: column;
+    block-size: 100svh;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-4) 20px;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+}
+
+.testa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px var(--container-pad) 6px;
+}
+
+@media (min-width: 60rem) {
+  .testa {
+    padding: 0 var(--space-2) var(--space-5);
+  }
+}
+
+.marchio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.marchio:hover {
+  color: var(--ink);
+}
+
+.logo {
+  inline-size: auto;
+  block-size: 24px;
+}
+
+.nomePannello {
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.testaAzioni {
+  display: flex;
+  gap: var(--space-1);
+}
+
+@media (min-width: 60rem) {
+  .testaAzioni {
+    display: none;
+  }
+}
+
+.iconaBottone {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.iconaBottone:hover {
+  background-color: var(--sunken);
+  color: var(--ink);
+}
+
+/* --- le sezioni ---------------------------------------------------------- */
+
+.sezioni {
+  min-inline-size: 0;
+}
+
+/* Sul telefono: una fila che scorre, senza barra di scorrimento. Le voci
+   sono pillole, come i filtri del resto del sito. */
+.voci {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 2px var(--container-pad) 10px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.voci::-webkit-scrollbar {
+  display: none;
+}
+
+.voce {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 40px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.voce svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.voce:hover {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.voce[aria-current='page'] {
+  background-color: var(--sunken);
+  font-weight: var(--weight-semibold);
+}
+
+.voce[aria-current='page'] svg {
+  color: var(--ink);
+}
+
+@media (min-width: 60rem) {
+  .voci {
+    flex-direction: column;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .voce {
+    gap: var(--space-3);
+    min-block-size: 42px;
+    border-radius: var(--radius);
+    font-size: var(--text-ui-m);
+    font-weight: var(--weight-regular);
+  }
+
+  .voce[aria-current='page'] {
+    font-weight: var(--weight-semibold);
+  }
+}
+
+/* --- il piede della colonna: al sito, e chi c'e' ------------------------- */
+
+.piede {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .piede {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: auto;
+    padding-block-start: var(--space-5);
+  }
+
+  .piede > .voce {
+    color: var(--ink-2);
+  }
+}
+
+.utente {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-3) 0 0 var(--space-3);
+}
+
+.utenteNome {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--text-ui-m);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- il contenuto -------------------------------------------------------- */
+
+/* I margini della colonna stanno in due variabili perche' qualche pezzo
+   delle pagine deve uscirne fino al bordo (la fila delle viste che scorre,
+   la barra ferma in basso della scheda): cosi' sa di quanto. */
+.contenuto {
+  --pannello-pad-x: var(--container-pad);
+  --pannello-pad-fondo: var(--space-9);
+
+  min-inline-size: 0;
+  padding: var(--space-5) var(--pannello-pad-x) var(--pannello-pad-fondo);
+}
+
+@media (min-width: 60rem) {
+  .contenuto {
+    --pannello-pad-x: var(--space-8);
+    --pannello-pad-fondo: 56px;
+
+    padding-block-start: var(--space-7);
+  }
+}
+
+/* Su uno schermo molto largo il contenuto non si allunga all'infinito:
+   una tabella di 1800px si legge peggio di una di 1100. */
+.contenuto > * {
+  max-inline-size: 72rem;
+}
+
+.contenuto:focus {
+  outline: none;
+}

@@ -1,77 +1,71 @@
 /* =========================================================================
    LA SCHEDA DI UNA CANDIDATURA, DENTRO LE RICHIESTE
 
-   Sta dentro una riga che ha gia' il suo bordo, quindi qui niente riquadro
-   dentro il riquadro: un fondo appena piu' scuro e un filetto in alto
-   bastano a dire "questa e' un'altra cosa".
+   Sta dentro una scheda che ha gia' il suo bordo, quindi qui niente riquadro
+   dentro il riquadro: un filetto in alto basta a dire "questa e' un'altra
+   cosa".
    ========================================================================= */
 
 .scheda {
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-1);
   padding-block-start: var(--space-4);
-  border-block-start: var(--border-soft);
+  border-block-start: var(--border);
 }
 
 .nessuna {
-  margin: var(--space-4) 0 0;
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-style: italic;
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
 }
 
 /* ---- la proposta ------------------------------------------------------- */
 
 .verdetto {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
+  gap: var(--space-2) var(--space-4);
   margin-block-end: var(--space-4);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
 }
 
 .proposta {
-  font-size: var(--step-0);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
 }
 
 .punti {
-  font-size: var(--step--1);
+  font-size: var(--text-ui-s);
   font-variant-numeric: tabular-nums;
 }
 
 /* I tre esiti si distinguono anche SENZA colore: la parola scritta e' sempre
-   li'. Il colore e' un rinforzo, non l'informazione, perche' una persona su
-   dodici non distingue il verde dal rosso. */
+   li'. Il colore e' un rinforzo, non l'informazione. */
 .accettato {
-  background-color: var(--coral-soft);
-  color: var(--coral-text);
+  background-color: var(--ok-soft);
+  color: var(--ok);
 }
 
 .valutare {
-  background-color: var(--surface-band);
+  background-color: var(--todo-soft);
   color: var(--ink);
 }
 
 .eventi {
-  background-color: var(--surface-sunken);
-  color: var(--muted);
+  background-color: var(--sunken);
+  color: var(--ink-2);
 }
 
 /* ---- i quattro criteri ------------------------------------------------- */
 
 .criteri {
-  list-style: none;
-  margin: 0 0 var(--space-5) 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-1);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
 }
 
 .criterioSi,
@@ -79,8 +73,8 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }
 
 .criterioSi {
@@ -89,14 +83,14 @@
 }
 
 .criterioNo {
-  color: var(--muted);
+  color: var(--ink-3);
 }
 
 /* Larghezza fissa e cifre tabellari: i segni restano incolonnati anche
    quando sopra c'e' un + e sotto un meno. */
 .segno {
+  flex: none;
   inline-size: 0.9rem;
-  flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-bold);
 }
@@ -104,47 +98,48 @@
 /* ---- le risposte ------------------------------------------------------- */
 
 .elenco {
-  margin: 0;
   display: grid;
   gap: var(--space-2);
+  margin: 0;
 }
 
 /* Due colonne su schermo largo, una sotto l'altra sul telefono: a 375px una
    griglia a due colonne lascerebbe alla risposta meno spazio della domanda. */
 .riga {
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
 }
 
 @media (min-width: 34rem) {
   .riga {
     grid-template-columns: 11rem 1fr;
-    gap: var(--space-4);
     align-items: baseline;
+    gap: var(--space-4);
   }
 }
 
 .domanda {
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
 }
 
 .risposta {
   margin: 0;
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .link {
-  color: var(--coral-text);
+  color: var(--coral-ink);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .link:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: 2px;
 }
 
 /* ---- la motivazione ---------------------------------------------------- */
@@ -153,11 +148,11 @@
    l'unica cosa qui dentro che non ha scelto da un elenco. */
 .motivazione {
   margin: var(--space-5) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--line-soft);
+  padding: 2px 0 2px var(--space-4);
+  border-inline-start: 3px solid var(--line-strong);
   color: var(--ink);
-  font-size: var(--step--1);
-  line-height: var(--lh-relaxed);
+  font-size: var(--text-body-s);
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
