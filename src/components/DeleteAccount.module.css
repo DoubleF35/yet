@@ -1,37 +1,70 @@
+/* =========================================================================
+   "Cancella il mio profilo", in fondo al modulo di modifica.
+
+   Una scheda tranquilla, staccata dal modulo e senza fondo: l'azione e'
+   legittima, non un errore, e non deve gridare. Il rosso c'e' solo nel
+   bottone, contornato; pieno soltanto alla conferma, quando e' l'ultima
+   cosa che si preme.
+   ========================================================================= */
+
 .zone {
-  margin-block-start: clamp(var(--space-9), 10vw, var(--space-11));
-  padding: clamp(var(--space-6), 6vw, var(--space-8));
-  /* Bordo nella famiglia del rosso: si distingue dal resto del form senza
-     diventare un cartello di pericolo. L'azione è legittima, non un errore. */
-  border: 2px solid var(--danger);
-  background-color: var(--danger-soft);
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--line);
+}
+
+@media (min-width: 40rem) {
+  .zone {
+    margin-block-start: var(--space-5);
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (min-width: 60rem) {
+  .zone {
+    padding: var(--space-6) var(--space-7);
+  }
 }
 
 .title {
-  margin: 0;
-  font-size: var(--step-1);
-  font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  letter-spacing: var(--ls-heading);
 }
 
 .text {
-  margin-block: var(--space-3) var(--space-6);
-  max-inline-size: var(--measure);
-  color: var(--muted);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 36rem;
+  margin-block: var(--space-2) var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.55;
   text-wrap: pretty;
 }
 
-/* Il blocco di conferma sostituisce il bottone singolo: senza un margine
-   proprio, i due bottoni si attaccherebbero al paragrafo di spiegazione. */
+.danger {
+  composes: ui-bottone ui-piccolo from global;
+  border-color: var(--coral-ink);
+  color: var(--coral-ink);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: var(--coral-soft);
+  color: var(--coral-ink);
+}
+
 .confirm {
-  margin-block-start: var(--space-2);
+  display: grid;
+  gap: var(--space-3);
 }
 
 .question {
-  margin: 0 0 var(--space-4);
-  font-size: var(--step-0);
+  color: var(--ink);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
+  line-height: 1.35;
 }
 
 .actions {
@@ -40,63 +73,28 @@
   gap: var(--space-3);
 }
 
-.danger,
-.cancel {
-  min-block-size: 44px;
-  padding-inline: var(--space-5);
-  font: inherit;
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition), color var(--transition);
+/* Il solo bottone pieno, cosi' non c'e' dubbio su quale dei due fa la cosa
+   irreversibile. "No, torna indietro" e' la scelta sicura: contornata. */
+.dangerPieno {
+  composes: ui-bottone ui-piccolo from global;
+  background-color: var(--coral-ink);
+  color: var(--on-coral);
 }
 
-.danger {
-  color: var(--bg);
-  background-color: var(--danger);
-  border: 2px solid var(--danger);
-}
-
-.danger:hover:not(:disabled) {
+.dangerPieno:hover:not(:disabled) {
   background-color: var(--ink);
-  border-color: var(--ink);
+  color: var(--on-dark);
 }
 
-/* Fondo scuro: l'anello scuro ci sparirebbe sopra. */
-.danger:focus-visible {
-  outline: var(--focus-ring-invert);
-  outline-offset: var(--focus-offset);
-}
-
-/* "Torna indietro" è la scelta sicura, quindi è quella riposante: bordo e
-   nient'altro. Il bottone pieno resta uno solo, così non c'è dubbio su quale
-   dei due fa la cosa irreversibile. */
 .cancel {
-  color: var(--ink);
-  background-color: transparent;
-  border: var(--border-strong);
-}
-
-.cancel:hover:not(:disabled) {
-  background-color: var(--ink);
-  color: var(--bg);
-}
-
-.cancel:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.danger:disabled,
-.cancel:disabled {
-  opacity: 0.6;
+  composes: ui-bottone ui-piccolo ui-secondario from global;
 }
 
 .error {
-  margin-block-start: var(--space-5);
-  max-inline-size: var(--measure);
-  color: var(--ink);
-  font-size: var(--step-0);
-  line-height: var(--lh-relaxed);
+  max-inline-size: 36rem;
+  margin-block-start: var(--space-4);
+  color: var(--coral-ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
 }

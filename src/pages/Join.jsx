@@ -3,49 +3,69 @@ import { Link } from 'react-router-dom'
 
 import Avatar from '../components/Avatar.jsx'
 import DeleteAccount from '../components/DeleteAccount.jsx'
-import HandsDivider from '../components/HandsDivider.jsx'
+import DomandeSelezione from '../components/DomandeSelezione.jsx'
+import { Foto } from '../components/Galleria.jsx'
+import Icona from '../components/Icona.jsx'
+import SchedaMembro from '../components/SchedaMembro.jsx'
 import Skeleton from '../components/Skeleton.jsx'
+import { anniCompiuti } from '../config/candidatura.js'
+import { eventoDiSlug } from '../config/eventi.js'
+import gallerie from '../data/gallerie.json'
 import { authErrorText, isInAppBrowser, useAuth } from '../lib/auth.jsx'
-import { messaggioErrore, useI18n } from '../lib/i18n.jsx'
-import { memberPath } from '../lib/members.jsx'
-import { avvisaDellaCandidatura } from '../lib/posta.js'
 import {
   BIO_MAX,
   LOCATION_MAX,
   LOOKING_MAX,
   PROJECT_MAX,
   SKILLS_MAX,
+  formatDate,
   getCandidatura,
   normalizzaWhatsapp,
   saveCandidatura,
   saveUserProfile,
 } from '../lib/db.js'
-import { AVATAR_MAX_BYTES, compressAvatar, humanBytes } from '../lib/imageCompress.js'
-import DomandeSelezione from '../components/DomandeSelezione.jsx'
-import { anniCompiuti } from '../config/candidatura.js'
-import { LOGO } from '../lib/marchio.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
+import { messaggioErrore, useI18n } from '../lib/i18n.jsx'
+import { compressAvatar } from '../lib/imageCompress.js'
+import { memberPath } from '../lib/members.jsx'
+import { prefersReducedMotion } from '../lib/motion.js'
+import { avvisaDellaCandidatura } from '../lib/posta.js'
 
 import s from './Join.module.css'
 
 /* =========================================================================
-   /join, due facce sulla stessa rotta.
+   /join, "Entra in YET", come le tavole Join del file Figma.
 
-   Non loggato: cos'è YET e un solo bottone.
-   Loggato:     il form del proprio profilo (è ciò che finisce in /membri).
+   Tre facce sulla stessa rotta:
+
+   - NON LOGGATO: due righe, il bottone di Google, i quattro passi e una foto
+     di una serata vera.
+   - LOGGATO: il modulo, in tre schede. Il profilo (quello che si vede in
+     vetrina), le domande (che leggiamo solo noi), l'invio. Dal computer a
+     sinistra ci sono i passi, che si spuntano da soli mentre si compila; sul
+     telefono al loro posto c'e' una barra che resta in alto.
+   - APPENA MANDATA: cosa succede adesso, e come ti vedranno in vetrina.
+
+   Chi un profilo ce l'ha gia' torna qui per MODIFICARLO: stesso modulo,
+   senza passi, con lo stato della candidatura al loro posto.
 
    La pagina non reindirizza mai: chi arriva qui da un link condiviso deve
-   vedere di cosa si tratta *prima* di decidere se fare login.
+   vedere di cosa si tratta *prima* di decidere se accedere.
    ========================================================================= */
 
-// La base di GitHub Pages non è '/', quindi ogni asset in public/ va prefissato.
-const LOGO_SRC = LOGO
-
-// Sotto questa soglia di caratteri residui il contatore passa al coral.
+// Sotto questa soglia di caratteri residui il contatore della bio cambia colore.
 const BIO_WARN_AT = 30
 
-// Quanto resta a schermo il messaggio di conferma del salvataggio.
+// Quanto resta a schermo la conferma del salvataggio, in modifica.
 const SAVED_MESSAGE_MS = 6000
+
+/* La foto della pagina d'ingresso, dalla prima serata con un fotografo. Per
+   cambiarla basta cambiare il nome: deve essere uno scatto di quella
+   galleria, in src/data/gallerie.json. */
+const FOTO_INGRESSO = { slug: 'torino-connect-vol1', base: '10-al-fondale-prima-di-salutarsi' }
+
+/* I quattro passi, nell'ordine. Le parole stanno nel catalogo (join.passi). */
+const PASSI = ['google', 'profilo', 'domande', 'risposta']
 
 function cx(...parts) {
   return parts.filter(Boolean).join(' ')
@@ -56,6 +76,12 @@ function cx(...parts) {
 function describedBy(...parts) {
   const value = parts.filter(Boolean).join(' ')
   return value || undefined
+}
+
+/* Un campo che ha una risposta. Con String() perche' quello che arriva dalla
+   candidatura salvata puo' essere null, e null.trim() fa cadere la pagina. */
+function pieno(valore) {
+  return String(valore ?? '').trim() !== ''
 }
 
 // Accettiamo solo http/https: un `javascript:` in un attributo src sarebbe una
@@ -71,8 +97,7 @@ function isHttpUrl(value) {
 }
 
 // `t` come primo argomento e non un hook dentro: questa funzione sta fuori dal
-// componente perché è pura, ed è il posto giusto per lei. Chi la chiama ha già
-// `t` sotto mano.
+// componente perché è pura. Chi la chiama ha già `t` sotto mano.
 function saveErrorText(t, err) {
   const code = err && typeof err === 'object' ? err.code : ''
   switch (code) {
@@ -104,107 +129,135 @@ export default function Join() {
   const firebaseMissing = isFirebaseConfigured === false
 
   return (
-    <section className={s.page} aria-labelledby="join-title">
+    <section className={s.pagina} aria-labelledby="join-title">
       {loading ? (
-        <JoinLoading />
+        <Attesa />
       ) : user ? (
-        <ProfileForm firebaseMissing={firebaseMissing} />
+        <Modulo firebaseMissing={firebaseMissing} />
       ) : (
-        <JoinPitch firebaseMissing={firebaseMissing} />
+        <Ingresso firebaseMissing={firebaseMissing} />
       )}
     </section>
   )
 }
 
-/* ------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------
+   I pezzi comuni
+------------------------------------------------------------------------- */
 
 /** Avviso di configurazione mancante. Il sito deve aprirsi comunque. */
 function ConfigNotice() {
   const { t } = useI18n()
 
   return (
-    <p className={s.configNotice}>
+    <p className={s.config}>
       <strong>{t('join.configTitolo')}</strong> {t('join.configTesto1')}{' '}
       <code>VITE_FIREBASE_*</code> {t('join.configTesto2')}
     </p>
   )
 }
 
-/** Primo istante: onAuthStateChanged non ha ancora risposto. */
-function JoinLoading() {
+/**
+ * I quattro passi, ognuno fatto, da fare adesso o dopo.
+ *
+ * Un elenco ordinato: il numero nel cerchio e' solo per gli occhi, la
+ * posizione la dice gia' l'elenco. Chi e' fatto lo dice anche a parole.
+ *
+ * @param {Array<'fatto'|'adesso'|'dopo'>} stati uno per passo.
+ */
+function Passi({ stati, className = '' }) {
   const { t } = useI18n()
 
   return (
-    <div className="container">
-      <header className={s.head}>
-        <img className={s.mark} src={LOGO_SRC} alt="YET" />
-        <h1 id="join-title" className={s.title}>
+    <ol className={cx(s.passi, className)}>
+      {PASSI.map((passo, i) => {
+        const stato = stati[i]
+        const descrizione =
+          passo === 'google' && stato === 'fatto'
+            ? t('join.passi.googleFatto')
+            : t(`join.passi.${passo}Testo`)
+        return (
+          <li
+            className={s.passo}
+            data-stato={stato}
+            aria-current={stato === 'adesso' ? 'step' : undefined}
+            key={passo}
+          >
+            <span className={s.passoSegno} aria-hidden="true">
+              {stato === 'fatto' ? <Icona nome="spunta" size={14} /> : i + 1}
+            </span>
+            <span className={s.passoTesto}>
+              <span className={s.passoTitolo}>
+                {t(`join.passi.${passo}`)}
+                {stato === 'fatto' && <span className="sr-only"> {t('join.passi.fatto')}</span>}
+              </span>
+              <span className={s.passoDescrizione}>{descrizione}</span>
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** Primo istante: onAuthStateChanged non ha ancora risposto. */
+function Attesa() {
+  const { t } = useI18n()
+
+  return (
+    <div className={`container ${s.griglia}`}>
+      <div className={s.lato}>
+        <h1 id="join-title" className={s.titolo}>
           {t('join.titolo')}
         </h1>
-      </header>
-
-      {/* Gli scheletri sono decorativi: il messaggio parlato è quello sotto. */}
-      <div className={s.loadingBlocks} aria-hidden="true">
-        <Skeleton height="1.5rem" width="55%" />
-        <Skeleton height="4rem" />
-        <Skeleton height="4rem" />
-        <Skeleton height="3rem" width="14rem" />
+        <p className={s.lead}>{t('join.lead')}</p>
       </div>
-      <p className="sr-only" role="status">
-        {t('join.liveControllo')}
-      </p>
+      <div className={s.colonna}>
+        {/* Gli scheletri sono decorativi: il messaggio parlato è quello sotto. */}
+        <Scheletro />
+        <p className="sr-only" role="status">
+          {t('join.liveControllo')}
+        </p>
+      </div>
     </div>
   )
 }
 
-/* ------------------------------------------------------------------------- */
+function Scheletro() {
+  return (
+    <div className={cx(s.scheda, s.scheletro)} aria-hidden="true">
+      <Skeleton height="1.5rem" width="40%" />
+      <Skeleton height="3rem" />
+      <Skeleton height="3rem" />
+      <Skeleton height="7rem" />
+    </div>
+  )
+}
 
-/** Faccia A, visitatore non autenticato. */
-function JoinPitch({ firebaseMissing }) {
+/* -------------------------------------------------------------------------
+   Faccia A: chi non ha ancora fatto l'accesso
+------------------------------------------------------------------------- */
+
+function Ingresso({ firebaseMissing }) {
   const { signIn, error } = useAuth()
   const { t } = useI18n()
   const [pending, setPending] = useState(false)
   const [localError, setLocalError] = useState(null)
 
-  /* Calcolato una volta sola: lo user agent non cambia durante la visita, e
-     rifarlo a ogni render sarebbe lavoro buttato. */
+  /* Calcolato una volta sola: lo user agent non cambia durante la visita. */
   const [inApp] = useState(isInAppBrowser)
 
-
-  /* I cinque punti. Il numero è decorazione, il testo sta nel catalogo: qui
-     resta solo l'ordine, che è una decisione di contenuto.
-     Il primo punto riusa la descrizione lunga del club, la stessa della home:
-     due copie della stessa presentazione divergerebbero al primo ritocco. */
-  const points = [
-    { n: '01', title: t('join.punti.chiSiamo.titolo'), text: t('community.descrizione') },
-    {
-      n: '02',
-      title: t('join.punti.perChi.titolo'),
-      text: t('join.punti.perChi.testo', {
-        eta: t('community.fasciaEta'),
-        citta: t('community.citta'),
-      }),
-    },
-    { n: '03', title: t('join.punti.cosaSiFa.titolo'), text: t('join.punti.cosaSiFa.testo') },
-    {
-      n: '04',
-      title: t('join.punti.comeSiEntra.titolo'),
-      text: t('join.punti.comeSiEntra.testo'),
-    },
-    { n: '05', title: t('join.punti.seNonHai.titolo'), text: t('join.punti.seNonHai.testo') },
-  ]
-
-  async function handleSignIn() {
+  async function entra() {
     setLocalError(null)
     setPending(true)
     try {
       // Per contratto signIn() non lancia, ma il try resta: se un domani
-      // lanciasse, qui l'utente vedrebbe un messaggio invece di niente.
+      // lanciasse, qui si vedrebbe un messaggio invece di niente.
       await signIn()
     } catch (err) {
       setLocalError(err)
     } finally {
-      // Con il fallback su signInWithRedirect la pagina se ne va prima di
+      // Con il ripiego su signInWithRedirect la pagina se ne va prima di
       // arrivare qui, e va bene: al ritorno il componente è nuovo.
       setPending(false)
     }
@@ -218,71 +271,87 @@ function JoinPitch({ firebaseMissing }) {
       : ''
 
   return (
-    <div className="container">
-      <header className={s.head}>
-        <img className={s.mark} src={LOGO_SRC} alt="YET" />
-        <h1 id="join-title" className={s.title}>
+    <div className={`container ${s.ingresso}`}>
+      <div className={s.ingressoTesto}>
+        <h1 id="join-title" className={s.titolo}>
           {t('join.titolo')}
         </h1>
-        <p className={s.lead}>{t('community.descrizioneBreve')}</p>
-      </header>
+        <p className={s.lead}>{t('join.lead')}</p>
 
-      {firebaseMissing && <ConfigNotice />}
+        {firebaseMissing && <ConfigNotice />}
 
-      <ul className={s.points}>
-        {points.map((point) => (
-          <li className={s.point} key={point.n}>
-            <span className={s.pointNum} aria-hidden="true">
-              {point.n}
-            </span>
-            <h2 className={s.pointTitle}>{point.title}</h2>
-            <p className={s.pointText}>{point.text}</p>
-          </li>
-        ))}
-      </ul>
+        <div className={s.google}>
+          <button
+            type="button"
+            className={s.bottoneGoogle}
+            onClick={entra}
+            disabled={pending || firebaseMissing}
+            aria-busy={pending || undefined}
+          >
+            <Icona nome="google" size={20} />
+            {pending ? t('nav.attendi') : t('join.continuaGoogle')}
+          </button>
+          <p className={s.googleNota}>{t('join.ctaNota')}</p>
 
-      {/* Prima del login: il profilo richiede un'approvazione, il gruppo no.
-          Chi non se la sente di aspettare ha comunque un modo di entrare
-          oggi, invece di chiudere la pagina. */}
-
-      <HandsDivider />
-
-      <div className={s.cta}>
-        {/* Avviso PRIMA del tentativo, non dopo: dentro il browser interno di
-            un'app Google rifiuta l'accesso a prescindere, e farlo scoprire con
-            un errore dopo il tocco e' solo un giro in piu'. Il bottone resta
-            attivo perche' il riconoscimento guarda lo user agent e puo'
-            sbagliare: non gli lasciamo il potere di bloccare l'accesso. */}
-        {inApp && (
-          <p className={s.inAppNotice} role="note">
-            <strong>{t('join.inAppTitolo')}</strong> {t('join.inAppTesto')}
+          {/* Il paragrafo di stato resta SEMPRE nel DOM, anche vuoto: uno
+              role="status" inserito insieme al suo testo spesso non viene
+              annunciato, perché lo screen reader non lo stava osservando. */}
+          <p className={cx(s.statoAccesso, shownError && !pending && s.statoErrore)} role="status">
+            {statusText}
           </p>
+        </div>
+
+        {/* Subito sotto il bottone, prima del tentativo: dentro il browser
+            interno di un'app Google rifiuta l'accesso a prescindere, e farlo
+            scoprire con un errore dopo il tocco e' solo un giro in piu'. Il
+            bottone resta attivo perche' il riconoscimento guarda lo user
+            agent e puo' sbagliare: non gli lasciamo il potere di bloccare. */}
+        {inApp && (
+          <div className={s.inApp} role="note">
+            <p className={s.inAppTitolo}>{t('join.inAppTitolo')}</p>
+            <p className={s.inAppTesto}>{t('join.inAppTesto')}</p>
+          </div>
         )}
 
-        <button
-          type="button"
-          className={s.primary}
-          onClick={handleSignIn}
-          disabled={pending || firebaseMissing}
-          aria-busy={pending || undefined}
-        >
-          {pending ? t('nav.attendi') : t('gate.accediGoogle')}
-        </button>
-
-        <p className={s.ctaNote}>{t('join.ctaNota')}</p>
-
-        {/* Il paragrafo di stato resta SEMPRE nel DOM, anche vuoto: uno
-            role="status" inserito insieme al suo testo spesso non viene
-            annunciato, perché lo screen reader non lo stava osservando. */}
-        <p className={cx(s.status, shownError && !pending && s.statusError)} role="status">
-          {statusText}
-        </p>
+        <Passi stati={['adesso', 'dopo', 'dopo', 'dopo']} className={s.passiIngresso} />
       </div>
+
+      <FotoDiUnaSerata />
     </div>
   )
 }
 
-/* ------------------------------------------------------------------------- */
+/** Una foto vera, con la didascalia che dice dove, quando e chi ha scattato. */
+function FotoDiUnaSerata() {
+  const { lang, t } = useI18n()
+  const scatto = gallerie[FOTO_INGRESSO.slug]?.scatti.find((x) => x.base === FOTO_INGRESSO.base)
+  const evento = eventoDiSlug(FOTO_INGRESSO.slug)
+  /* Se qualcuno rinomina lo scatto senza aggiornare qui, la foto sparisce
+     invece di lasciare un riquadro vuoto. */
+  if (!scatto || !evento) return null
+
+  const voci = { titolo: evento.titolo, citta: evento.citta, data: formatDate(evento.data, lang) }
+  const didascalia = evento.fotografo
+    ? t('home.didascalia', { ...voci, chi: evento.fotografo.nome })
+    : t('home.didascaliaSenzaFotografo', voci)
+
+  return (
+    <figure className={s.ingressoFoto}>
+      <div className={s.cornice}>
+        <Foto
+          slug={FOTO_INGRESSO.slug}
+          scatto={scatto}
+          sizes="(min-width: 75rem) 36rem, (min-width: 60rem) 45vw, 100vw"
+        />
+      </div>
+      <figcaption className={s.didascalia}>{didascalia}</figcaption>
+    </figure>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   Faccia B: il modulo
+------------------------------------------------------------------------- */
 
 const EMPTY_FORM = {
   displayName: '',
@@ -310,10 +379,11 @@ const EMPTY_FORM = {
   nessunProgettoLink: false,
 
   /* LE RISPOSTE DI SELEZIONE.
-     Stanno nello stesso stato dei campi pubblici perche' il form e' uno solo
-     e si manda in una volta, ma finiscono in DUE documenti diversi: questi in
-     candidature/{uid}, che leggono solo l'interessato e gli admin. Il confine
-     e' in handleSubmit, ed e' l'unico punto dove le due strade si separano. */
+     Stanno nello stesso stato dei campi pubblici perche' il modulo e' uno
+     solo e si manda in una volta, ma finiscono in DUE documenti diversi:
+     queste in candidature/{uid}, che leggono solo l'interessato e gli admin.
+     Il confine e' in handleSubmit, ed e' l'unico punto dove le due strade si
+     separano. */
   dataNascita: '',
   whatsapp: '',
   occupazione: '',
@@ -336,20 +406,15 @@ const CAMPI_CANDIDATURA = [
   'motivazione', 'consensoPrivacy', 'consensoWhatsapp',
 ]
 
-/** L'asterisco, piu' la stessa cosa detta a parole per chi non lo vede. */
-function Obbligatorio({ t }) {
-  return (
-    <>
-      <span className={s.req} aria-hidden="true">
-        *
-      </span>
-      <span className="sr-only">{t('join.form.obbligatorio')}</span>
-    </>
-  )
-}
+/* I tre link di "Dove trovarti", con la spunta che dice "non ce l'ho". */
+const LINK = [
+  { campo: 'linkedin', nessuno: 'nessunLinkedin', etichetta: 'social.linkedin', segnaposto: 'join.form.linkedinPlaceholder' },
+  { campo: 'instagram', nessuno: 'nessunInstagram', etichetta: 'social.instagram', segnaposto: 'join.form.instagramPlaceholder' },
+  { campo: 'other', nessuno: 'nessunAltro', etichetta: 'join.form.altro', segnaposto: 'join.form.altroPlaceholder' },
+]
 
 /**
- * «Non ce l'ho», sotto un campo che adesso vuole una risposta.
+ * «Non ce l'ho», accanto a un link che adesso vuole una risposta.
  *
  * Spuntandola il campo si svuota e si spegne, e non e' un vezzo: un indirizzo
  * rimasto scritto dentro un campo disattivato sembra salvato e non lo e'.
@@ -359,7 +424,7 @@ function NonCeLHo({ id, attivo, onCambia, testo }) {
   return (
     <label className={s.nonCeLHo} htmlFor={id}>
       <input
-        className={s.nonCeLHoBox}
+        className={s.casella}
         id={id}
         type="checkbox"
         checked={attivo === true}
@@ -370,7 +435,7 @@ function NonCeLHo({ id, attivo, onCambia, testo }) {
   )
 }
 
-/** Dal documento Firestore (più i dati Google come ripiego) allo stato del form. */
+/** Dal documento Firestore (più i dati Google come ripiego) allo stato del modulo. */
 function formFromProfile(profile, user) {
   const socials = (profile && profile.socials) || {}
   return {
@@ -378,7 +443,7 @@ function formFromProfile(profile, user) {
     location: (profile && profile.location) || '',
     bio: (profile && profile.bio) || '',
     /* Su un documento nato prima che questi campi esistessero sono assenti,
-       non vuoti: il `|| ''` è quello che tiene il textarea controllato invece
+       non vuoti: il `|| ''` è quello che tiene il campo controllato invece
        di farlo passare a undefined, che React tratta come non controllato e
        che fa perdere il valore al primo tasto. */
     project: (profile && profile.project) || '',
@@ -400,8 +465,58 @@ function formFromProfile(profile, user) {
   }
 }
 
-/** Faccia B, utente autenticato: crea o aggiorna il proprio profilo. */
-function ProfileForm({ firebaseMissing }) {
+/** Lo stato della candidatura, al posto dei passi per chi ha gia' un profilo. */
+function StatoCandidatura({ stato }) {
+  const { t } = useI18n()
+  /* Un profilo senza stato non e' pubblico (le regole mostrano solo gli
+     approvati): per chi lo guarda e' come se fosse ancora in attesa. */
+  const voce = stato === 'approved' ? 'approvato' : stato === 'rejected' ? 'rifiutata' : 'attesa'
+  const tono = { approvato: s.statoOk, attesa: s.statoAttesa, rifiutata: s.statoNo }[voce]
+
+  return (
+    <div className={cx(s.statoBox, tono)}>
+      <p className={s.statoBoxTitolo}>{t(`join.form.${voce}Titolo`)}</p>
+      <p className={s.statoBoxTesto}>{t(`join.form.${voce}Testo`)}</p>
+    </div>
+  )
+}
+
+/**
+ * La barra del telefono: a che passo sei e quanti ne hai fatti. Resta in
+ * alto mentre si scorre il modulo, che sul telefono e' lungo.
+ *
+ * @param {boolean[]} fatti accesso, profilo, domande.
+ */
+function Avanzamento({ fatti }) {
+  const { t } = useI18n()
+  const n = fatti.filter(Boolean).length
+  const primo = fatti.indexOf(false)
+  const titolo =
+    primo === 1
+      ? t('join.passi.profilo')
+      : primo === 2
+        ? t('join.passi.domande')
+        : t('candidatura.consensi')
+
+  return (
+    <div className={s.avanzamento}>
+      <p className={s.avanzamentoRiga}>
+        <span className={s.avanzamentoTitolo}>{titolo}</span>
+        <span className={s.avanzamentoConta}>
+          {t('join.avanzamento', { n, totale: fatti.length })}
+        </span>
+      </p>
+      <span className={s.barre} aria-hidden="true">
+        {fatti.map((fatto, i) => (
+          <span className={cx(s.barra, fatto && s.barraFatta)} key={PASSI[i]} />
+        ))}
+      </span>
+    </div>
+  )
+}
+
+/** Faccia B, utente autenticato: si candida, o modifica il proprio profilo. */
+function Modulo({ firebaseMissing }) {
   const { user, profile, profileLoading, refreshProfile } = useAuth()
   const { lang, t } = useI18n()
   const fid = useId()
@@ -411,30 +526,52 @@ function ProfileForm({ firebaseMissing }) {
   const [saveState, setSaveState] = useState('idle') // idle | saving | saved | error
   const [saveError, setSaveError] = useState(null)
   /* Quanti campi mancano all'ultimo tentativo di salvataggio.
-     Esiste per un guaio vero: premendo "Crea il mio profilo" con qualcosa di
+     Esiste per un guaio vero: premendo il bottone con qualcosa di
      incompleto, la pagina portava il fuoco sul primo campo sbagliato e li'
      finiva. Se quel campo era gia' a schermo non si muoveva niente di
      visibile, e sotto al bottone restava il vuoto: chi lo premeva si
      convinceva di aver mandato la richiesta, e nel pannello non arrivava
      niente. Adesso sotto al bottone c'e' scritto cosa manca. */
   const [mancanti, setMancanti] = useState(0)
-  const [savedNow, setSavedNow] = useState(false)
+  /* La candidatura e' appena partita: al posto del modulo si legge cosa
+     succede adesso. "Cambia una risposta" riporta al modulo. */
+  const [appenaMandata, setAppenaMandata] = useState(false)
   const [avatarBusy, setAvatarBusy] = useState(false)
   const [avatarError, setAvatarError] = useState(null)
+  /* Il campo per incollare il link di una foto: chiuso, perche' quasi tutti
+     la foto la caricano dal telefono. */
+  const [linkFotoAperto, setLinkFotoAperto] = useState(false)
+  const [photoCheck, setPhotoCheck] = useState('idle') // idle | badUrl | checking | ok | error
+
+  const nameRef = useRef(null)
+  const placeRef = useRef(null)
+  const bioRef = useRef(null)
+  const photoRef = useRef(null)
+  const fileRef = useRef(null)
+  const savedTimer = useRef(null)
+  const apriLinkOra = useRef(false)
+
+  // `dirty` distingue "modulo mai toccato" da "l'utente sta scrivendo". Serve
+  // all'effect di sotto e NON viene mai riazzerato: una volta che l'utente ha
+  // scritto qualcosa, nessun aggiornamento del profilo può più sovrascriverlo.
+  const dirty = useRef(false)
+  const hydratedUid = useRef(null)
 
   /* Comprime la foto scelta e la mette nel campo come data URL.
      Il ridimensionamento non è un vezzo: la foto profilo finisce DENTRO il
-     documento dell'utente, e la pagina Membri scarica tutti i profili in una
-     volta. Una foto da telefono non compressa vorrebbe dire decine di megabyte
-     su un elenco di trenta persone, sulla connessione di chi lo apre in giro. */
+     documento dell'utente, e la vetrina scarica i profili con le foto
+     dentro. Una foto da telefono non compressa vorrebbe dire decine di
+     megabyte su un elenco di trenta persone. */
   async function caricaAvatar(file, input) {
     if (!file) return
+    dirty.current = true
     setAvatarError(null)
     setAvatarBusy(true)
     try {
       const esito = await compressAvatar(file)
       setForm((prev) => ({ ...prev, photoURL: esito.dataUrl }))
       setErrors((prev) => ({ ...prev, photoURL: undefined }))
+      setLinkFotoAperto(false)
     } catch (err) {
       setAvatarError(messaggioErrore(t, err, 'join.form.fotoNonUsabile'))
     } finally {
@@ -445,22 +582,8 @@ function ProfileForm({ firebaseMissing }) {
     }
   }
 
-  const [photoCheck, setPhotoCheck] = useState('idle') // idle | badUrl | checking | ok | error
-
-  const nameRef = useRef(null)
-  const placeRef = useRef(null)
-  const bioRef = useRef(null)
-  const photoRef = useRef(null)
-  const savedTimer = useRef(null)
-
-  // `dirty` distingue "form mai toccato" da "l'utente sta scrivendo". Serve
-  // all'effect di sotto e NON viene mai riazzerato: una volta che l'utente ha
-  // scritto qualcosa, nessun aggiornamento del profilo può più sovrascriverlo.
-  const dirty = useRef(false)
-  const hydratedUid = useRef(null)
-
   /* Pre-riempimento. `profile` arriva in modo asincrono, quindi lo stato del
-     form si inizializza qui e non in useState.
+     modulo si inizializza qui e non in useState.
 
      Tre casi da non sbagliare:
      - l'utente sta già scrivendo -> non tocchiamo niente;
@@ -477,29 +600,21 @@ function ProfileForm({ firebaseMissing }) {
     if (profile == null && profileLoading) return
 
     hydratedUid.current = user.uid
-    /* FUSO, NON SOSTITUITO, e non e' un dettaglio: formFromProfile() torna i
-       soli campi PUBBLICI, quindi un setForm secco cancellava dallo stato
-       tutte le risposte di selezione, lasciandole a `undefined` invece che a
-       stringa vuota. Per chi si candida la prima volta non c'e' nessuna
-       candidatura da rileggere che le rimetta a posto, e premere Manda senza
-       aver scritto la motivazione non dava l'errore: lanciava un'eccezione su
-       `form.motivazione.trim()` e non succedeva niente. Si vedeva solo
-       lasciando vuoto proprio il campo che la validazione doveva segnalare.
+    /* FUSO, NON SOSTITUITO: formFromProfile() torna i soli campi PUBBLICI,
+       e un setForm secco cancellerebbe dallo stato le risposte di selezione,
+       lasciandole a `undefined` invece che a stringa vuota.
 
        Quando si cambia account si riparte invece da zero: tenere la data di
-       nascita di chi c'era prima dentro il form di qualcun altro non e'
+       nascita di chi c'era prima dentro il modulo di qualcun altro non e'
        comodita', e' un dato della persona sbagliata. */
     setForm((prec) => ({ ...(switched ? EMPTY_FORM : prec), ...formFromProfile(profile, user) }))
   }, [user, profile, profileLoading])
 
   /* Le risposte di selezione arrivano da un'altra collection, quindi da una
-     lettura a parte. Vanno fuse in quello che c'e' GIA' nel form e non messe
-     al posto suo: l'effetto qui sopra ha appena scritto i campi pubblici, e
-     un setForm che parte da zero li cancellerebbe.
-
-     Non tocca niente se la persona ha gia' cominciato a scrivere: una
-     risposta di rete che arriva tardi e sovrascrive quello che uno sta
-     battendo e' il modo piu' veloce di far perdere fiducia a un form. */
+     lettura a parte. Vanno fuse in quello che c'e' GIA' nel modulo, e non
+     toccano niente se la persona ha gia' cominciato a scrivere: una risposta
+     di rete che arriva tardi e sovrascrive quello che uno sta battendo e' il
+     modo piu' veloce di far perdere fiducia a un modulo. */
   useEffect(() => {
     if (!user) return undefined
     let vivo = true
@@ -509,14 +624,13 @@ function ProfileForm({ firebaseMissing }) {
         if (!vivo || !c || dirty.current) return
         const risposte = {}
         for (const campo of CAMPI_CANDIDATURA) {
-          if (c[campo] !== undefined) risposte[campo] = c[campo]
+          if (c[campo] !== undefined && c[campo] !== null) risposte[campo] = c[campo]
         }
         setForm((prec) => ({ ...prec, ...risposte }))
       })
       .catch(() => {
         /* In silenzio: non averne una e non riuscire a leggerla portano
-           allo stesso posto, cioe' un form da riempire. Un errore qui
-           direbbe solo "e' successo qualcosa" a chi non puo' farci niente. */
+           allo stesso posto, cioe' un modulo da riempire. */
       })
 
     return () => {
@@ -528,9 +642,9 @@ function ProfileForm({ firebaseMissing }) {
   useEffect(() => () => clearTimeout(savedTimer.current), [])
 
   /* Anteprima della foto. Non basta l'onError di <Avatar> (che ricade sulle
-     iniziali in silenzio): qui vogliamo dirlo all'utente. Sondiamo l'URL con
-     un Image() fuori dal DOM, con mezzo secondo di debounce per non fare una
-     richiesta di rete a ogni tasto. */
+     iniziali in silenzio): qui vogliamo dirlo. Sondiamo l'URL con un Image()
+     fuori dal DOM, con mezzo secondo di attesa per non fare una richiesta di
+     rete a ogni tasto. */
   const photoValue = form.photoURL.trim()
   useEffect(() => {
     if (!photoValue) {
@@ -538,8 +652,7 @@ function ProfileForm({ firebaseMissing }) {
       return
     }
     if (photoValue.startsWith('data:')) {
-      // Foto appena compressa da noi: è già stata decodificata per comprimerla,
-      // quindi sondarla di nuovo sarebbe lavoro inutile.
+      // Foto appena compressa da noi: è già stata decodificata per comprimerla.
       setPhotoCheck('ok')
       return
     }
@@ -567,22 +680,31 @@ function ProfileForm({ firebaseMissing }) {
     }
   }, [photoValue])
 
+  /* Aperto il campo del link, il fuoco ci va dentro: chi ha toccato "incolla
+     il link" vuole incollare, non cercare dove. */
+  const linkFotoVisibile = linkFotoAperto || photoCheck === 'badUrl' || photoCheck === 'error'
+  useEffect(() => {
+    if (linkFotoVisibile && apriLinkOra.current) {
+      apriLinkOra.current = false
+      photoRef.current?.focus()
+    }
+  }, [linkFotoVisibile])
+
   function update(field) {
     return (event) => {
       dirty.current = true
       const { value } = event.target
       setForm((prev) => ({ ...prev, [field]: value }))
       // L'errore di un campo sparisce appena lo si modifica: tenerlo lì mentre
-      // l'utente corregge è solo rumore.
+      // si corregge è solo rumore.
       setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
-      // Anche il messaggio di errore del salvataggio non ha più senso.
       if (saveState === 'error') setSaveState('idle')
     }
   }
 
   /* Come update(), ma prende il valore gia' pronto invece di cavarlo
-     dall'evento. Serve ai campi che non sono caselle di testo: una casella a
-     scelta singola porta il valore nell'attributo, una spunta lo porta in
+     dall'evento. Serve ai campi che non sono caselle di testo: una scelta
+     singola porta il valore nell'attributo, una spunta lo porta in
      `checked`, e un solo handler che legge `event.target.value` prenderebbe
      la stringa "on" da tutte le spunte. */
   function scrivi(campo, valore) {
@@ -590,6 +712,12 @@ function ProfileForm({ firebaseMissing }) {
     setForm((prec) => ({ ...prec, [campo]: valore }))
     setErrors((prec) => (prec[campo] ? { ...prec, [campo]: undefined } : prec))
     if (saveState === 'error') setSaveState('idle')
+  }
+
+  function togliFoto() {
+    dirty.current = true
+    setForm((prev) => ({ ...prev, photoURL: '' }))
+    setAvatarError(null)
   }
 
   const bioLength = form.bio.length
@@ -600,11 +728,11 @@ function ProfileForm({ firebaseMissing }) {
   const saving = saveState === 'saving'
 
   /* Chi ha gia' un profilo lo sta MODIFICANDO, non si sta candidando. In quel
-     caso l'unico campo obbligatorio e' il nome: chi torna qui per cambiare
-     una foto o un link non deve dover ricompilare citta', presentazione e
-     tutte le domande di selezione, compresa la data di nascita e il numero
-     di telefono. L'obbligo vale per la PRIMA volta, quando la tessera nasce
-     e quelle risposte servono a decidere se approvarla. */
+     caso l'unico campo obbligatorio e' il nome (piu' la foto, vedi sotto):
+     chi torna qui per cambiare un link non deve dover ricompilare citta',
+     presentazione e tutte le domande di selezione. L'obbligo vale per la
+     PRIMA volta, quando la scheda nasce e quelle risposte servono a decidere
+     se approvarla. */
   const modifica = profile != null
 
   /* Un profilo gia' salvato ma senza foto. E' il caso per cui la Layout
@@ -612,9 +740,32 @@ function ProfileForm({ firebaseMissing }) {
      l'unica pagina che puo' vedere (piu' le informative). */
   const senzaFoto = modifica && !String(profile?.photoURL ?? '').trim()
 
-  // Il link ai membri compare dopo il primo salvataggio, ma anche a chi ha già
-  // un profilo salvato: è già in quella lista, non ha senso nascondergli la via.
-  const canSeeMembers = savedNow || profile != null
+  /* A che punto e' chi si candida: servono ai passi e alla barra. Le stesse
+     condizioni che handleSubmit pretende, guardate prima di premere. */
+  const profiloCompleto =
+    pieno(form.displayName) &&
+    pieno(form.location) &&
+    pieno(form.bio) &&
+    !bioOver &&
+    pieno(form.photoURL) &&
+    pieno(form.project) &&
+    pieno(form.looking) &&
+    pieno(form.skills) &&
+    LINK.every(({ campo, nessuno }) => pieno(form[campo]) || form[nessuno] === true)
+
+  const domandeComplete =
+    anniCompiuti(form.dataNascita) !== null &&
+    normalizzaWhatsapp(form.whatsapp) !== '' &&
+    ['occupazione', 'ruolo', 'stadioProgetto', 'nPitch', 'nEventi', 'fonte'].every((c) => pieno(form[c])) &&
+    (form.stadioProgetto === 'nessuno' || pieno(form.progettoLink) || form.nessunProgettoLink === true) &&
+    (form.nEventi === 'zero' || pieno(form.eventiQuali)) &&
+    pieno(form.motivazione)
+
+  const fatti = [true, profiloCompleto, domandeComplete]
+  const primoDaFare = fatti.indexOf(false)
+  const stati = appenaMandata
+    ? ['fatto', 'fatto', 'fatto', 'adesso']
+    : [...fatti.map((f, i) => (f ? 'fatto' : i === primoDaFare ? 'adesso' : 'dopo')), 'dopo']
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -628,19 +779,17 @@ function ProfileForm({ firebaseMissing }) {
       nextErrors.displayName = t('join.form.nomeErrore')
     }
     /* Citta' e presentazione sono obbligatorie, e non e' burocrazia: una
-       tessera in vetrina senza un luogo e senza due righe non dice niente a
-       nessuno, e i filtri per citta' della vetrina non hanno niente da
-       filtrare. Restano facoltativi i tre campi di "Cosa fai": quelli
-       aggiungono, non reggono la tessera. */
+       scheda in vetrina senza un luogo e senza due righe non dice niente a
+       nessuno, e i filtri per citta' non hanno niente da filtrare. */
     if (!modifica && !form.location.trim()) {
       nextErrors.location = t('join.form.luogoErrore')
     }
     if (!modifica && !form.bio.trim()) {
       nextErrors.bio = t('join.form.bioObbligatoria')
     }
-    // Validiamo la lunghezza in JS anche se il textarea ha maxLength: maxLength
-    // non tocca i valori impostati da programma, e un profilo salvato prima che
-    // il limite esistesse può arrivare già più lungo di BIO_MAX.
+    // La lunghezza si controlla anche qui: maxLength non tocca i valori
+    // impostati da programma, e un profilo salvato prima che il limite
+    // esistesse può arrivare già più lungo di BIO_MAX.
     if (bioOver) {
       nextErrors.bio = t('join.form.bioErrore', {
         max: BIO_MAX,
@@ -650,43 +799,31 @@ function ProfileForm({ firebaseMissing }) {
     if (photoURL && !photoURL.startsWith('data:') && !isHttpUrl(photoURL)) {
       nextErrors.photoURL = t('join.form.fotoErrore')
     }
-    /* LA FOTO E' OBBLIGATORIA, sempre: in vetrina una tessera
-       con le iniziali grigie non fa capire chi sei, e chi organizza deve poter
-       riconoscere le persone agli eventi. Vale anche la foto dell'account
-       Google, che il form mette gia' da solo: per la maggior parte delle
-       persone il campo arriva pieno e non devono fare niente.
+    /* LA FOTO E' OBBLIGATORIA, sempre: in vetrina una scheda con le iniziali
+       grigie non fa capire chi sei, e chi organizza deve poter riconoscere le
+       persone agli eventi. Vale anche la foto dell'account Google, che il
+       modulo mette gia' da solo.
 
-       Anche IN MODIFICA, a differenza degli altri campi, ed e' voluto: chi ha
-       un profilo senza foto viene mandato qui appena entra (vedi Layout.jsx)
-       proprio per metterla, e un salvataggio che la lasciasse vuota lo
-       rimanderebbe qui all'infinito. */
+       Anche IN MODIFICA, ed e' voluto: chi ha un profilo senza foto viene
+       mandato qui appena entra (vedi Layout.jsx) proprio per metterla, e un
+       salvataggio che la lasciasse vuota lo rimanderebbe qui all'infinito. */
     if (!photoURL) {
       nextErrors.photoURL = t('join.form.fotoObbligatoria')
     }
 
-    /* I TRE CAMPI DI «COSA FAI» E I TRE LINK ADESSO VOGLIONO UNA RISPOSTA.
-       Erano facoltativi, e qui sopra c'era scritto che un profilo con solo
-       nome e bio doveva restare legittimo. La scelta e' cambiata: una tessera
-       che non dice cosa fai, cosa cerchi e dove trovarti non serve a chi la
-       legge, ed e' esattamente il mestiere della vetrina.
+    /* I TRE CAMPI DI COSA FAI E I TRE LINK VOGLIONO UNA RISPOSTA, alla prima
+       candidatura. Per i link la domanda si puo' chiudere anche con un no, ed
+       e' la ragione delle spunte «Non ce l'ho»: pretendere un indirizzo
+       LinkedIn da chi su LinkedIn non c'e' non e' rigore, e' un muro.
 
-       Per i tre link la domanda si puo' pero' chiudere anche con un no, ed e'
-       la ragione per cui esistono gli interruttori «non ce l'ho»: pretendere
-       un indirizzo LinkedIn da chi su LinkedIn non c'e' non e' rigore, e' un
-       muro, e chi lo trova davanti chiude la pagina.
-
-       Solo alla prima candidatura: in modifica resta tutto com'era, perche'
-       chi ha un profilo nato prima di questa regola non deve ritrovarsi il
-       salvataggio bloccato per campi che allora nessuno gli aveva chiesto. */
+       In modifica resta tutto com'era: chi ha un profilo nato prima di questa
+       regola non deve ritrovarsi il salvataggio bloccato per campi che allora
+       nessuno gli aveva chiesto. */
     if (!modifica) {
       for (const campo of ['project', 'looking', 'skills']) {
         if (!form[campo].trim()) nextErrors[campo] = t('join.form.rispostaObbligatoria')
       }
-      for (const [campo, nessuno] of [
-        ['linkedin', 'nessunLinkedin'],
-        ['instagram', 'nessunInstagram'],
-        ['other', 'nessunAltro'],
-      ]) {
+      for (const { campo, nessuno } of LINK) {
         if (!form[campo].trim() && form[nessuno] !== true) {
           nextErrors[campo] = t('join.form.linkOppureNessuno')
         }
@@ -697,8 +834,7 @@ function ProfileForm({ firebaseMissing }) {
        progetto e l'elenco degli eventi, che hanno senso solo per alcuni.
 
        La data si controlla con anniCompiuti e non con una regex: una regex
-       accetta allegramente il 30 febbraio, e un campo <input type="date">
-       su un browser vecchio o compilato a mano puo' mandare qualunque cosa. */
+       accetta allegramente il 30 febbraio. */
     const erroriSelezione = {}
     if (anniCompiuti(form.dataNascita) === null) {
       erroriSelezione.dataNascita = t('candidatura.dataNascitaErrore')
@@ -709,20 +845,18 @@ function ProfileForm({ firebaseMissing }) {
     for (const campo of ['occupazione', 'ruolo', 'fonte', 'stadioProgetto', 'nPitch', 'nEventi']) {
       if (!form[campo]) erroriSelezione[campo] = t('join.form.rispostaObbligatoria')
     }
-    if (!form.motivazione.trim()) {
+    if (!pieno(form.motivazione)) {
       erroriSelezione.motivazione = t('join.form.rispostaObbligatoria')
     }
 
-    /* Le due domande che compaiono solo a volte. Si pretendono quando sono a
-       schermo e si lasciano stare quando non lo sono: chiedere il link di un
-       progetto a chi ha appena detto «niente, per ora» sarebbe una domanda
-       senza risposta possibile. */
+    /* Le due domande che compaiono solo a volte: si pretendono quando sono a
+       schermo, e si lasciano stare quando non lo sono. */
     if (form.stadioProgetto && form.stadioProgetto !== 'nessuno') {
-      if (!form.progettoLink.trim() && form.nessunProgettoLink !== true) {
+      if (!pieno(form.progettoLink) && form.nessunProgettoLink !== true) {
         erroriSelezione.progettoLink = t('join.form.linkOppureNessuno')
       }
     }
-    if (form.nEventi && form.nEventi !== 'zero' && !form.eventiQuali.trim()) {
+    if (form.nEventi && form.nEventi !== 'zero' && !pieno(form.eventiQuali)) {
       erroriSelezione.eventiQuali = t('join.form.rispostaObbligatoria')
     }
     if (form.consensoPrivacy !== true || form.consensoWhatsapp !== true) {
@@ -732,8 +866,8 @@ function ProfileForm({ firebaseMissing }) {
     /* In modifica le domande di selezione non bloccano il salvataggio: si
        salva il profilo, e le risposte solo se sono complete (vedi sotto).
        Resta bloccante solo un valore SCRITTO MALE, una data impossibile o un
-       numero senza prefisso: lì la persona ha voluto cambiare qualcosa, e
-       buttare via la sua modifica in silenzio sarebbe peggio di dirglielo. */
+       numero sbagliato: lì la persona ha voluto cambiare qualcosa, e buttare
+       via la sua modifica in silenzio sarebbe peggio di dirglielo. */
     const candidaturaCompleta = Object.keys(erroriSelezione).length === 0
     if (!modifica) {
       Object.assign(nextErrors, erroriSelezione)
@@ -741,7 +875,7 @@ function ProfileForm({ firebaseMissing }) {
       if (form.dataNascita && erroriSelezione.dataNascita) {
         nextErrors.dataNascita = erroriSelezione.dataNascita
       }
-      if (form.whatsapp.trim() && erroriSelezione.whatsapp) {
+      if (pieno(form.whatsapp) && erroriSelezione.whatsapp) {
         nextErrors.whatsapp = erroriSelezione.whatsapp
       }
     }
@@ -749,35 +883,42 @@ function ProfileForm({ firebaseMissing }) {
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
-      // Spostiamo il focus sul primo campo sbagliato: senza questo, chi naviga
-      // da tastiera resta in fondo alla pagina e non sa dove sia il problema.
-      /* I campi pubblici hanno un ref; quelli di selezione no, perche' li
-         disegna un altro componente. Per loro si cerca l'elemento
-         nell'ordine in cui compare, cosi' il fuoco va sul PRIMO problema e
-         non sull'ultimo che il codice ha controllato. */
+      /* Il fuoco va sul PRIMO campo sbagliato, nell'ordine in cui compaiono:
+         senza, chi naviga da tastiera resta in fondo alla pagina e non sa
+         dove sia il problema. La foto: il campo del link se e' quello
+         sbagliato, se no il bottone per caricarla. */
+      const perId = (id) => document.getElementById(`${fid}-${id}`)
       const first =
+        (nextErrors.photoURL && (photoRef.current ?? fileRef.current)) ||
         (nextErrors.displayName && nameRef.current) ||
         (nextErrors.location && placeRef.current) ||
         (nextErrors.bio && bioRef.current) ||
-        (nextErrors.photoURL && photoRef.current) ||
         ['project', 'looking', 'skills', 'linkedin', 'instagram', 'other']
           .filter((c) => nextErrors[c])
-          .map((c) => document.getElementById(`${fid}-${c}`))
+          .map(perId)
           .find(Boolean) ||
-        (nextErrors.dataNascita && document.getElementById(`${fid}-nascita`)) ||
-        (nextErrors.whatsapp && document.getElementById(`${fid}-whatsapp`)) ||
-        ['occupazione', 'ruolo', 'stadioProgetto', 'nPitch', 'nEventi', 'fonte']
+        (nextErrors.dataNascita && perId('nascita')) ||
+        (nextErrors.whatsapp && perId('whatsapp')) ||
+        ['occupazione', 'ruolo', 'stadioProgetto']
           .filter((c) => nextErrors[c])
           .map((c) => document.querySelector(`input[name="${c}"]`))
           .find(Boolean) ||
-        (nextErrors.progettoLink && document.getElementById(`${fid}-progetto`)) ||
-        (nextErrors.eventiQuali && document.getElementById(`${fid}-quali`)) ||
-        (nextErrors.motivazione && document.getElementById(`${fid}-motivazione`)) ||
-        (nextErrors.consensi && document.getElementById(`${fid}-consenso-privacy`)) ||
+        (nextErrors.progettoLink && perId('progetto')) ||
+        ['nPitch', 'nEventi']
+          .filter((c) => nextErrors[c])
+          .map((c) => document.querySelector(`input[name="${c}"]`))
+          .find(Boolean) ||
+        (nextErrors.eventiQuali && perId('quali')) ||
+        (nextErrors.motivazione && perId('motivazione')) ||
+        (nextErrors.fonte && document.querySelector('input[name="fonte"]')) ||
+        (nextErrors.consensi && perId('consenso-privacy')) ||
         null
       if (first) {
-        first.focus()
-        first.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        first.focus({ preventScroll: true })
+        first.scrollIntoView({
+          block: 'center',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        })
       }
       setMancanti(Object.keys(nextErrors).length)
       setSaveState('idle')
@@ -807,7 +948,7 @@ function ProfileForm({ firebaseMissing }) {
 
       /* La candidatura DOPO il profilo, e di proposito in questo ordine: se
          la prima scrittura passa e la seconda no, quello che resta e' un
-         profilo senza risposte, che si corregge tornando sul form. Al
+         profilo senza risposte, che si corregge tornando sul modulo. Al
          contrario resterebbero risposte senza profilo, cioe' una persona che
          ha scritto il suo numero di telefono e non compare da nessuna parte.
 
@@ -816,49 +957,50 @@ function ProfileForm({ firebaseMissing }) {
 
          In modifica si scrive solo se e' completa: la funzione, e le regole
          dietro, pretendono data, numero e consensi, e chi ha un profilo nato
-         prima delle domande di selezione non li ha mai dati. Saltarla lascia
-         la candidatura salvata com'era. */
-      if (!modifica || candidaturaCompleta) await saveCandidatura(user.uid, {
-        dataNascita: form.dataNascita,
-        whatsapp: form.whatsapp,
-        occupazione: form.occupazione,
-        ruolo: form.ruolo,
-        fonte: form.fonte,
-        stadioProgetto: form.stadioProgetto,
-        progettoLink: form.stadioProgetto === 'nessuno' ? '' : form.progettoLink,
-        nPitch: form.nPitch,
-        nEventi: form.nEventi,
-        eventiQuali: form.nEventi === 'zero' ? '' : form.eventiQuali,
-        motivazione: form.motivazione,
-        consensoPrivacy: form.consensoPrivacy,
-        consensoWhatsapp: form.consensoWhatsapp,
-      })
+         prima delle domande di selezione non li ha mai dati. */
+      if (!modifica || candidaturaCompleta) {
+        await saveCandidatura(user.uid, {
+          dataNascita: form.dataNascita,
+          whatsapp: form.whatsapp,
+          occupazione: form.occupazione,
+          ruolo: form.ruolo,
+          fonte: form.fonte,
+          stadioProgetto: form.stadioProgetto,
+          progettoLink: form.stadioProgetto === 'nessuno' ? '' : form.progettoLink,
+          nPitch: form.nPitch,
+          nEventi: form.nEventi,
+          eventiQuali: form.nEventi === 'zero' ? '' : form.eventiQuali,
+          motivazione: form.motivazione,
+          consensoPrivacy: form.consensoPrivacy,
+          consensoWhatsapp: form.consensoWhatsapp,
+        })
+      }
 
       /* LE DUE MAIL, e solo alla PRIMA candidatura: chi torna qui per
          cambiare una foto non deve far squillare la casella di nessuno.
 
-         Senza await, e di proposito. La candidatura a questo punto e' gia'
-         salvata: aspettare la mail per dire "fatto" vorrebbe dire far
-         guardare una rotella per una cosa che alla persona non serve, e un
-         errore della posta diventerebbe una persona convinta di non essersi
-         iscritta, che riprova e riscrive tutto. Se la mail non parte si
-         perde un avviso, e la candidatura resta dov'e'. */
+         Senza await, e di proposito: la candidatura a questo punto e' gia'
+         salvata, e un errore della posta diventerebbe una persona convinta
+         di non essersi iscritta, che riprova e riscrive tutto. */
       if (!modifica) avvisaDellaCandidatura(lang)
 
-      // Il profilo in memoria è ora vecchio: navbar e /membri devono vedere i
-      // dati nuovi. Se il refresh fallisce il salvataggio è comunque riuscito,
-      // quindi l'errore non deve diventare un errore di salvataggio.
+      // Il profilo in memoria è ora vecchio: barra e vetrina devono vedere i
+      // dati nuovi. Se il refresh fallisce il salvataggio è comunque riuscito.
       try {
         if (typeof refreshProfile === 'function') await refreshProfile()
       } catch {
         /* ignorato di proposito */
       }
 
+      if (!modifica) {
+        setSaveState('idle')
+        setAppenaMandata(true)
+        return
+      }
+
       setSaveState('saved')
-      setSavedNow(true)
       savedTimer.current = setTimeout(() => {
-        // Il messaggio di conferma resta qualche secondo e poi si toglie di
-        // mezzo; il link ai membri invece rimane.
+        // La conferma resta qualche secondo e poi si toglie di mezzo.
         setSaveState((prev) => (prev === 'saved' ? 'idle' : prev))
       }, SAVED_MESSAGE_MS)
     } catch (err) {
@@ -868,11 +1010,9 @@ function ProfileForm({ firebaseMissing }) {
   }
 
   /* La conferma dipende dallo stato della richiesta, e non e' una finezza:
-     "ora compari fra i membri" detto a chi e' in attesa di approvazione e'
-     falso, e chi poi va nella vetrina e non si trova conclude che il
-     salvataggio non ha funzionato. `profile` qui e' gia' quello ricaricato,
-     perche' handleSubmit aspetta refreshProfile prima di dichiarare il
-     successo. */
+     "ora compari in vetrina" detto a chi e' in attesa e' falso, e chi poi va
+     nella vetrina e non si trova conclude che il salvataggio non ha
+     funzionato. `profile` qui e' gia' quello ricaricato. */
   const statoSalvatoKey =
     profile?.status === 'pending'
       ? 'join.form.statoSalvatoInAttesa'
@@ -902,555 +1042,571 @@ function ProfileForm({ firebaseMissing }) {
           ? t('join.form.fotoNonCarica')
           : ''
 
+  const fotoVisibile =
+    photoValue.startsWith('data:') || (isHttpUrl(photoValue) && photoCheck !== 'error')
+
+  /* L'indirizzo per nome si risolve cercando nell'elenco pubblico, che ha i
+     soli approvati: per chi e' in attesa il proprio uid e' l'unica strada che
+     funziona, perche' le regole gli lasciano leggere il proprio documento. */
+  const mioProfilo = memberPath(profile?.status === 'approved' ? profile : user.uid)
+
   return (
-    <div className="container-narrow">
-      <header className={s.head}>
-        <h1 id="join-title" className={s.title}>
-          {t('join.form.titolo')}
-        </h1>
-        <p className={s.lead}>{t('join.form.lead')}</p>
-      </header>
+    <div className={`container ${s.griglia}`}>
+      <div className={cx(s.lato, appenaMandata && s.latoMandata)}>
+        {/* Appena mandata, il titolo della pagina diventa "Candidatura
+            mandata", dentro la colonna: qui resta il nome della pagina. */}
+        {appenaMandata ? (
+          <p className={s.titolo}>{t('join.titolo')}</p>
+        ) : (
+          <h1 id="join-title" className={s.titolo}>
+            {t(modifica ? 'join.form.titoloModifica' : 'join.titolo')}
+          </h1>
+        )}
+        <p className={s.lead}>
+          {t(modifica && !appenaMandata ? 'join.form.leadModifica' : 'join.lead')}
+        </p>
 
-      {firebaseMissing && <ConfigNotice />}
+        {firebaseMissing && <ConfigNotice />}
 
-      {/* Il profilo può ancora essere in arrivo: lo diciamo invece di mostrare
-          un form vuoto che poi si riempie da solo sotto le dita. */}
-      {profile == null && profileLoading ? (
-        <div className={s.loadingBlocks} aria-hidden="true">
-          <Skeleton height="1rem" width="8rem" />
-          <Skeleton height="3rem" />
-          <Skeleton height="1rem" width="8rem" />
-          <Skeleton height="7rem" />
-        </div>
-      ) : (
-        <form className={s.form} onSubmit={handleSubmit} noValidate>
-          {/* Detto in cima e non solo accanto al campo: chi e' stato mandato
-              qui all'ingresso deve capire subito perche', prima di pensare che
-              il sito si sia rotto. */}
-          {senzaFoto && (
-            <p className={s.fotoMancante} role="alert">
-              {t('join.form.fotoMancanteProfilo')}
-            </p>
-          )}
+        {modifica && !appenaMandata ? (
+          <StatoCandidatura stato={profile.status} />
+        ) : (
+          <Passi stati={stati} className={s.passiLato} />
+        )}
+      </div>
 
-          <fieldset className={s.group}>
-            <legend className={s.legend}>{t('join.form.chiSei')}</legend>
+      <div className={s.colonna}>
+        {appenaMandata ? (
+          <Mandata
+            persona={{
+              uid: user.uid,
+              displayName: form.displayName.trim(),
+              location: form.location.trim(),
+              bio: form.bio.trim(),
+              photoURL: form.photoURL.trim(),
+            }}
+            a={memberPath(user.uid)}
+            onCambia={() => setAppenaMandata(false)}
+          />
+        ) : profile == null && profileLoading ? (
+          /* Il profilo può ancora essere in arrivo: lo diciamo invece di
+             mostrare un modulo vuoto che poi si riempie da solo sotto le dita. */
+          <Scheletro />
+        ) : (
+          <>
+            {!modifica && <Avanzamento fatti={fatti} />}
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-name`}>
-                {t('join.form.nome')}
-                <span className={s.req} aria-hidden="true">
-                  *
-                </span>
-                <span className="sr-only">{t('join.form.obbligatorio')}</span>
-              </label>
-              <input
-                className={cx(s.input, errors.displayName && s.inputInvalid)}
-                id={`${fid}-name`}
-                ref={nameRef}
-                type="text"
-                value={form.displayName}
-                onChange={update('displayName')}
-                maxLength={80}
-                autoComplete="name"
-                required
-                aria-required="true"
-                aria-invalid={errors.displayName ? 'true' : undefined}
-                aria-describedby={describedBy(
-                  `${fid}-name-hint`,
-                  errors.displayName && `${fid}-name-err`,
-                )}
-              />
-              <p className={s.hint} id={`${fid}-name-hint`}>
-                {t('join.form.nomeHint')}
-              </p>
-              {errors.displayName && (
-                <p className={s.fieldError} id={`${fid}-name-err`}>
-                  {errors.displayName}
-                </p>
-              )}
-            </div>
-
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-place`}>
-                {t('join.form.luogo')}
-                {!modifica && (
-                  <>
-                    <span className={s.req} aria-hidden="true">
-                      *
-                    </span>
-                    <span className="sr-only">{t('join.form.obbligatorio')}</span>
-                  </>
-                )}
-              </label>
-              <input
-                className={cx(s.input, errors.location && s.inputInvalid)}
-                id={`${fid}-place`}
-                ref={placeRef}
-                type="text"
-                value={form.location}
-                onChange={update('location')}
-                maxLength={LOCATION_MAX}
-                placeholder="Torino"
-                /* address-level2 e non "address": non vogliamo l'indirizzo di
-                   casa di nessuno, solo la città. Il browser suggerisce la
-                   cosa giusta e non compila un modulo di spedizione. */
-                autoComplete="address-level2"
-                required={!modifica}
-                aria-required={modifica ? undefined : 'true'}
-                aria-invalid={errors.location ? 'true' : undefined}
-                aria-describedby={describedBy(
-                  `${fid}-place-hint`,
-                  errors.location && `${fid}-place-err`,
-                )}
-              />
-              <p className={s.hint} id={`${fid}-place-hint`}>
-                {t('join.form.luogoHint')}
-              </p>
-              {errors.location && (
-                <p className={s.fieldError} id={`${fid}-place-err`}>
-                  {errors.location}
-                </p>
-              )}
-            </div>
-
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-bio`}>
-                {t('join.form.bio')}
-                {!modifica && (
-                  <>
-                    <span className={s.req} aria-hidden="true">
-                      *
-                    </span>
-                    <span className="sr-only">{t('join.form.obbligatorio')}</span>
-                  </>
-                )}
-              </label>
-              <textarea
-                className={cx(s.input, s.textarea, (errors.bio || bioOver) && s.inputInvalid)}
-                id={`${fid}-bio`}
-                ref={bioRef}
-                rows={9}
-                value={form.bio}
-                onChange={update('bio')}
-                maxLength={BIO_MAX}
-                required={!modifica}
-                aria-required={modifica ? undefined : 'true'}
-                aria-invalid={errors.bio || bioOver ? 'true' : undefined}
-                aria-describedby={describedBy(
-                  `${fid}-bio-hint`,
-                  `${fid}-bio-count`,
-                  errors.bio && `${fid}-bio-err`,
-                )}
-              />
-              <div className={s.bioFoot}>
-                <p className={s.hint} id={`${fid}-bio-hint`}>
-                  {t('join.form.bioHint')}
-                </p>
-                {/* Nessun aria-live su questo contatore: cambiando a ogni tasto
-                    farebbe parlare lo screen reader sopra alla digitazione.
-                    È in aria-describedby del campo, quindi viene letto quando
-                    il campo prende il focus, che è il momento utile. */}
-                <p
-                  className={cx(s.count, bioWarn && s.countWarn, bioOver && s.countOver)}
-                  id={`${fid}-bio-count`}
-                >
-                  <span aria-hidden="true">
-                    {bioLength}/{BIO_MAX}
-                  </span>
-                  <span className="sr-only">
-                    {t('join.form.bioConteggio', { n: bioLength, max: BIO_MAX })}
-                  </span>
-                </p>
-              </div>
-              {errors.bio && (
-                <p className={s.fieldError} id={`${fid}-bio-err`}>
-                  {errors.bio}
-                </p>
-              )}
-            </div>
-
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-photo`}>
-                {t('join.form.foto')}
-                <Obbligatorio t={t} />
-              </label>
-              <div className={s.photoRow}>
-                <div className={s.photoPreview}>
-                  <Avatar
-                    src={photoValue.startsWith('data:') || isHttpUrl(photoValue) ? photoValue : ''}
-                    name={form.displayName || (user && user.displayName) || t('join.form.fotoNomeTu')}
-                    size={80}
-                  />
+            <form className={s.modulo} onSubmit={handleSubmit} noValidate>
+              {/* --- 1. il profilo pubblico ------------------------------ */}
+              <section className={s.scheda} aria-labelledby={`${fid}-profilo`}>
+                <div className={s.schedaTesta}>
+                  <h2 className={s.schedaTitolo} id={`${fid}-profilo`}>
+                    {t('join.form.titolo')}
+                  </h2>
+                  <p className={s.schedaLead}>{t('join.form.lead')}</p>
                 </div>
-                <div className={s.photoCol}>
-                  {/* Il caricamento viene PRIMA del campo indirizzo, perché è
-                      quello che quasi tutti vogliono fare: incollare il link di
-                      una foto è il ripiego, non il percorso principale. */}
-                  <div className={s.photoUpload}>
-                    <label className={s.photoFileLabel}>
-                      <input
-                        className={s.photoFile}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/avif"
-                        disabled={saving || avatarBusy}
-                        onChange={(e) => caricaAvatar(e.target.files?.[0], e.target)}
-                      />
-                      <span className={s.photoFileButton}>
-                        {avatarBusy ? t('join.form.preparoFoto') : t('join.form.caricaFoto')}
-                      </span>
-                    </label>
-                    {form.photoURL && (
-                      <button
-                        type="button"
-                        className={s.photoRemove}
-                        onClick={() => setForm((prev) => ({ ...prev, photoURL: '' }))}
-                        disabled={saving || avatarBusy}
-                      >
-                        {t('join.form.togli')}
-                      </button>
-                    )}
+
+                {/* Detto in cima e non solo accanto al campo: chi e' stato
+                    mandato qui all'ingresso deve capire subito perche',
+                    prima di pensare che il sito si sia rotto. */}
+                {senzaFoto && (
+                  <p className={s.avvisoFoto} role="alert">
+                    {t('join.form.fotoMancanteProfilo')}
+                  </p>
+                )}
+
+                <div className={s.foto}>
+                  <div className={s.fotoRiga}>
+                    <span className={cx(s.fotoAnteprima, fotoVisibile && s.fotoPiena)}>
+                      {fotoVisibile ? (
+                        <Avatar
+                          src={photoValue}
+                          name={form.displayName || user.displayName || t('join.form.fotoNomeTu')}
+                          size={96}
+                        />
+                      ) : (
+                        <Icona nome="foto" size={26} />
+                      )}
+                    </span>
+                    <div className={s.fotoTesto}>
+                      <p className={s.etichetta}>{t('join.form.foto')}</p>
+                      <p className={s.aiuto} id={`${fid}-photo-hint`}>
+                        {t('join.form.fotoHint')}
+                      </p>
+                      <div className={s.fotoAzioni}>
+                        {/* Il caricamento viene prima del link perché è quello
+                            che quasi tutti vogliono fare. */}
+                        <label className={s.fotoCarica}>
+                          <input
+                            ref={fileRef}
+                            className={s.fotoFile}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
+                            disabled={saving || avatarBusy}
+                            onChange={(e) => caricaAvatar(e.target.files?.[0], e.target)}
+                            aria-invalid={errors.photoURL ? 'true' : undefined}
+                            aria-describedby={describedBy(
+                              `${fid}-photo-hint`,
+                              errors.photoURL && `${fid}-photo-err`,
+                            )}
+                          />
+                          <Icona nome="foto" size={18} />
+                          {avatarBusy
+                            ? t('join.form.preparoFoto')
+                            : photoValue
+                              ? t('join.form.cambiaFoto')
+                              : t('join.form.caricaFoto')}
+                        </label>
+                        {photoValue && (
+                          <button
+                            type="button"
+                            className={s.fotoTogli}
+                            onClick={togliFoto}
+                            disabled={saving || avatarBusy}
+                          >
+                            {t('join.form.togli')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   {avatarError && (
-                    <p className={s.fieldError} role="alert">
+                    <p className={s.errore} role="alert">
                       {avatarError}
                     </p>
                   )}
 
-                  {/* Con una foto caricata il campo indirizzo sparisce.
-                      Non è cosmesi: un data URL compresso sono decine di
-                      migliaia di caratteri, e riversarli in un input a riga
-                      singola rende il campo inutilizzabile, con il cursore che
-                      scorre all'infinito su base64 illeggibile. */}
-                  {form.photoURL.startsWith('data:') ? (
-                    <p className={s.hint}>
-                      {t('join.form.fotoCaricata', { peso: humanBytes(form.photoURL.length) })}
-                    </p>
-                  ) : (
-                  <input
-                    className={cx(s.input, errors.photoURL && s.inputInvalid)}
-                    id={`${fid}-photo`}
-                    ref={photoRef}
-                    type="url"
-                    inputMode="url"
-                    value={form.photoURL}
-                    onChange={update('photoURL')}
-                    placeholder="https://.../foto.jpg"
-                    autoComplete="off"
-                    spellCheck="false"
-                    aria-invalid={errors.photoURL ? 'true' : undefined}
-                    aria-describedby={describedBy(
-                      `${fid}-photo-hint`,
-                      photoMessage && `${fid}-photo-note`,
-                      errors.photoURL && `${fid}-photo-err`,
-                    )}
-                  />
-                  )}
-                  <p className={s.hint} id={`${fid}-photo-hint`}>
-                    {t('join.form.fotoHint', { peso: humanBytes(AVATAR_MAX_BYTES) })}
-                  </p>
+                  {/* Con una foto caricata il campo del link non c'e'. Non è
+                      cosmesi: un data URL compresso sono decine di migliaia
+                      di caratteri, e riversarli in un campo a riga singola lo
+                      renderebbe inutilizzabile. */}
+                  {!photoValue.startsWith('data:') &&
+                    (linkFotoVisibile ? (
+                      <div className={s.campo}>
+                        <label className={s.etichetta} htmlFor={`${fid}-photo`}>
+                          {t('join.form.fotoLink')}
+                        </label>
+                        <input
+                          className={s.input}
+                          id={`${fid}-photo`}
+                          ref={photoRef}
+                          type="url"
+                          inputMode="url"
+                          value={form.photoURL}
+                          onChange={update('photoURL')}
+                          placeholder="https://…/foto.jpg"
+                          autoComplete="off"
+                          spellCheck="false"
+                          aria-invalid={errors.photoURL ? 'true' : undefined}
+                          aria-describedby={describedBy(
+                            photoMessage && `${fid}-photo-note`,
+                            errors.photoURL && `${fid}-photo-err`,
+                          )}
+                        />
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className={s.fotoLink}
+                        aria-expanded="false"
+                        onClick={() => {
+                          apriLinkOra.current = true
+                          setLinkFotoAperto(true)
+                        }}
+                      >
+                        {t('join.form.fotoLink')}
+                      </button>
+                    ))}
+
                   {photoMessage && (
-                    <p className={s.photoNote} id={`${fid}-photo-note`}>
+                    <p className={s.aiuto} id={`${fid}-photo-note`}>
                       {photoMessage}
                     </p>
                   )}
                   {errors.photoURL && (
-                    <p className={s.fieldError} id={`${fid}-photo-err`}>
+                    <p className={s.errore} id={`${fid}-photo-err`}>
                       {errors.photoURL}
                     </p>
                   )}
                 </div>
-              </div>
-            </div>
-          </fieldset>
 
-          {/* I tre campi che rendono la vetrina utile per FARSI TROVARE e non
-              solo per essere elencati: sono le domande a cui un altro membro
-              cerca risposta prima di scriverti. Corti di proposito, e tutti
-              facoltativi: un profilo con solo il nome e la bio deve restare
-              legittimo. Si vedono nella pagina del profilo, non nella
-              tessera. */}
-          <fieldset className={s.group}>
-            <legend className={s.legend}>{t('join.form.cosaFai')}</legend>
-            <p className={s.groupHint}>{t('join.form.cosaFaiHint')}</p>
+                <div className={s.coppia}>
+                  <div className={s.campo}>
+                    <label className={s.etichetta} htmlFor={`${fid}-name`}>
+                      {t('join.form.nome')}
+                    </label>
+                    <input
+                      className={s.input}
+                      id={`${fid}-name`}
+                      ref={nameRef}
+                      type="text"
+                      value={form.displayName}
+                      onChange={update('displayName')}
+                      maxLength={80}
+                      autoComplete="name"
+                      required
+                      aria-invalid={errors.displayName ? 'true' : undefined}
+                      aria-describedby={describedBy(
+                        `${fid}-name-hint`,
+                        errors.displayName && `${fid}-name-err`,
+                      )}
+                    />
+                    <p className={s.aiuto} id={`${fid}-name-hint`}>
+                      {t('join.form.nomeHint')}
+                    </p>
+                    {errors.displayName && (
+                      <p className={s.errore} id={`${fid}-name-err`}>
+                        {errors.displayName}
+                      </p>
+                    )}
+                  </div>
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-project`}>
-                {t('join.form.project')}
-                {!modifica && <Obbligatorio t={t} />}
-              </label>
-              <textarea
-                className={cx(s.input, s.textarea)}
-                id={`${fid}-project`}
-                rows={4}
-                value={form.project}
-                onChange={update('project')}
-                maxLength={PROJECT_MAX}
-                aria-describedby={`${fid}-project-hint`}
+                  <div className={s.campo}>
+                    <label className={s.etichetta} htmlFor={`${fid}-place`}>
+                      {t('join.form.luogo')}
+                    </label>
+                    <input
+                      className={s.input}
+                      id={`${fid}-place`}
+                      ref={placeRef}
+                      type="text"
+                      value={form.location}
+                      onChange={update('location')}
+                      maxLength={LOCATION_MAX}
+                      placeholder="Torino"
+                      /* address-level2 e non "address": non vogliamo
+                         l'indirizzo di casa di nessuno, solo la città. */
+                      autoComplete="address-level2"
+                      required={!modifica}
+                      aria-invalid={errors.location ? 'true' : undefined}
+                      aria-describedby={describedBy(
+                        `${fid}-place-hint`,
+                        errors.location && `${fid}-place-err`,
+                      )}
+                    />
+                    <p className={s.aiuto} id={`${fid}-place-hint`}>
+                      {t('join.form.luogoHint')}
+                    </p>
+                    {errors.location && (
+                      <p className={s.errore} id={`${fid}-place-err`}>
+                        {errors.location}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className={s.campo}>
+                  <label className={s.etichetta} htmlFor={`${fid}-bio`}>
+                    {t('join.form.bio')}
+                  </label>
+                  <textarea
+                    className={s.input}
+                    id={`${fid}-bio`}
+                    ref={bioRef}
+                    rows={5}
+                    value={form.bio}
+                    onChange={update('bio')}
+                    maxLength={BIO_MAX}
+                    required={!modifica}
+                    aria-invalid={errors.bio || bioOver ? 'true' : undefined}
+                    aria-describedby={describedBy(
+                      `${fid}-bio-hint`,
+                      errors.bio && `${fid}-bio-err`,
+                    )}
+                  />
+                  {/* Nessun aria-live sul contatore: cambiando a ogni tasto
+                      farebbe parlare lo screen reader sopra la digitazione.
+                      Si legge quando il campo prende il fuoco. */}
+                  <p className={s.aiuto} id={`${fid}-bio-hint`}>
+                    <span className={cx(bioWarn && s.contaVicina, bioOver && s.contaOltre)}>
+                      {t('join.form.bioConteggio', { n: bioLength, max: BIO_MAX })}
+                    </span>
+                    {' · '}
+                    {t('join.form.bioHint')}
+                  </p>
+                  {errors.bio && (
+                    <p className={s.errore} id={`${fid}-bio-err`}>
+                      {errors.bio}
+                    </p>
+                  )}
+                </div>
+
+                <div className={s.campo}>
+                  <label className={s.etichetta} htmlFor={`${fid}-project`}>
+                    {t('join.form.project')}
+                  </label>
+                  <textarea
+                    className={cx(s.input, s.areaBassa)}
+                    id={`${fid}-project`}
+                    rows={2}
+                    value={form.project}
+                    onChange={update('project')}
+                    maxLength={PROJECT_MAX}
+                    aria-invalid={errors.project ? 'true' : undefined}
+                    aria-describedby={describedBy(
+                      `${fid}-project-hint`,
+                      errors.project && `${fid}-project-err`,
+                    )}
+                  />
+                  <p className={s.aiuto} id={`${fid}-project-hint`}>
+                    {t('join.form.projectHint')}
+                  </p>
+                  {errors.project && (
+                    <p className={s.errore} id={`${fid}-project-err`}>
+                      {errors.project}
+                    </p>
+                  )}
+                </div>
+
+                <div className={s.coppia}>
+                  {[
+                    ['looking', LOOKING_MAX],
+                    ['skills', SKILLS_MAX],
+                  ].map(([campo, massimo]) => (
+                    <div className={s.campo} key={campo}>
+                      <label className={s.etichetta} htmlFor={`${fid}-${campo}`}>
+                        {t(`join.form.${campo}`)}
+                      </label>
+                      <textarea
+                        className={cx(s.input, s.areaBassa)}
+                        id={`${fid}-${campo}`}
+                        rows={2}
+                        value={form[campo]}
+                        onChange={update(campo)}
+                        maxLength={massimo}
+                        aria-invalid={errors[campo] ? 'true' : undefined}
+                        aria-describedby={describedBy(
+                          `${fid}-${campo}-hint`,
+                          errors[campo] && `${fid}-${campo}-err`,
+                        )}
+                      />
+                      <p className={s.aiuto} id={`${fid}-${campo}-hint`}>
+                        {t(`join.form.${campo}Hint`)}
+                      </p>
+                      {errors[campo] && (
+                        <p className={s.errore} id={`${fid}-${campo}-err`}>
+                          {errors[campo]}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <fieldset className={s.link}>
+                  <legend className={s.linkTitolo}>{t('join.form.doveTrovarti')}</legend>
+                  <p className={s.aiuto}>{t('join.form.doveTrovartiHint')}</p>
+
+                  {LINK.map(({ campo, nessuno, etichetta, segnaposto }) => (
+                    <div className={s.campo} key={campo}>
+                      <label className={s.etichetta} htmlFor={`${fid}-${campo}`}>
+                        {t(etichetta)}
+                      </label>
+                      <div className={s.linkRiga}>
+                        {/* `type="text"` e non `url` di proposito: questi campi
+                            accettano anche un nome utente nudo, e la verifica
+                            del browser lo rifiuterebbe. Il resto serve sul
+                            telefono: `inputMode` da' la tastiera con lo slash,
+                            e senza autoCapitalize iOS scrive "Mario-rossi" con
+                            la maiuscola, che su LinkedIn e' un 404. */}
+                        <input
+                          className={s.input}
+                          id={`${fid}-${campo}`}
+                          type="text"
+                          inputMode="url"
+                          value={form[campo]}
+                          onChange={update(campo)}
+                          disabled={form[nessuno] === true}
+                          placeholder={t(segnaposto)}
+                          autoComplete="off"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck="false"
+                          aria-invalid={errors[campo] ? 'true' : undefined}
+                          aria-describedby={errors[campo] ? `${fid}-${campo}-err` : undefined}
+                        />
+                        <NonCeLHo
+                          id={`${fid}-${campo}-no`}
+                          attivo={form[nessuno]}
+                          onCambia={(acceso) => {
+                            scrivi(nessuno, acceso)
+                            if (acceso) scrivi(campo, '')
+                          }}
+                          testo={t('join.form.nonCeLHo')}
+                        />
+                      </div>
+                      {errors[campo] && (
+                        <p className={s.errore} id={`${fid}-${campo}-err`}>
+                          {errors[campo]}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </fieldset>
+              </section>
+
+              {/* --- 2. le domande che leggiamo solo noi ------------------ */}
+              {/* Dopo il profilo, e l'ordine e' voluto: prima si racconta chi
+                  si e', poi si risponde a noi. Chiederle per prime farebbe
+                  sembrare un esame quello che e' una presentazione. */}
+              <DomandeSelezione
+                fid={fid}
+                valori={form}
+                onCambia={scrivi}
+                errori={errors}
+                facoltative={modifica}
+                className={s.scheda}
               />
-              <p className={s.hint} id={`${fid}-project-hint`}>
-                {t('join.form.projectHint')}
-              </p>
-              {errors.project && (
-                <p className={s.fieldError} role="alert">
-                  {errors.project}
+
+              {/* --- 3. l'invio ------------------------------------------ */}
+              <section className={s.scheda} aria-labelledby={`${fid}-invio`}>
+                <h2 className={s.schedaTitoloPiccolo} id={`${fid}-invio`}>
+                  {t(modifica ? 'join.form.salvaTitolo' : 'candidatura.consensi')}
+                </h2>
+
+                <div className={s.consensi}>
+                  <div className={s.consenso}>
+                    <label className={s.consensoVoce}>
+                      <input
+                        className={s.casella}
+                        /* Un id, perche' quando i consensi sono l'unica cosa
+                           che manca il fuoco deve poter arrivare qui. */
+                        id={`${fid}-consenso-privacy`}
+                        type="checkbox"
+                        checked={form.consensoPrivacy === true}
+                        onChange={(e) => scrivi('consensoPrivacy', e.target.checked)}
+                        aria-describedby={errors.consensi ? `${fid}-consensi-err` : undefined}
+                      />
+                      <span>{t('candidatura.consensoPrivacy')}</span>
+                    </label>
+                    {/* In una scheda nuova: chi va a leggere l'informativa
+                        non deve perdere tutto quello che ha scritto. */}
+                    <Link className={s.consensoLink} to="/privacy" target="_blank" rel="noopener">
+                      {t('footer.privacy')}
+                      <Icona nome="freccia-esterna" size={14} />
+                      <span className="sr-only">{t('footer.nuovaScheda')}</span>
+                    </Link>
+                  </div>
+                  <div className={s.consenso}>
+                    <label className={s.consensoVoce}>
+                      <input
+                        className={s.casella}
+                        type="checkbox"
+                        checked={form.consensoWhatsapp === true}
+                        onChange={(e) => scrivi('consensoWhatsapp', e.target.checked)}
+                        aria-describedby={errors.consensi ? `${fid}-consensi-err` : undefined}
+                      />
+                      <span>{t('candidatura.consensoWhatsapp')}</span>
+                    </label>
+                  </div>
+                  {errors.consensi && (
+                    <p className={s.errore} id={`${fid}-consensi-err`}>
+                      {errors.consensi}
+                    </p>
+                  )}
+                </div>
+
+                <div className={s.invio}>
+                  <button
+                    type="submit"
+                    className={s.manda}
+                    disabled={saving || firebaseMissing}
+                    aria-busy={saving || undefined}
+                  >
+                    {saving
+                      ? t('join.form.inCorso')
+                      : modifica
+                        ? t('join.form.salva')
+                        : t('candidatura.invia')}
+                    {!saving && !modifica && <Icona nome="freccia-dx" size={18} />}
+                  </button>
+
+                  {modifica ? (
+                    <Link className={s.vedi} to={mioProfilo}>
+                      {t(
+                        profile?.status === 'approved'
+                          ? 'join.form.vediComeTiVedono'
+                          : 'join.form.vediComeTiVedranno',
+                      )}
+                      <Icona nome="freccia-dx" size={16} />
+                    </Link>
+                  ) : (
+                    <p className={s.invioNota}>{t('join.form.mandaNota')}</p>
+                  )}
+                </div>
+
+                {/* Sempre presente, anche vuoto: vedi la nota sullo stato
+                    dell'accesso. */}
+                <p
+                  className={cx(
+                    s.statoInvio,
+                    saveState === 'saved' && s.statoOkTesto,
+                    (saveState === 'error' || (saveState === 'idle' && mancanti > 0)) &&
+                      s.statoErrore,
+                  )}
+                  role="status"
+                >
+                  {statusText}
                 </p>
-              )}
-            </div>
+              </section>
+            </form>
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-looking`}>
-                {t('join.form.looking')}
-                {!modifica && <Obbligatorio t={t} />}
-              </label>
-              <textarea
-                className={cx(s.input, s.textarea, s.textareaShort)}
-                id={`${fid}-looking`}
-                rows={3}
-                value={form.looking}
-                onChange={update('looking')}
-                maxLength={LOOKING_MAX}
-                aria-describedby={`${fid}-looking-hint`}
-              />
-              <p className={s.hint} id={`${fid}-looking-hint`}>
-                {t('join.form.lookingHint')}
-              </p>
-              {errors.looking && (
-                <p className={s.fieldError} role="alert">
-                  {errors.looking}
-                </p>
-              )}
-            </div>
+            {/* Fuori dal <form>: è un'azione a sé, irreversibile, e non deve
+                poter partire per un Invio premuto dentro un campo. Solo per
+                chi un profilo ce l'ha gia'. */}
+            {modifica && !firebaseMissing && <DeleteAccount />}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-skills`}>
-                {t('join.form.skills')}
-                {!modifica && <Obbligatorio t={t} />}
-              </label>
-              <textarea
-                className={cx(s.input, s.textarea, s.textareaShort)}
-                id={`${fid}-skills`}
-                rows={3}
-                value={form.skills}
-                onChange={update('skills')}
-                maxLength={SKILLS_MAX}
-                aria-describedby={`${fid}-skills-hint`}
-              />
-              <p className={s.hint} id={`${fid}-skills-hint`}>
-                {t('join.form.skillsHint')}
-              </p>
-              {errors.skills && (
-                <p className={s.fieldError} role="alert">
-                  {errors.skills}
-                </p>
-              )}
-            </div>
-          </fieldset>
+/* -------------------------------------------------------------------------
+   Faccia C: appena mandata
+------------------------------------------------------------------------- */
 
-          <fieldset className={s.group}>
-            <legend className={s.legend}>{t('join.form.doveTrovarti')}</legend>
-            <p className={s.groupHint}>{t('join.form.doveTrovartiHint')}</p>
+/**
+ * Cosa succede adesso, e come ti vedranno in vetrina.
+ *
+ * Il titolo prende il fuoco quando compare: il modulo e' sparito da sotto le
+ * dita, e chi usa uno screen reader deve sapere subito dove si trova.
+ */
+function Mandata({ persona, a, onCambia }) {
+  const { t } = useI18n()
+  const titolo = useRef(null)
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-linkedin`}>
-                {t('social.linkedin')}
-                {!modifica && <Obbligatorio t={t} />}
-              </label>
-              {/* `type="text"` e non `url` di proposito: questi campi accettano
-                  anche un handle nudo ("mario-rossi") e la validazione del
-                  browser lo rifiuterebbe. Il resto degli attributi però serve,
-                  e serve SOLO sul telefono: `inputMode` dà la tastiera con lo
-                  slash e il punto invece di quella per le frasi, e senza
-                  autoCapitalize/autoCorrect iOS scrive "Mario-rossi" con la
-                  maiuscola. Da quell'handle esce
-                  linkedin.com/in/Mario-rossi, che è un 404: il link finisce
-                  nella pagina Vetrina e non porta da nessuna parte. */}
-              <input
-                className={s.input}
-                id={`${fid}-linkedin`}
-                type="text"
-                inputMode="url"
-                value={form.linkedin}
-                onChange={update('linkedin')}
-                disabled={form.nessunLinkedin === true}
-                aria-invalid={errors.linkedin ? 'true' : undefined}
-                placeholder={t('join.form.linkedinPlaceholder')}
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck="false"
-              />
-              <NonCeLHo
-                id={`${fid}-linkedin-no`}
-                attivo={form.nessunLinkedin}
-                onCambia={(acceso) => {
-                  scrivi('nessunLinkedin', acceso)
-                  if (acceso) scrivi('linkedin', '')
-                }}
-                testo={t('join.form.nonCeLHo')}
-              />
-              {errors.linkedin && (
-                <p className={s.fieldError} role="alert">
-                  {errors.linkedin}
-                </p>
-              )}
-            </div>
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+    titolo.current?.focus({ preventScroll: true })
+  }, [])
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-instagram`}>
-                {t('social.instagram')}
-                {!modifica && <Obbligatorio t={t} />}
-              </label>
-              <input
-                className={s.input}
-                id={`${fid}-instagram`}
-                type="text"
-                inputMode="url"
-                value={form.instagram}
-                onChange={update('instagram')}
-                disabled={form.nessunInstagram === true}
-                aria-invalid={errors.instagram ? 'true' : undefined}
-                placeholder={t('join.form.instagramPlaceholder')}
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck="false"
-              />
-              <NonCeLHo
-                id={`${fid}-instagram-no`}
-                attivo={form.nessunInstagram}
-                onCambia={(acceso) => {
-                  scrivi('nessunInstagram', acceso)
-                  if (acceso) scrivi('instagram', '')
-                }}
-                testo={t('join.form.nonCeLHo')}
-              />
-              {errors.instagram && (
-                <p className={s.fieldError} role="alert">
-                  {errors.instagram}
-                </p>
-              )}
-            </div>
+  return (
+    <div className={s.mandata}>
+      <span className={s.mandataSegno} aria-hidden="true">
+        <Icona nome="spunta" size={28} />
+      </span>
+      <h1 id="join-title" className={s.mandataTitolo} ref={titolo} tabIndex={-1}>
+        {t('candidatura.inviata')}
+      </h1>
+      <p className={s.mandataTesto}>{t('candidatura.inviataTesto')}</p>
 
-            <div className={s.field}>
-              <label className={s.label} htmlFor={`${fid}-other`}>
-                {t('join.form.altro')}
-                {!modifica && <Obbligatorio t={t} />}
-              </label>
-              <input
-                className={s.input}
-                id={`${fid}-other`}
-                type="text"
-                inputMode="url"
-                value={form.other}
-                onChange={update('other')}
-                disabled={form.nessunAltro === true}
-                aria-invalid={errors.other ? 'true' : undefined}
-                placeholder={t('join.form.altroPlaceholder')}
-                autoComplete="off"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck="false"
-              />
-              <NonCeLHo
-                id={`${fid}-other-no`}
-                attivo={form.nessunAltro}
-                onCambia={(acceso) => {
-                  scrivi('nessunAltro', acceso)
-                  if (acceso) scrivi('other', '')
-                }}
-                testo={t('join.form.nonCeLHo')}
-              />
-              {errors.other && (
-                <p className={s.fieldError} role="alert">
-                  {errors.other}
-                </p>
-              )}
-            </div>
-          </fieldset>
-
-          {/* Le domande di selezione chiudono il form, e l'ordine e' voluto:
-              prima si racconta chi si e' (cose che poi si vedono in vetrina),
-              poi si risponde a noi. Chiederle per prime farebbe sembrare un
-              esame quello che e' una presentazione. */}
-          <DomandeSelezione
-            fid={fid}
-            valori={form}
-            onCambia={scrivi}
-            errori={errors}
-            facoltative={modifica}
-          />
-
-          <div className={s.actions}>
-            <button
-              type="submit"
-              className={s.primary}
-              disabled={saving || firebaseMissing}
-              aria-busy={saving || undefined}
-            >
-              {saving
-                ? t('join.form.inCorso')
-                : profile
-                  ? t('join.form.salva')
-                  : t('join.form.crea')}
-            </button>
-
-            {/* Indirizzo leggibile solo se il profilo e' approvato: lo slug
-                si risolve cercando nell'elenco pubblico, che contiene i soli
-                approvati. Per chi e' ancora in attesa il proprio uid e' l'unica
-                strada che funziona, perche' le regole gli concedono di leggere
-                il proprio documento ma non di comparire nell'elenco.
-
-                Porta alla PAGINA del proprio profilo e non piu' all'elenco:
-                "vedi il tuo profilo" che apriva la vetrina obbligava a
-                cercarsi in mezzo agli altri. Da qui si vede esattamente
-                quello che vedono gli altri aprendo la tessera. */}
-            {canSeeMembers && (
-              <Link className={s.secondary} to={memberPath(profile?.status === 'approved' ? profile : user.uid)}>
-                {t('join.form.vediComeTiVedono')}
-              </Link>
-            )}
-          </div>
-
-          {/* Sempre presente, anche vuoto: vedi la nota sullo status di JoinPitch. */}
-          <p
-            className={cx(
-              s.status,
-              saveState === 'saved' && s.statusOk,
-              saveState === 'error' && s.statusError,
-              saveState === 'idle' && mancanti > 0 && s.statusError,
-            )}
-            role="status"
-          >
-            {statusText}
-          </p>
-        </form>
-      )}
-
-      {/* Stato della richiesta.
-          Senza questo riquadro, chi si iscrive salva il profilo, va su /membri,
-          non si trova e pensa che il sito sia rotto. Dirglielo qui è metà del
-          lavoro dell'approvazione. */}
-      {profile?.status === 'pending' && (
-        <div className={s.statusBox}>
-          <p className={s.statusBoxTitle}>{t('join.form.attesaTitolo')}</p>
-          <p className={s.statusBoxText}>{t('join.form.attesaTesto')}</p>
+      <div className={s.anteprima}>
+        <p className={s.anteprimaEtichetta}>{t('candidatura.anteprima')}</p>
+        <div className={s.anteprimaScheda}>
+          <SchedaMembro persona={persona} a={a} />
         </div>
-      )}
+      </div>
 
-      {profile?.status === 'rejected' && (
-        <div className={`${s.statusBox} ${s.statusBoxRejected}`}>
-          <p className={s.statusBoxTitle}>{t('join.form.rifiutataTitolo')}</p>
-          <p className={s.statusBoxText}>{t('join.form.rifiutataTesto')}</p>
-        </div>
-      )}
-
-      {/* Fuori dal <form>: è un'azione a sé, irreversibile, e non deve poter
-          partire per un Invio premuto dentro un campo del profilo. Compare
-          solo a chi un profilo ce l'ha già, a chi non l'ha ancora creato non
-          serve un bottone per cancellarlo. */}
-      {profile && !firebaseMissing && <DeleteAccount />}
+      <div className={s.mandataAzioni}>
+        <button type="button" className={s.cambia} onClick={onCambia}>
+          {t('candidatura.modifica')}
+        </button>
+        <Link className={s.intanto} to="/eventi">
+          {t('candidatura.intantoEventi')}
+          <Icona nome="freccia-dx" size={18} />
+        </Link>
+      </div>
     </div>
   )
 }

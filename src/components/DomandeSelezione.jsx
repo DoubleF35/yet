@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import Icona from './Icona.jsx'
 import {
   FONTI,
   N_EVENTI,
@@ -17,25 +18,36 @@ import { useI18n } from '../lib/i18n.jsx'
 import s from './DomandeSelezione.module.css'
 
 /* =========================================================================
-   LE DOMANDE DI SELEZIONE
+   LE DOMANDE DI SELEZIONE, la scheda "Due parole su dove sei".
 
-   Stanno in un componente a parte e non dentro Join.jsx, che e' gia' a
-   quasi mille righe. Il confine e' netto: QUESTE RISPOSTE NON SI VEDONO MAI
-   in vetrina, mentre tutto il resto del form di Join e' roba pubblica. Due
-   destini diversi, due file diversi.
+   Stanno in un componente a parte e non dentro Join.jsx per un confine
+   netto: QUESTE RISPOSTE NON SI VEDONO MAI in vetrina, mentre tutto il resto
+   del modulo e' roba pubblica. Due destini diversi, due file diversi.
 
    Il componente non parla con Firestore e non valida niente da solo: riceve
-   i valori e li rimanda su. Chi lo usa decide cosa farne, cosi' la stessa
-   lista di domande si puo' anche solo mostrare, in sola lettura, nel
-   pannello di chi valuta.
+   i valori e li rimanda su. Chi lo usa decide cosa farne.
+
+   I consensi non stanno qui ma nell'ultima scheda di Join, accanto al
+   bottone che manda: e' li' che si decide di mandare.
    ========================================================================= */
 
+/* La motivazione: due righe, non una lettera. Lo stesso limite delle regole. */
+const MOTIVAZIONE_MAX = 200
+
+/** aria-describedby vuole id separati da spazi, oppure niente attributo. */
+function descritto(...id) {
+  const valore = id.filter(Boolean).join(' ')
+  return valore || undefined
+}
+
 /**
- * Una domanda a scelta singola.
+ * Una domanda a scelta singola: le risposte sono pillole da toccare, non un
+ * menu a tendina, perche' sono poche e devono vedersi tutte. Sotto ogni
+ * pillola c'e' un radio vero, nascosto: tastiera e screen reader lo usano
+ * come un radio qualunque.
  *
- * <fieldset> e <legend> e non un <div> con un <p>: per chi naviga con uno
- * screen reader e' quello che lega la domanda alle risposte. Senza, si
- * sentono cinque opzioni sciolte senza sapere a cosa rispondono.
+ * <fieldset> e <legend>, e non un <div> con un <p>: per chi naviga con uno
+ * screen reader e' quello che lega la domanda alle risposte.
  */
 function Scelta({
   nome,
@@ -48,7 +60,7 @@ function Scelta({
   /* Di norma la domanda ha la stessa chiave del gruppo. `stadio` e' l'unico
      caso in cui non combaciano: il gruppo si chiama cosi' per via dei nomi
      delle opzioni (stadioNessuno, stadioIdea), ma la domanda e' "a che punto
-     e' il progetto". Un parametro invece di una chiave inventata apposta. */
+     e' il progetto". */
   chiaveDomanda,
 }) {
   const { t } = useI18n()
@@ -58,38 +70,28 @@ function Scelta({
   return (
     <fieldset
       className={s.scelta}
+      role="radiogroup"
       aria-required={obbligatoria ? 'true' : undefined}
       aria-invalid={errore ? 'true' : undefined}
       aria-describedby={errore ? idErrore : undefined}
     >
-      <legend className={s.domanda}>
-        {t(chiaveDomanda ?? `candidatura.${gruppo}`)}
-        {obbligatoria && (
-          <span className={s.req} aria-hidden="true">
-            {' *'}
-          </span>
-        )}
-      </legend>
+      <legend className={s.domanda}>{t(chiaveDomanda ?? `candidatura.${gruppo}`)}</legend>
 
       <div className={s.opzioni}>
         {opzioni.map((o) => {
-          const idOpzione = `${id}-${o}`
+          const scelta = valore === o
           return (
-            <label
-              className={valore === o ? `${s.opzione} ${s.opzioneScelta}` : s.opzione}
-              key={o}
-              htmlFor={idOpzione}
-            >
+            <label className={scelta ? `${s.opzione} ${s.opzioneScelta}` : s.opzione} key={o}>
               <input
                 className={s.radio}
-                id={idOpzione}
                 type="radio"
                 name={nome}
                 value={o}
-                checked={valore === o}
+                checked={scelta}
                 onChange={() => onCambia(nome, o)}
               />
-              <span className={s.opzioneTesto}>{t(chiaveOpzione(gruppo, o))}</span>
+              {scelta && <Icona nome="spunta" size={16} className={s.spunta} />}
+              <span>{t(chiaveOpzione(gruppo, o))}</span>
             </label>
           )
         })}
@@ -105,36 +107,52 @@ function Scelta({
 }
 
 /**
+ * @param fid          il prefisso degli id, lo stesso del resto del modulo:
+ *                     Join porta il fuoco sul primo campo sbagliato per id.
+ * @param valori       lo stato del modulo.
+ * @param onCambia     riceve (campo, valore).
+ * @param errori       gli errori per campo, gia' tradotti.
  * @param facoltative  true quando chi compila ha gia' un profilo e lo sta
- *                     modificando: niente asterischi e niente `required`,
- *                     perche' in quel caso la pagina Join non le pretende.
+ *                     modificando: in quel caso Join non le pretende.
+ * @param className    la cornice della scheda, che decide Join.
  */
-export default function DomandeSelezione({ fid, valori, onCambia, errori = {}, facoltative = false }) {
+export default function DomandeSelezione({
+  fid,
+  valori,
+  onCambia,
+  errori = {},
+  facoltative = false,
+  className = '',
+}) {
   const { t } = useI18n()
 
   const anni = anniCompiuti(valori.dataNascita)
   const minorenne = anni !== null && anni < ETA_MINIMA
   const fuoriFascia = anni !== null && anni > ETA_MASSIMA
 
-  const rimasti = 200 - String(valori.motivazione ?? '').length
+  const rimasti = MOTIVAZIONE_MAX - String(valori.motivazione ?? '').length
+  const conProgetto = Boolean(valori.stadioProgetto) && valori.stadioProgetto !== 'nessuno'
+  const conEventi = Boolean(valori.nEventi) && valori.nEventi !== 'zero'
 
   return (
-    <>
-      <fieldset className={s.gruppo}>
-        <legend className={s.legend}>{t('candidatura.titolo')}</legend>
+    <section className={`${s.domande} ${className}`.trim()} aria-labelledby={`${fid}-domande`}>
+      <div className={s.testa}>
+        <div className={s.titoloRiga}>
+          <h2 className={s.titolo} id={`${fid}-domande`}>
+            {t('candidatura.titolo')}
+          </h2>
+          {/* Accanto al titolo e non in fondo: chi scrive un numero di
+              telefono ha il diritto di sapere dove finisce PRIMA di
+              scriverlo. */}
+          <span className={s.privato}>{t('candidatura.privato')}</span>
+        </div>
         <p className={s.lead}>{t('candidatura.lead')}</p>
-        {/* Detto subito e non in fondo: chi scrive un numero di telefono ha
-            il diritto di sapere dove finisce PRIMA di scriverlo. */}
-        <p className={s.privato}>{t('candidatura.privato')}</p>
+      </div>
 
+      <div className={s.coppia}>
         <div className={s.campo}>
           <label className={s.etichetta} htmlFor={`${fid}-nascita`}>
             {t('candidatura.dataNascita')}
-            {!facoltative && (
-              <span className={s.req} aria-hidden="true">
-                {' *'}
-              </span>
-            )}
           </label>
           <input
             className={s.input}
@@ -143,29 +161,34 @@ export default function DomandeSelezione({ fid, valori, onCambia, errori = {}, f
             value={valori.dataNascita ?? ''}
             onChange={(e) => onCambia('dataNascita', e.target.value)}
             required={!facoltative}
-            aria-required={facoltative ? undefined : 'true'}
-            aria-describedby={`${fid}-nascita-hint`}
+            aria-invalid={errori.dataNascita ? 'true' : undefined}
+            aria-describedby={descritto(
+              `${fid}-nascita-hint`,
+              (minorenne || fuoriFascia) && `${fid}-nascita-avviso`,
+              errori.dataNascita && `${fid}-nascita-err`,
+            )}
           />
           <p className={s.aiuto} id={`${fid}-nascita-hint`}>
             {t('candidatura.dataNascitaHint')}
           </p>
-
           {/* L'avviso compare mentre si scrive, non dopo aver mandato: dire a
               qualcuno che ha sbagliato quando ha gia' finito e' il modo piu'
               sicuro di fargli chiudere la pagina. */}
-          {minorenne && <p className={s.avviso}>{t('candidatura.minorenne')}</p>}
-          {fuoriFascia && <p className={s.avviso}>{t('candidatura.fuoriFascia')}</p>}
-          {errori.dataNascita && <p className={s.errore}>{errori.dataNascita}</p>}
+          {(minorenne || fuoriFascia) && (
+            <p className={s.avviso} id={`${fid}-nascita-avviso`}>
+              {t(minorenne ? 'candidatura.minorenne' : 'candidatura.fuoriFascia')}
+            </p>
+          )}
+          {errori.dataNascita && (
+            <p className={s.errore} id={`${fid}-nascita-err`}>
+              {errori.dataNascita}
+            </p>
+          )}
         </div>
 
         <div className={s.campo}>
           <label className={s.etichetta} htmlFor={`${fid}-whatsapp`}>
             {t('candidatura.whatsapp')}
-            {!facoltative && (
-              <span className={s.req} aria-hidden="true">
-                {' *'}
-              </span>
-            )}
           </label>
           <input
             className={s.input}
@@ -177,110 +200,118 @@ export default function DomandeSelezione({ fid, valori, onCambia, errori = {}, f
             value={valori.whatsapp ?? ''}
             onChange={(e) => onCambia('whatsapp', e.target.value)}
             required={!facoltative}
-            aria-required={facoltative ? undefined : 'true'}
-            aria-describedby={`${fid}-whatsapp-hint`}
+            aria-invalid={errori.whatsapp ? 'true' : undefined}
+            aria-describedby={descritto(
+              `${fid}-whatsapp-hint`,
+              errori.whatsapp && `${fid}-whatsapp-err`,
+            )}
           />
           <p className={s.aiuto} id={`${fid}-whatsapp-hint`}>
             {t('candidatura.whatsappHint')}
           </p>
-          {errori.whatsapp && <p className={s.errore}>{errori.whatsapp}</p>}
-        </div>
-
-        <Scelta
-          nome="occupazione"
-          gruppo="occupazione"
-          opzioni={OCCUPAZIONI}
-          valore={valori.occupazione}
-          onCambia={onCambia}
-          obbligatoria={!facoltative}
-          errore={errori.occupazione}
-        />
-
-        <Scelta
-          nome="ruolo"
-          gruppo="ruolo"
-          opzioni={RUOLI}
-          valore={valori.ruolo}
-          onCambia={onCambia}
-          obbligatoria={!facoltative}
-          errore={errori.ruolo}
-        />
-      </fieldset>
-
-      <fieldset className={s.gruppo}>
-        <legend className={s.legend}>{t('candidatura.sezioneProgetto')}</legend>
-
-        <Scelta
-          nome="stadioProgetto"
-          gruppo="stadio"
-          chiaveDomanda="candidatura.stadioProgetto"
-          opzioni={STADI_PROGETTO}
-          valore={valori.stadioProgetto}
-          onCambia={onCambia}
-          obbligatoria={!facoltative}
-          errore={errori.stadioProgetto}
-        />
-
-        {/* Il link compare solo se c'e' qualcosa da linkare: chiederlo a chi
-            ha appena detto "niente, per ora" e' una domanda che fa sentire
-            indietro, e la risposta sarebbe comunque vuota. */}
-        {valori.stadioProgetto && valori.stadioProgetto !== 'nessuno' && (
-          <div className={s.campo}>
-            <label className={s.etichetta} htmlFor={`${fid}-progetto`}>
-              {t('candidatura.progettoLink')}
-              {!facoltative && (
-                <span className={s.req} aria-hidden="true">
-                  {' *'}
-                </span>
-              )}
-            </label>
-            <input
-              className={s.input}
-              id={`${fid}-progetto`}
-              type="url"
-              inputMode="url"
-              placeholder="https://"
-              maxLength={200}
-              value={valori.progettoLink ?? ''}
-              onChange={(e) => onCambia('progettoLink', e.target.value)}
-              disabled={valori.nessunProgettoLink === true}
-              aria-describedby={`${fid}-progetto-hint`}
-            />
-            <p className={s.aiuto} id={`${fid}-progetto-hint`}>
-              {t('candidatura.progettoLinkHint')}
+          {errori.whatsapp && (
+            <p className={s.errore} id={`${fid}-whatsapp-err`}>
+              {errori.whatsapp}
             </p>
-            {/* Chi sta costruendo qualcosa puo' benissimo non avere ancora
-                niente da far vedere, e dirlo e' una risposta. Senza questa
-                spunta la domanda non avrebbe uscita. */}
-            {!facoltative && (
-              <label className={s.consenso} htmlFor={`${fid}-progetto-no`}>
-                <input
-                  className={s.checkbox}
-                  id={`${fid}-progetto-no`}
-                  type="checkbox"
-                  checked={valori.nessunProgettoLink === true}
-                  onChange={(e) => {
-                    onCambia('nessunProgettoLink', e.target.checked)
-                    if (e.target.checked) onCambia('progettoLink', '')
-                  }}
-                />
-                <span>{t('candidatura.progettoLinkNessuno')}</span>
-              </label>
+          )}
+        </div>
+      </div>
+
+      <Scelta
+        nome="occupazione"
+        gruppo="occupazione"
+        opzioni={OCCUPAZIONI}
+        valore={valori.occupazione}
+        onCambia={onCambia}
+        obbligatoria={!facoltative}
+        errore={errori.occupazione}
+      />
+
+      <Scelta
+        nome="ruolo"
+        gruppo="ruolo"
+        opzioni={RUOLI}
+        valore={valori.ruolo}
+        onCambia={onCambia}
+        obbligatoria={!facoltative}
+        errore={errori.ruolo}
+      />
+
+      <Scelta
+        nome="stadioProgetto"
+        gruppo="stadio"
+        chiaveDomanda="candidatura.stadioProgetto"
+        opzioni={STADI_PROGETTO}
+        valore={valori.stadioProgetto}
+        onCambia={onCambia}
+        obbligatoria={!facoltative}
+        errore={errori.stadioProgetto}
+      />
+
+      {/* Il link compare solo se c'e' qualcosa da linkare: chiederlo a chi ha
+          appena detto "niente, per ora" e' una domanda che fa sentire
+          indietro, e la risposta sarebbe comunque vuota. */}
+      {conProgetto && (
+        <div className={s.campo}>
+          <label className={s.etichetta} htmlFor={`${fid}-progetto`}>
+            {t('candidatura.progettoLink')}
+          </label>
+          <input
+            className={s.input}
+            id={`${fid}-progetto`}
+            type="url"
+            inputMode="url"
+            placeholder="https://"
+            maxLength={200}
+            value={valori.progettoLink ?? ''}
+            onChange={(e) => onCambia('progettoLink', e.target.value)}
+            disabled={valori.nessunProgettoLink === true}
+            aria-invalid={errori.progettoLink ? 'true' : undefined}
+            aria-describedby={descritto(
+              `${fid}-progetto-hint`,
+              errori.progettoLink && `${fid}-progetto-err`,
             )}
-            {errori.progettoLink && <p className={s.errore}>{errori.progettoLink}</p>}
-          </div>
-        )}
+          />
+          <p className={s.aiuto} id={`${fid}-progetto-hint`}>
+            {t('candidatura.progettoLinkHint')}
+          </p>
+          {/* Chi sta costruendo qualcosa puo' benissimo non avere ancora
+              niente da far vedere, e dirlo e' una risposta. Senza questa
+              spunta la domanda non avrebbe uscita. */}
+          {!facoltative && (
+            <label className={s.nessuno} htmlFor={`${fid}-progetto-no`}>
+              <input
+                className={s.casella}
+                id={`${fid}-progetto-no`}
+                type="checkbox"
+                checked={valori.nessunProgettoLink === true}
+                onChange={(e) => {
+                  onCambia('nessunProgettoLink', e.target.checked)
+                  if (e.target.checked) onCambia('progettoLink', '')
+                }}
+              />
+              <span>{t('candidatura.progettoLinkNessuno')}</span>
+            </label>
+          )}
+          {errori.progettoLink && (
+            <p className={s.errore} id={`${fid}-progetto-err`}>
+              {errori.progettoLink}
+            </p>
+          )}
+        </div>
+      )}
 
-        <Scelta
-          nome="nPitch"
-          gruppo="nPitch"
-          opzioni={N_PITCH}
-          valore={valori.nPitch}
-          onCambia={onCambia}
-          obbligatoria={!facoltative}
-          errore={errori.nPitch}
-        />
+      <Scelta
+        nome="nPitch"
+        gruppo="nPitch"
+        opzioni={N_PITCH}
+        valore={valori.nPitch}
+        onCambia={onCambia}
+        obbligatoria={!facoltative}
+        errore={errori.nPitch}
+      />
 
+      <div className={s.gruppoEventi}>
         <Scelta
           nome="nEventi"
           gruppo="nEventi"
@@ -291,15 +322,10 @@ export default function DomandeSelezione({ fid, valori, onCambia, errori = {}, f
           errore={errori.nEventi}
         />
 
-        {valori.nEventi && valori.nEventi !== 'zero' && (
+        {conEventi && (
           <div className={s.campo}>
             <label className={s.etichetta} htmlFor={`${fid}-quali`}>
               {t('candidatura.eventiQuali')}
-              {!facoltative && (
-                <span className={s.req} aria-hidden="true">
-                  {' *'}
-                </span>
-              )}
             </label>
             <input
               className={s.input}
@@ -308,89 +334,64 @@ export default function DomandeSelezione({ fid, valori, onCambia, errori = {}, f
               maxLength={300}
               value={valori.eventiQuali ?? ''}
               onChange={(e) => onCambia('eventiQuali', e.target.value)}
-              aria-describedby={`${fid}-quali-hint`}
+              aria-invalid={errori.eventiQuali ? 'true' : undefined}
+              aria-describedby={descritto(
+                `${fid}-quali-hint`,
+                errori.eventiQuali && `${fid}-quali-err`,
+              )}
             />
             <p className={s.aiuto} id={`${fid}-quali-hint`}>
               {t('candidatura.eventiQualiHint')}
             </p>
-            {errori.eventiQuali && <p className={s.errore}>{errori.eventiQuali}</p>}
+            {errori.eventiQuali && (
+              <p className={s.errore} id={`${fid}-quali-err`}>
+                {errori.eventiQuali}
+              </p>
+            )}
           </div>
         )}
-      </fieldset>
+      </div>
 
-      <fieldset className={s.gruppo}>
-        <legend className={s.legend}>{t('candidatura.sezioneAltro')}</legend>
-
-        <div className={s.campo}>
-          <label className={s.etichetta} htmlFor={`${fid}-motivazione`}>
-            {t('candidatura.motivazione')}
-            {!facoltative && (
-              <span className={s.req} aria-hidden="true">
-                {' *'}
-              </span>
-            )}
-          </label>
-          <textarea
-            className={s.textarea}
-            id={`${fid}-motivazione`}
-            rows={3}
-            maxLength={200}
-            value={valori.motivazione ?? ''}
-            onChange={(e) => onCambia('motivazione', e.target.value)}
-            required={!facoltative}
-            aria-required={facoltative ? undefined : 'true'}
-            aria-describedby={`${fid}-motivazione-hint`}
-          />
-          {/* Il contatore e' dentro l'aiuto e non in un elemento a parte:
-              un numero che cambia da solo, fuori da una frase, chi usa uno
-              screen reader se lo sente leggere a ogni lettera battuta. */}
-          <p className={s.aiuto} id={`${fid}-motivazione-hint`}>
-            {t('candidatura.motivazioneHint', { rimasti })}
-          </p>
-          {errori.motivazione && <p className={s.errore}>{errori.motivazione}</p>}
-        </div>
-
-        <Scelta
-          nome="fonte"
-          gruppo="fonte"
-          opzioni={FONTI}
-          valore={valori.fonte}
-          onCambia={onCambia}
-          obbligatoria={!facoltative}
-          errore={errori.fonte}
+      <div className={s.campo}>
+        <label className={s.etichetta} htmlFor={`${fid}-motivazione`}>
+          {t('candidatura.motivazione')}
+        </label>
+        <textarea
+          className={`${s.input} ${s.area}`}
+          id={`${fid}-motivazione`}
+          rows={3}
+          maxLength={MOTIVAZIONE_MAX}
+          value={valori.motivazione ?? ''}
+          onChange={(e) => onCambia('motivazione', e.target.value)}
+          required={!facoltative}
+          aria-invalid={errori.motivazione ? 'true' : undefined}
+          aria-describedby={descritto(
+            `${fid}-motivazione-hint`,
+            errori.motivazione && `${fid}-motivazione-err`,
+          )}
         />
-      </fieldset>
+        {/* Il contatore e' dentro l'aiuto e non in un elemento a parte: un
+            numero che cambia da solo, fuori da una frase, chi usa uno screen
+            reader se lo sente leggere a ogni lettera battuta. */}
+        <p className={s.aiuto} id={`${fid}-motivazione-hint`}>
+          {t('candidatura.motivazioneHint', { rimasti })}
+        </p>
+        {errori.motivazione && (
+          <p className={s.errore} id={`${fid}-motivazione-err`}>
+            {errori.motivazione}
+          </p>
+        )}
+      </div>
 
-      <fieldset className={s.gruppo}>
-        <legend className={s.legend}>{t('candidatura.consensi')}</legend>
-
-        <label className={s.consenso}>
-          <input
-            className={s.checkbox}
-            /* Un id, perche' quando i due consensi sono l'unica cosa che
-               manca la pagina Join deve poter portare il fuoco qui: sono in
-               fondo a un modulo lungo, e un errore fuori schermo non lo vede
-               nessuno. */
-            id={`${fid}-consenso-privacy`}
-            type="checkbox"
-            checked={valori.consensoPrivacy === true}
-            onChange={(e) => onCambia('consensoPrivacy', e.target.checked)}
-          />
-          <span>{t('candidatura.consensoPrivacy')}</span>
-        </label>
-
-        <label className={s.consenso}>
-          <input
-            className={s.checkbox}
-            type="checkbox"
-            checked={valori.consensoWhatsapp === true}
-            onChange={(e) => onCambia('consensoWhatsapp', e.target.checked)}
-          />
-          <span>{t('candidatura.consensoWhatsapp')}</span>
-        </label>
-
-        {errori.consensi && <p className={s.errore}>{errori.consensi}</p>}
-      </fieldset>
-    </>
+      <Scelta
+        nome="fonte"
+        gruppo="fonte"
+        opzioni={FONTI}
+        valore={valori.fonte}
+        onCambia={onCambia}
+        obbligatoria={!facoltative}
+        errore={errori.fonte}
+      />
+    </section>
   )
 }

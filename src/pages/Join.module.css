@@ -1,601 +1,846 @@
 /* =========================================================================
-   /join, stili della pagina.
+   /join, "Entra in YET": le tavole Join del file Figma.
 
-   Solo token di theme.css: nessun colore, nessuna dimensione tipografica
-   scritta a mano. Le uniche misure in px/rem letterali sono geometrie locali
-   (larghezza del logo, altezza minima di un blocco) per cui un token non
-   esiste e non avrebbe senso inventarlo.
+   Tre facce, una griglia sola:
+   - INGRESSO, per chi non ha fatto l'accesso: il testo a sinistra, una foto
+     vera a destra. Sul telefono una colonna.
+   - MODULO: a sinistra titolo e passi, fermi mentre si scorre; a destra le
+     tre schede. Sul telefono i passi spariscono e al loro posto c'e' una
+     barra che resta sotto la navigazione.
+   - MANDATA: cosa succede adesso, e la scheda come la vedranno gli altri.
 
-   Niente ombre, niente gradienti, niente raggi: la profondità la fanno i
-   bordi netti e lo spazio bianco.
+   Bottoni, campi e caselle vengono da ui.css: qui c'e' solo l'impaginazione
+   e quello che esiste solo in questa pagina.
    ========================================================================= */
 
-/* Il padding superiore NON compensa la navbar fissa: quello è compito del
-   Layout, che è il componente che possiede la navbar. Qui c'è solo il ritmo
-   verticale della pagina. */
-.page {
-  padding-block: var(--space-10) var(--space-12);
+.pagina {
+  padding-block: clamp(1.75rem, 0.914rem + 3.429vw, 4rem) var(--section-gap);
 }
 
-/* -------------------------------------------------------------------------
-   INTESTAZIONE
-   ---------------------------------------------------------------------- */
+/* --- titolo e riga sotto, uguali nelle tre facce -------------------------- */
 
-.head {
-  margin-bottom: var(--space-10);
+.titolo {
+  font-size: var(--text-display-m);
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
 }
 
-/* Il logo è un'immagine, mai testo ricostruito. 486x291 nativi: fissiamo solo
-   la larghezza e lasciamo che l'altezza segua (height:auto sta in global.css),
-   così non si deforma mai. */
-.mark {
-  width: clamp(88px, 16vw, 132px);
-  margin-bottom: var(--space-6);
-}
-
-.title {
-  /* ~18 caratteri: il titolo va a capo dove vogliamo noi anche a 1440px,
-     invece di stendersi su una riga sola larghissima. */
-  max-inline-size: 18ch;
+@media (min-width: 60rem) {
+  .titolo {
+    font-size: var(--text-display-l);
+  }
 }
 
 .lead {
-  margin-top: var(--space-5);
-  max-inline-size: var(--measure);
-  font-size: var(--step-1);
-  line-height: var(--lh-relaxed);
-  color: var(--muted);
+  max-inline-size: 30rem;
+  margin-block-start: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
-/* -------------------------------------------------------------------------
-   AVVISO DI CONFIGURAZIONE
-   ---------------------------------------------------------------------- */
-
-.configNotice {
-  margin-bottom: var(--space-9);
-  padding: var(--space-5);
-  border: var(--border-strong);
-  background-color: var(--danger-soft);
+/* Firebase non configurato: succede solo in sviluppo, ma il sito deve
+   aprirsi lo stesso e dire perche' il bottone non risponde. */
+.config {
+  max-inline-size: 30rem;
+  margin-block-start: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--todo-soft);
   color: var(--ink);
-  font-size: var(--step-0);
-  max-inline-size: var(--measure);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
 }
 
-.configNotice code {
-  /* Lo sfondo dell'avviso è già colorato: il codice si stacca col bordo. */
-  padding: 0 var(--space-1);
-  border: var(--border-soft);
+.config code {
+  font-size: 0.95em;
 }
 
 /* -------------------------------------------------------------------------
-   I QUATTRO PUNTI
+   I QUATTRO PASSI
 
-   auto-fit + minmax: una colonna sul telefono, due sul tablet, quattro sul
-   desktop, senza una sola media query. `min(100%, 16rem)` è la parte che
-   evita l'overflow a 320px, dove 16rem sarebbe più larga della colonna.
+   Il cerchio dice lo stato a colpo d'occhio: nero con la spunta se e'
+   fatto, coral se tocca adesso, vuoto se viene dopo. La parola "fatto" c'e'
+   anche per chi non vede il cerchio, nascosta nel titolo.
    ---------------------------------------------------------------------- */
 
-.points {
+.passi {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-8) var(--space-7);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.point {
-  /* Il filo netto in alto è tutto il "contenitore" che serve: nessuna card,
-     nessun bordo chiuso. */
-  padding-top: var(--space-4);
-  border-top: var(--border-strong);
+.passo {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 14px;
+  padding-block-end: 18px;
 }
 
-.pointNum {
-  display: block;
-  margin-bottom: var(--space-4);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
+.passo:last-child {
+  padding-block-end: 0;
+}
+
+.passoSegno {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
-  /* --coral puro fa 3.7:1 sul beige e a questa dimensione non passerebbe AA:
-     per il testo piccolo si usa sempre --coral-dark (5.3:1). */
-  color: var(--coral-dark);
+  line-height: 1;
 }
 
-/* Sono <h2>: global.css li porta a --step-4, qui li riportiamo alla scala di
-   una card. La gerarchia resta quella del markup, cambia solo la misura. */
-.pointTitle {
-  font-size: var(--step-2);
+.passo[data-stato='fatto'] .passoSegno {
+  background-color: var(--ink);
+  color: var(--on-dark);
 }
 
-.pointText {
-  margin-top: var(--space-3);
-  color: var(--muted);
-}
-
-/* -------------------------------------------------------------------------
-   CHIAMATA ALL'AZIONE
-   ---------------------------------------------------------------------- */
-
-.cta {
-  margin-top: var(--space-9);
-}
-
-.ctaNote {
-  margin-top: var(--space-5);
-  max-inline-size: 48ch;
-  font-size: var(--step--1);
-  color: var(--muted);
-}
-
-/* Browser interno di un'app: l'avviso sta SOPRA il bottone perche' cambia la
-   decisione (cambiare browser), non commenta il risultato. Coral e non rosso:
-   non e' un errore del sito ne' un'azione andata male, e' un'informazione che
-   serve prima di provare. */
-.inAppNotice {
-  max-inline-size: var(--measure);
-  margin: 0 0 var(--space-5);
-  padding: var(--space-4);
-
-  font-size: var(--step-0);
-  line-height: var(--lh-relaxed);
-  color: var(--ink);
-
-  border-inline-start: 3px solid var(--coral);
-  background-color: var(--coral-soft);
-  text-wrap: pretty;
-}
-
-/* -------------------------------------------------------------------------
-   BOTTONI
-
-   Due soli stili. Entrambi a spigolo vivo, con bordo da 2px: il bordo è
-   parte del disegno, non una decorazione, quindi resta anche sul pieno.
-   ---------------------------------------------------------------------- */
-
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* 44px di area tattile minima (WCAG 2.5.8) anche con un testo corto. */
-  min-height: 44px;
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  text-align: center;
-  text-decoration: none;
-  transition:
-    background-color var(--transition),
-    color var(--transition),
-    border-color var(--transition);
-}
-
-.primary {
-  border: 2px solid var(--coral-dark);
-  background-color: var(--coral-dark);
+.passo[data-stato='adesso'] .passoSegno {
+  background-color: var(--coral-fill);
   color: var(--on-coral);
 }
 
-.primary:hover:not(:disabled) {
-  border-color: var(--ink);
-  background-color: var(--ink);
-  color: var(--bg);
+.passo[data-stato='dopo'] .passoSegno {
+  border: 1.5px solid var(--line-strong);
+  background-color: var(--paper);
+  color: var(--ink-2);
 }
 
-/* L'anello di focus globale è coral-dark: sopra un bottone coral-dark
-   sembrerebbe un unico blocco. Cambiamo solo il colore, non la geometria,
-   così tutti i focus del sito restano identici in spessore e distanza. */
-.primary:focus-visible {
-  outline: var(--focus-ring);
-  outline-color: var(--ink);
-  outline-offset: var(--focus-offset);
+.passoTesto {
+  display: grid;
+  gap: 2px;
+  /* Il titolo sta sulla riga del cerchio: 28px di cerchio, 22 di riga. */
+  padding-block-start: 3px;
 }
 
-.primary:disabled {
-  /* Grigio caldo su beige, con --ink sopra: resta leggibile invece di
-     sparire come farebbe un opacity: 0.5. */
-  border-color: var(--line);
-  background-color: var(--surface-sunken);
-  color: var(--muted);
+.passoTitolo {
+  color: var(--ink);
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
 }
 
-.secondary {
-  border: var(--border-strong);
-  background-color: transparent;
+.passo[data-stato='dopo'] .passoTitolo {
+  color: var(--ink-2);
+}
+
+.passoDescrizione {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* -------------------------------------------------------------------------
+   FACCIA A: L'INGRESSO
+   ---------------------------------------------------------------------- */
+
+.ingresso {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 60rem) {
+  .ingresso {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 6vw - 1rem, 5rem);
+    align-items: center;
+  }
+}
+
+.ingressoTesto {
+  min-inline-size: 0;
+}
+
+.google {
+  margin-block-start: var(--space-6);
+}
+
+/* Il bottone di Google: bianco e contornato, non coral. E' l'unica azione
+   della pagina, ma porta fuori dal sito, e il coral resta a "Manda". */
+.bottoneGoogle {
+  composes: ui-bottone from global;
+  inline-size: 100%;
+  min-block-size: 54px;
+  border: 1.5px solid var(--ink);
+  background-color: var(--surface);
   color: var(--ink);
 }
 
-.secondary:hover {
+.bottoneGoogle:hover:not(:disabled) {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+@media (min-width: 40rem) {
+  .bottoneGoogle {
+    inline-size: auto;
+    min-inline-size: 20rem;
+  }
+}
+
+.googleNota {
+  max-inline-size: 30rem;
+  margin-block-start: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* Lo stato dell'accesso resta sempre nel DOM (vedi Join.jsx): da vuoto non
+   deve occupare posto. */
+.statoAccesso {
+  max-inline-size: 30rem;
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+.statoAccesso:not(:empty) {
+  margin-block-start: var(--space-3);
+}
+
+.statoErrore {
+  color: var(--coral-ink);
+  font-weight: var(--weight-semibold);
+}
+
+/* Dentro Instagram o TikTok: un avviso, non un errore. */
+.inApp {
+  max-inline-size: 30rem;
+  margin-block-start: var(--space-5);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--todo-soft);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
+}
+
+.inAppTitolo {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.inAppTesto {
+  margin-block-start: 2px;
+  color: var(--ink-2);
+}
+
+.passiIngresso {
+  margin-block-start: var(--space-7);
+}
+
+@media (min-width: 60rem) {
+  .passiIngresso {
+    margin-block-start: var(--space-8);
+  }
+}
+
+.ingressoFoto {
+  margin: 0;
+}
+
+/* 3:2, come lo scatto: sono cinque persone in fila, e ogni taglio piu'
+   stretto ne lascerebbe fuori qualcuna. */
+.cornice {
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+}
+
+@media (min-width: 60rem) {
+  .cornice {
+    border-radius: var(--radius-foto);
+  }
+}
+
+.didascalia {
+  margin-block-start: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* -------------------------------------------------------------------------
+   FACCIA B: IL MODULO
+
+   Dal computer: a sinistra il titolo con i passi, che restano fermi mentre
+   si scorre; a destra la colonna delle schede, larga al massimo 740px.
+   Fermi solo se ci stanno: su uno schermo basso i passi tagliati sotto
+   sarebbero peggio di passi che scorrono.
+   ---------------------------------------------------------------------- */
+
+.griglia {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 60rem) {
+  .griglia {
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 46.25rem);
+    column-gap: clamp(2rem, 6vw - 1rem, 5rem);
+    align-items: start;
+  }
+}
+
+@media (min-width: 60rem) and (min-height: 44rem) {
+  .lato {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-6));
+  }
+}
+
+.passiLato {
+  margin-block-start: var(--space-7);
+}
+
+/* Sul telefono i passi del lato non ci sono: li sostituisce la barra in
+   cima al modulo. Appena mandata sparisce tutto il lato, perche' il titolo
+   vero e' quello della conferma. */
+@media (max-width: 59.9375rem) {
+  .passiLato,
+  .latoMandata {
+    display: none;
+  }
+}
+
+/* Un blocco e non una griglia, di proposito: la barra qui dentro e'
+   sticky, e un elemento sticky dentro una griglia resta chiuso nella sua
+   cella e non si muove. */
+.colonna {
+  min-inline-size: 0;
+}
+
+/* --- la barra del telefono ---------------------------------------------- */
+
+.avanzamento {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: var(--z-sticky);
+  /* Da bordo a bordo dello schermo, oltre il margine del contenitore. */
+  margin-inline: calc(-1 * var(--container-pad));
+  margin-block-end: var(--space-6);
+  padding: var(--space-3) var(--container-pad) 14px;
+  border-block-end: 1px solid var(--line);
+  background-color: var(--paper);
+}
+
+@media (min-width: 60rem) {
+  .avanzamento {
+    display: none;
+  }
+}
+
+.avanzamentoRiga {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.3;
+}
+
+.avanzamentoTitolo {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.avanzamentoConta {
+  flex: none;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.barre {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.barra {
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--line);
+  transition: background-color var(--transition);
+}
+
+.barraFatta {
   background-color: var(--ink);
-  color: var(--bg);
 }
 
-/* -------------------------------------------------------------------------
-   MESSAGGIO DI STATO
+/* --- le schede ---------------------------------------------------------- */
 
-   Ha min-height anche quando è vuoto: senza, la comparsa del messaggio
-   sposterebbe tutto quello che sta sotto.
-   ---------------------------------------------------------------------- */
-
-.status {
-  min-height: calc(var(--step-0) * var(--lh-base));
-  margin-top: var(--space-5);
-  font-size: var(--step-0);
-  font-weight: var(--weight-medium);
-  max-inline-size: var(--measure);
-}
-
-.statusOk {
-  color: var(--ok);
-}
-
-.statusError {
-  color: var(--danger);
-}
-
-/* -------------------------------------------------------------------------
-   SCHELETRI DI CARICAMENTO
-   ---------------------------------------------------------------------- */
-
-.loadingBlocks {
-  display: grid;
-  /* I blocchi sono elementi separati e non un solo Skeleton con count: così
-     il gap resta nostro e non dipende da come Skeleton impagina i suoi. */
-  gap: var(--space-5);
-  max-inline-size: var(--maxw-narrow);
-}
-
-/* -------------------------------------------------------------------------
-   FORM
-   ---------------------------------------------------------------------- */
-
-.form {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.group {
+.modulo {
   display: grid;
   gap: var(--space-7);
 }
 
-/* <legend> è un elemento capriccioso: il fieldset in global.css ha già
-   border:0 e padding:0, qui basta trattarla come un titolo di sezione a
-   larghezza piena. */
-.legend {
-  display: block;
-  width: 100%;
-  padding: 0 0 var(--space-3);
-  border-bottom: var(--border-strong);
-  font-size: var(--step-2);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-heading);
-}
-
-.groupHint {
-  /* NIENTE margine negativo qui.
-     C'era, e sovrapponeva il testo al bordo inferiore della legend: a schermo
-     sembrava barrato. L'errore di partenza è credere che <legend> sia una
-     cella della griglia, non lo è: il browser la impagina a parte, come
-     didascalia del fieldset, quindi sopra questo paragrafo il `gap` non c'è
-     mai stato e il margine negativo non compensava nulla, toglieva soltanto. */
-  margin-top: var(--space-3);
-  font-size: var(--step--1);
-  color: var(--muted);
-  max-inline-size: var(--measure);
-}
-
-.field {
+/* `--gap` lo riprendono le coppie di campi dentro la scheda. */
+.scheda {
+  --gap: var(--space-5);
   display: grid;
-  gap: var(--space-2);
+  gap: var(--gap);
+  min-inline-size: 0;
 }
 
-.label {
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-}
-
-.req {
-  margin-left: var(--space-1);
-  color: var(--coral-dark);
-}
-
-.input {
-  width: 100%;
-  /* I campi sono spesso figli di un grid: senza min-width:0 un valore lungo
-     (un URL) allargherebbe la colonna e sfonderebbe il layout a 375px. */
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font-size: var(--step-0);
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.input::placeholder {
-  /* --muted fa 4.8:1 sul beige, ma il campo è --surface: il rapporto resta
-     sopra AA. Il placeholder mostra il FORMATO, mai il nome del campo:
-     quello è nella <label>. */
-  color: var(--muted);
-}
-
-.input:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-
-/* Il bordo si scurisce oltre all'anello di focus globale: sul beige aiuta a
-   capire quale campo è attivo anche a colpo d'occhio. */
-.input:focus-visible {
-  border-color: var(--ink);
-  background-color: var(--bg);
-}
-
-/* Solo il colore del bordo cambia, non lo spessore: 1px -> 2px farebbe
-   saltare il layout di mezzo pixel a ogni errore. La distinzione non è
-   affidata al colore da solo, c'è sempre un messaggio di testo legato con
-   aria-describedby. */
-.inputInvalid {
-  border-color: var(--danger);
-}
-
-.textarea {
-  min-height: 8rem;
-  line-height: var(--lh-base);
-}
-
-/* "Cosa cerchi" e "cosa sai fare" sono risposte da due righe: un riquadro da
-   8rem le farebbe sembrare campi lasciati vuoti a metà. */
-.textareaShort {
-  min-height: 5rem;
-}
-
-.hint {
-  font-size: var(--step--1);
-  color: var(--muted);
-  max-inline-size: var(--measure);
-}
-
-.fieldError {
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-  color: var(--danger);
-  max-inline-size: var(--measure);
-}
-
-/* -------------------------------------------------------------------------
-   PIEDE DELLA BIO: suggerimento a sinistra, contatore a destra
-   ---------------------------------------------------------------------- */
-
-.bioFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.bioFoot .hint {
-  /* Deve poter cedere spazio al contatore, non spingerlo a capo. */
-  flex: 1 1 12rem;
-}
-
-.count {
-  flex: 0 0 auto;
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums; /* il numero non balla mentre si scrive */
-  color: var(--muted);
-  transition: color var(--transition-fast);
-}
-
-/* Meno di 30 caratteri residui. Coral, ma la variante scura: --coral puro a
-   questa dimensione non passerebbe AA. */
-.countWarn {
-  color: var(--coral-dark);
-}
-
-/* Oltre il limite: cambia colore E il salvataggio si blocca con un messaggio,
-   quindi l'informazione non è mai solo cromatica. */
-.countOver {
-  color: var(--danger);
-  font-weight: var(--weight-bold);
-}
-
-/* -------------------------------------------------------------------------
-   FOTO: anteprima accanto al campo
-   ---------------------------------------------------------------------- */
-
-.photoRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-5);
-}
-
-.photoPreview {
-  flex: 0 0 auto;
-}
-
-.photoCol {
-  display: grid;
-  gap: var(--space-2);
-  /* 14rem: sotto questa larghezza l'anteprima passa sopra e il campo prende
-     tutta la riga, invece di ridursi a una fessura. */
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-
-.photoNote {
-  font-size: var(--step--1);
-  color: var(--coral-dark);
-  max-inline-size: var(--measure);
-}
-
-/* -------------------------------------------------------------------------
-   AZIONI
-   ---------------------------------------------------------------------- */
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-/* A 375px i due bottoni stanno uno sopra l'altro a piena larghezza: due
-   bottoni stretti affiancati sarebbero un bersaglio scomodo. */
-@media (max-width: 26rem) {
-  .actions {
-    display: grid;
+/* Sul telefono niente cornici: una scheda dentro uno schermo da 390 e' una
+   cornice dentro una cornice. Le sezioni le separa una riga. */
+@media (max-width: 39.9375rem) {
+  .modulo > .scheda + .scheda {
+    padding-block-start: var(--space-7);
+    border-block-start: 1px solid var(--line);
   }
 }
 
-/* =========================================================================
-   STATO DELLA RICHIESTA (in attesa / non approvata)
-   ====================================================================== */
+@media (min-width: 40rem) {
+  .modulo {
+    gap: var(--space-5);
+  }
 
-.statusBox {
-  margin-block-start: clamp(var(--space-7), 7vw, var(--space-9));
-  padding: clamp(var(--space-5), 5vw, var(--space-6));
-  border: var(--border-coral);
+  .scheda {
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+  }
+}
+
+@media (min-width: 60rem) {
+  .scheda {
+    --gap: 28px;
+    padding: var(--space-7);
+  }
+}
+
+.scheletro {
+  gap: var(--space-4);
+}
+
+.schedaTesta {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.schedaTitolo {
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: var(--ls-heading);
+}
+
+.schedaTitoloPiccolo {
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  letter-spacing: var(--ls-heading);
+}
+
+.schedaLead {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* Il profilo c'e' ma la foto no: si dice in cima, prima di tutto il resto. */
+.avvisoFoto {
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius);
   background-color: var(--coral-soft);
-}
-
-/* Il rifiuto non è un errore dell'utente: stesso peso grafico, colore diverso.
-   Un riquadro rosso acceso su una persona che voleva solo iscriversi sarebbe
-   fuori misura. */
-.statusBoxRejected {
-  border: 2px solid var(--line);
-  background-color: var(--surface-sunken);
-}
-
-.statusBoxTitle {
-  margin: 0 0 var(--space-2);
-  font-size: var(--step-1);
+  color: var(--coral-ink);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
-  line-height: var(--lh-heading);
+  line-height: 1.45;
 }
 
-.statusBoxText {
-  margin: 0;
-  max-width: var(--measure);
-  line-height: var(--lh-relaxed);
-  text-wrap: pretty;
+/* --- i campi ------------------------------------------------------------ */
+
+.campo {
+  composes: ui-campo from global;
+  min-inline-size: 0;
 }
 
-/* =========================================================================
-   FOTO PROFILO: caricamento dal dispositivo
-   ====================================================================== */
+.etichetta {
+  composes: ui-campo-etichetta from global;
+}
 
-.photoUpload {
+.input {
+  composes: ui-input from global;
+}
+
+/* Le risposte di due righe. Il selettore e' piu' preciso di quello di
+   ui.css apposta, perche' vinca qualunque sia l'ordine dei fogli. */
+.campo > textarea.areaBassa {
+  min-block-size: 76px;
+}
+
+.aiuto {
+  composes: ui-aiuto from global;
+}
+
+.errore {
+  composes: ui-errore from global;
+}
+
+.casella {
+  composes: ui-casella from global;
+}
+
+.contaVicina {
+  color: var(--todo);
+  font-weight: var(--weight-semibold);
+}
+
+.contaOltre {
+  color: var(--coral-ink);
+}
+
+.coppia {
+  display: grid;
+  gap: var(--gap, var(--space-5));
+}
+
+@media (min-width: 40rem) {
+  .coppia {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+}
+
+/* --- la foto ------------------------------------------------------------ */
+
+.foto {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fotoRiga {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.fotoAnteprima {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  inline-size: 96px;
+  block-size: 96px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 50%;
+  background-color: var(--sunken);
+  color: var(--ink-2);
+}
+
+.fotoPiena {
+  border: 0;
+  background: none;
+}
+
+.fotoTesto {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.fotoAzioni {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-/* L'input[type=file] nativo non si impagina e cambia testo in ogni browser.
-   Lo si nasconde e si usa la <label> come bottone: essendo una label il clic
-   arriva comunque all'input, e la tastiera continua a funzionare senza
-   tabIndex inventati. */
-.photoFileLabel {
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.photoFile {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.photoFileButton,
-.photoRemove {
-  display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: var(--space-5);
-  font-size: var(--step-0);
-  font-weight: var(--weight-semibold);
-  border: var(--border-strong);
-  transition: background-color var(--transition), color var(--transition);
+  gap: var(--space-2) var(--space-4);
+  margin-block-start: var(--space-2);
 }
 
-.photoFileLabel:hover .photoFileButton,
-.photoRemove:hover:not(:disabled) {
-  background-color: var(--ink);
-  color: var(--bg);
+/* Il <label> fa da bottone, il file input vero gli sta dentro, invisibile
+   ma raggiungibile da tastiera: l'anello del fuoco va sul label. */
+.fotoCarica {
+  composes: ui-bottone ui-piccolo ui-secondario from global;
+  position: relative;
 }
 
-/* L'input è nascosto: il focus va mostrato sul bottone finto, altrimenti chi
-   naviga da tastiera non vede dove si trova. */
-.photoFile:focus-visible + .photoFileButton {
+.fotoCarica:has(:focus-visible) {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: 2px;
 }
 
-.photoFile:disabled + .photoFileButton {
-  opacity: 0.55;
+.fotoCarica:has(:disabled) {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.photoRemove {
+.fotoFile {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fotoTogli {
+  composes: ui-bottone ui-piccolo ui-testo from global;
+  color: var(--ink-2);
+}
+
+.fotoLink {
+  composes: ui-bottone ui-piccolo ui-testo from global;
+  justify-self: start;
+  color: var(--ink-2);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- dove trovarti ------------------------------------------------------ */
+
+.link {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.linkTitolo {
+  /* Una <legend> non prende il gap del fieldset: il margine lo sostituisce. */
+  margin-block-end: var(--space-1);
+  padding: 0;
   color: var(--ink);
-  background: none;
-  cursor: pointer;
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
 }
 
-.photoRemove:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* «Non ce l'ho», sotto i tre campi dei link.
-   Piccola e grigia: e' la risposta di ripiego, non quella che speriamo. Ma
-   l'area da toccare resta alta 2.75rem, perche' su un telefono una spunta
-   piccola e' una spunta che si sbaglia. */
-.nonCeLHo {
+.linkRiga {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
   align-items: center;
-  min-block-size: 2.75rem;
-  margin-block-start: var(--space-1);
-  color: var(--muted);
-  font-size: var(--step--1);
+  gap: var(--space-1) var(--space-4);
+}
+
+/* Sul telefono la spunta va sotto il campo: accanto, il campo resterebbe
+   troppo corto per leggere l'indirizzo. Da 15rem in su ci stanno insieme. */
+.linkRiga > .input {
+  flex: 1 1 15rem;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+.nonCeLHo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.3;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.nonCeLHoBox {
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
-  accent-color: var(--coral);
+/* --- l'invio ------------------------------------------------------------ */
+
+.consensi {
+  display: grid;
+  gap: var(--space-4);
 }
 
-.nonCeLHoBox:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.consenso {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
 }
 
-/* L'avviso a chi e' stato mandato qui perche' il profilo non ha una foto. */
-.fotoMancante {
-  margin: 0 0 var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--coral);
-  border-radius: var(--radius);
-  background-color: var(--coral-soft);
+.consensoVoce {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
   color: var(--ink);
-  font-size: var(--step-0);
-  line-height: var(--lh-base);
+  font-size: var(--text-body-s);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+/* La casella sulla prima riga del testo, non al centro del paragrafo. */
+.consensoVoce > .casella {
+  margin-block-start: 1px;
+}
+
+.consensoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 32px;
+  /* Allineato al testo della voce, non alla casella. */
+  margin-inline-start: 32px;
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.invio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.manda {
+  composes: ui-bottone ui-primario from global;
+}
+
+@media (max-width: 39.9375rem) {
+  .manda {
+    inline-size: 100%;
+  }
+}
+
+.vedi {
+  composes: ui-bottone ui-testo from global;
+}
+
+.invioNota {
+  max-inline-size: 22rem;
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.45;
+}
+
+/* Sempre nel DOM, come lo stato dell'accesso. Da vuota esce dal flusso:
+   resta osservata dallo screen reader, ma la griglia della scheda non le
+   riserva una riga, e sotto i bottoni non resta un buco. */
+.statoInvio {
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+}
+
+.statoInvio:empty {
+  position: absolute;
+}
+
+.statoOkTesto {
+  color: var(--ok);
+}
+
+/* --- lo stato della candidatura, per chi modifica ----------------------- */
+
+.statoBox {
+  max-inline-size: 30rem;
+  margin-block-start: var(--space-6);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius);
+}
+
+.statoOk {
+  background-color: var(--ok-soft);
+  color: var(--ok);
+}
+
+.statoAttesa {
+  background-color: var(--todo-soft);
+  color: var(--todo);
+}
+
+.statoNo {
+  background-color: var(--muted-soft);
+  color: var(--ink);
+}
+
+.statoBoxTitolo {
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.statoBoxTesto {
+  margin-block-start: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------------------------
+   FACCIA C: APPENA MANDATA
+   ---------------------------------------------------------------------- */
+
+.mandata {
+  display: grid;
+  justify-items: start;
+}
+
+.mandataSegno {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  background-color: var(--ok-soft);
+  color: var(--ok);
+}
+
+.mandataTitolo {
+  margin-block-start: var(--space-5);
+  font-size: var(--text-display-m);
+  font-weight: var(--weight-black);
+  line-height: 1.05;
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
+}
+
+/* Il fuoco ci arriva da programma, per gli screen reader: un titolo non e'
+   un controllo, e l'anello lo farebbe sembrare tale. */
+.mandataTitolo:focus {
+  outline: none;
+}
+
+.mandataTesto {
+  max-inline-size: 34rem;
+  margin-block-start: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.anteprima {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  margin-block-start: var(--space-7);
+}
+
+.anteprimaEtichetta {
+  composes: ui-occhiello from global;
+}
+
+.anteprimaScheda {
+  inline-size: min(100%, 16rem);
+}
+
+.mandataAzioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-block-start: var(--space-7);
+}
+
+.cambia {
+  composes: ui-bottone ui-secondario from global;
+}
+
+.intanto {
+  composes: ui-bottone ui-testo from global;
 }

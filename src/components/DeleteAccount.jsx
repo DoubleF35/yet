@@ -58,7 +58,7 @@ export default function DeleteAccount() {
         <div className={s.confirm} role="group" aria-label={t('cancella.gruppo')}>
           <p className={s.question}>{t('cancella.domanda')}</p>
           <div className={s.actions}>
-            <button type="button" className={s.danger} onClick={handleDelete} disabled={busy}>
+            <button type="button" className={s.dangerPieno} onClick={handleDelete} disabled={busy}>
               {busy ? t('cancella.inCorso') : t('cancella.conferma')}
             </button>
             <button

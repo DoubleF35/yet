@@ -363,20 +363,18 @@ export default {
     punteggio: '{punti} of {su} criteria',
     eta: '{anni} years old',
     nessuna: 'Has not answered the selection questions yet.',
-    sezioneProgetto: 'What you are building',
-    sezioneAltro: 'Two more things',
     titolo: 'A little about where you are',
-    lead:
-      'This helps us understand where you are, it is not a test. There is no right answer: someone just starting interests us as much as someone with users.',
-    privato: 'This part never goes on the showcase. Only the organisers read it.',
+    lead: 'This helps us understand where you are. Someone just starting interests us as much as someone with users.',
+    privato: 'Only we read it',
 
     dataNascita: 'Date of birth',
-    dataNascitaHint: 'The club runs from 16 to 23. That is what this is for, nothing else.',
+    dataNascitaHint: 'The club runs from 16 to 23.',
     dataNascitaErrore: 'Check the date, it does not add up.',
 
     whatsapp: 'WhatsApp number',
-    whatsappHint: 'That is where things get organised between meetups. If the number is not Italian, add the country code.',
-    whatsappErrore: 'That number does not look right: check the digits, for example 333 1234567.',
+    whatsappHint: 'That is where things get organised between meetups.',
+    whatsappErrore:
+      'That number does not look right: check the digits (for example 333 1234567) and, if it is not Italian, add the country code.',
 
     occupazione: 'What you do right now',
     occupazioneScuola: 'School',
@@ -414,7 +412,7 @@ export default {
     eventiQualiHint: 'Just the names, as you remember them.',
 
     motivazione: 'Why you want to join',
-    motivazioneHint: 'Two lines are enough. {rimasti} characters left.',
+    motivazioneHint: 'Two lines are enough · {rimasti} characters left',
 
     fonte: 'How you heard about us',
     fonteInstagram: 'Instagram',
@@ -436,8 +434,10 @@ export default {
     invia: 'Send the application',
     inviata: 'Application sent',
     inviataTesto:
-      'We have got it. We will write to you, on WhatsApp or by email. Until we reply your profile is not visible to anyone.',
+      'We have got it. We will write to you, on WhatsApp or by email. Until we reply, nobody sees your profile.',
+    anteprima: 'This is how you will look in the showcase',
     modifica: 'Change an answer',
+    intantoEventi: 'Meanwhile, see the events',
 
     criterio: {
       pitch: 'Has pitched more than once',
@@ -994,41 +994,34 @@ export default {
 
   /* --- join: the entry page and your own profile -------------------------- */
   join: {
-    titolo: 'Join the club',
+    titolo: 'Join YET',
+    lead: 'Three minutes, no fee. The questions are there to get to know you, not to grade you.',
     liveControllo: 'Checking whether you are already signed in.',
     configTitolo: 'Firebase is not configured.',
     configTesto1: 'The',
     configTesto2:
       'variables have not been set, so signing in and saving cannot work. The rest of the site browses normally.',
-    punti: {
-      chiSiamo: { titolo: 'Who we are' },
-      perChi: {
-        titolo: 'Who it is for',
-        testo:
-          'From {eta} years old, from all over Italy, with events all over Italy: if you live in Palermo or in Udine you can find people from your own city and help run events right where you are.',
-      },
-      cosaSiFa: {
-        titolo: 'What we do',
-        testo:
-          'Everyone brings their own project and shows what has changed since last time. Awkward questions get asked, hands get lent, and you find the person who has already solved your problem.',
-      },
-      comeSiEntra: {
-        titolo: 'How to get in',
-        testo:
-          'Sign in with Google, add a photo of yourself, write a couple of lines about yourself and answer a few questions about where you are: it takes three minutes. The request reaches the organisers and, as soon as it is approved, you show up among the members. There is no membership fee, and the answers to those questions never go on the showcase: only we read them.',
-      },
-      seNonHai: {
-        titolo: 'If you have nothing yet',
-        testo:
-          'That is fine too. You do not need a running project, or even a clear idea: what we look for is the attitude. If you feel like building something and have no idea where to start, this is exactly the right place to be found.',
-      },
-    },
+    continuaGoogle: 'Continue with Google',
     aperturaGoogle: 'Opening the Google window…',
-    inAppTitolo: 'You are in an app’s built-in browser.',
+    inAppTitolo: 'Inside Instagram or TikTok?',
     inAppTesto:
-      'Google does not allow signing in from here, for any site. Open this page in Safari or in Chrome (from the app menu, the “Open in browser” item) and signing in works.',
-    ctaNota:
-      'All you need is a Google account. No new passwords, no newsletter: we use your name, email and photo to list you among the members.',
+      'Google won’t let you sign in from there. Open the page in Safari or Chrome from the app’s “…” menu.',
+    ctaNota: 'All you need is a Google account. No new passwords, no newsletter.',
+
+    passi: {
+      google: 'Sign in with Google',
+      googleTesto: 'One tap, no new passwords.',
+      googleFatto: 'Done.',
+      profilo: 'Your profile',
+      profiloTesto: 'What everyone sees in the showcase.',
+      domande: 'A little about where you are',
+      domandeTesto: 'Only we read it.',
+      risposta: 'We write to you',
+      rispostaTesto: 'On WhatsApp or by email. Until we reply, nobody sees your profile.',
+      fatto: '(done)',
+    },
+
+    avanzamento: '{n} of {totale}',
 
     accesso: {
       popupChiuso: 'You closed the Google window before finishing. You can try again whenever you like.',
@@ -1055,83 +1048,76 @@ export default {
 
     form: {
       titolo: 'Your profile',
-      lead:
-        'This is what other people see on the members page. Two well-written lines are worth more than a CV.',
-      chiSei: 'Who you are',
-      obbligatorio: ' (required)',
+      lead: 'Everyone sees it in the showcase. Two well-written lines are worth more than a CV.',
+      titoloModifica: 'Edit your profile',
+      leadModifica: 'Change whatever you like and save. Your answers to the questions stay between us.',
       rispostaObbligatoria: 'An answer is needed.',
       linkOppureNessuno: 'Write the link, or tick “I don’t have one”.',
       nonCeLHo: 'I don’t have one',
       nome: 'Name and surname',
-      nomeHint: 'How you want to be called. Just a first name is fine.',
-      nomeErrore: 'A name is needed: it is the one you appear with among the members.',
+      nomeHint: 'Just a first name is fine.',
+      nomeErrore: 'A name is needed: it is the one you appear with in the showcase.',
+      luogo: 'City',
+      luogoHint: 'The city, not the street address.',
       luogoErrore: 'The city is needed: it is what puts your card inside the showcase filters.',
-      luogo: 'Where you are writing from',
-      luogoHint:
-        'The city or the area, not the street address. It shows that YET is not only a Turin thing, and it helps people near you find you.',
       bio: 'Introduce yourself',
-      bioHint:
-        'Take your time: the members page shows the first two lines, the rest is read by opening your profile. Line breaks are kept.',
+      bioConteggio: '{n} of {max} characters',
+      bioHint: 'the showcase shows the first two lines',
       bioObbligatoria: 'Write a couple of lines about yourself: an empty card says nothing to whoever opens it.',
-      bioErrore: 'The bio is over {max} characters: remove {troppi}.',
-      bioConteggio: '{n} characters out of {max} available',
+      bioErrore: 'Your introduction is over {max} characters: remove {troppi}.',
       foto: 'Profile photo, with you in it',
+      fotoHint: 'Your face has to be in it: we use it in the showcase and to recognise you at events.',
       fotoMancanteProfilo:
-        'To keep using the site, add a photo of yourself to your profile: we use it in the members page and to recognise you at events. Upload it below and save.',
+        'To keep using the site, add a photo of yourself to your profile: we use it in the showcase and to recognise you at events. Upload it below and save.',
       fotoObbligatoria:
         'A photo of you, where you can be recognised, is needed: upload it from your phone or paste a link.',
       fotoNomeTu: 'You',
       caricaFoto: 'Upload a photo',
+      cambiaFoto: 'Change photo',
       preparoFoto: 'Preparing the photo…',
       togli: 'Remove',
-      fotoCaricata:
-        'Photo uploaded from your device, reduced to {peso}. Use “Remove” to pick another one or to go back to an address.',
-      fotoHint:
-        'Required, and your face has to be in it: no logos, landscapes, pets or avatars. It helps people who look you up in the members page, and helps us recognise you at events; if the photo is not of you, the profile is not approved. You can upload it from your device or paste the address of one already online. Uploaded photos are cropped square and shrunk to {peso}.',
+      fotoLink: 'Or paste the link to a photo already online',
       fotoErrore: 'The photo link has to start with http:// or https://.',
       fotoIncompleto: 'A complete address is needed, starting with http:// or https://.',
       fotoControllo: 'Checking the link…',
-      fotoNonCarica:
-        'I cannot load that image. Check the link, or leave it empty: the initials look perfectly good.',
+      fotoNonCarica: 'I cannot load that image. Check the link, or upload the photo from your phone.',
       fotoNonUsabile: 'I cannot use this image.',
-      cosaFai: 'What you do',
-      cosaFaiHint:
-        'These are the ones that make the difference: anyone looking for a hand or a co-founder reads these three. They appear on your profile page.',
       project: 'What you are building',
-      projectHint:
-        'The project, the product, the idea. Even if it has just started, or is still fuzzy: writing what it is right now is worth more than a perfect description.',
+      projectHint: 'Even if it has just started, or is still fuzzy.',
       looking: 'What you are looking for',
-      lookingHint:
-        'A hand with something, a co-founder, someone who has already solved your problem, or just two honest opinions. Asking is the reason the club exists.',
+      lookingHint: 'A hand, a co-founder, two honest opinions.',
       skills: 'What you can do',
-      skillsHint:
-        'The things other people can ask you about. No job title needed: “I edit video”, “my English is good”, “I can build a website”.',
+      skillsHint: '“I edit video”, “I can build a website”.',
       doveTrovarti: 'Where to find you',
-      doveTrovartiHint:
-        'They are for the people who see your project and want to write to you. If you are not on one of them, tick “I don’t have one”: that is fine too.',
-      altro: 'Other',
-      linkedinPlaceholder: 'https://www.linkedin.com/in/yourname',
+      doveTrovartiHint: 'If you are not on one of these, tick “I don’t have one”: that is fine too.',
+      altro: 'Other link',
+      linkedinPlaceholder: 'linkedin.com/in/yourname',
       instagramPlaceholder: '@username',
-      altroPlaceholder: 'https://mysite.com, or GitHub, or TikTok',
+      altroPlaceholder: 'Website, GitHub, TikTok…',
+      mandaNota: 'Until we reply, nobody sees your profile.',
+      salvaTitolo: 'Before you save',
       salva: 'Save the changes',
-      crea: 'Create my profile',
       inCorso: 'Saving…',
       vediComeTiVedono: 'See what they see',
-      statoMancaUno: 'One thing is missing: we marked it above. The request has not been sent yet.',
-      statoMancano: '{n} things are missing: we marked them above. The request has not been sent yet.',
-      statoSalvando: 'Saving the profile…',
-      statoSalvato: 'Profile saved. You now appear among the members.',
+      vediComeTiVedranno: 'See what they will see',
+      statoMancaUno: 'One thing is missing: we marked it above. Nothing has been sent yet.',
+      statoMancano: '{n} things are missing: we marked them above. Nothing has been sent yet.',
+      statoSalvando: 'Saving…',
+      statoSalvato: 'Profile saved. You now appear in the showcase.',
       statoSalvatoInAttesa:
-        'Profile saved. It will show up on the members page as soon as the organisers approve the request: until then only you can see it.',
+        'Profile saved. It will show up in the showcase as soon as we reply: until then only you can see it.',
       statoSalvatoRifiutato:
-        'Profile saved. Right now your profile is not published on the members page: your changes are kept.',
+        'Profile saved. Right now your profile is not published in the showcase: your changes are kept.',
       statoErrore: 'Saving failed. {dettaglio}',
-      attesaTitolo: 'Request sent, waiting for approval',
+      approvatoTitolo: 'You are in the showcase',
+      approvatoTesto:
+        'Anyone who opens the showcase sees your profile: what you change here shows as soon as you save.',
+      attesaTitolo: 'Application sent: we will write to you',
       attesaTesto:
-        'Your profile has reached the organisers. Until they approve it, it does not appear among the members and nobody else can see it: you can still edit it whenever you like from this page, and the changes are kept.',
-      rifiutataTitolo: 'Request not approved',
+        'Until we reply, nobody sees your profile. Meanwhile you can change it whenever you like: the changes are kept.',
+      rifiutataTitolo: 'Application not approved',
       rifiutataTesto:
-        'Right now your profile is not published among the members. If you think it is a mistake, or you want to understand why, write to us: the decision is not final and can be revisited.',
+        'Right now your profile is not published in the showcase. If you think it is a mistake, or you want to understand why, write to us: the decision is not final and can be revisited.',
     },
   },
 

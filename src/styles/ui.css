@@ -313,9 +313,10 @@
   transition: border-color var(--transition-fast);
 }
 
-textarea.input {
+textarea.ui-input {
   min-block-size: 120px;
   line-height: var(--lh-base);
+  resize: vertical;
 }
 
 .ui-input::placeholder {

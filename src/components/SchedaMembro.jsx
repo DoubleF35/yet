@@ -25,8 +25,11 @@ import s from './SchedaMembro.module.css'
  *   freccia) invece di una scheda: per gli elenchi lunghi, che a righe si
  *   scorrono piu' in fretta. Dal tablet in su torna scheda.
  * @param {boolean} tuo     e' il profilo di chi sta guardando.
+ * @param {string}  a       dove porta, se non alla pagina del profilo per
+ *   nome. Serve all'anteprima della candidatura: un profilo in attesa non e'
+ *   nell'elenco pubblico, e il suo indirizzo per nome non si risolverebbe.
  */
-export default function SchedaMembro({ persona, riga = false, tuo = false }) {
+export default function SchedaMembro({ persona, riga = false, tuo = false, a = null }) {
   const { t } = useI18n()
   const nome = memberName(persona, t('vetrina.nomeRipiego'))
   const ruolo = tuo ? t('vetrina.tuoProfilo') : etichettaRuolo(persona, t)
@@ -34,7 +37,7 @@ export default function SchedaMembro({ persona, riga = false, tuo = false }) {
   const bio = String(persona.bio ?? '').trim()
 
   return (
-    <Link className={`${s.scheda} ${riga ? s.riga : ''}`.trim()} to={memberPath(persona)}>
+    <Link className={`${s.scheda} ${riga ? s.riga : ''}`.trim()} to={a ?? memberPath(persona)}>
       <span className={s.foto}>
         <Avatar src={persona.photoURL} name={nome} fill />
       </span>

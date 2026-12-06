@@ -399,21 +399,20 @@ export default {
     punteggio: '{punti} criteri su {su}',
     eta: '{anni} anni',
     nessuna: 'Non ha ancora risposto alle domande di selezione.',
-    sezioneProgetto: 'Quello che stai costruendo',
-    sezioneAltro: 'Ancora due cose',
     titolo: 'Due parole su dove sei',
-    lead:
-      'Serve a capire a che punto sei, non a darti un voto. Non c’è una risposta giusta: chi è all’inizio ci interessa quanto chi ha già utenti.',
-    privato:
-      'Questa parte non finisce in vetrina. La leggiamo solo noi che organizziamo.',
+    lead: 'Serve a capire a che punto sei. Chi è all’inizio ci interessa quanto chi ha già utenti.',
+    /* L'etichetta accanto al titolo: chi scrive un numero di telefono deve
+       sapere dove finisce PRIMA di scriverlo. */
+    privato: 'Lo leggiamo solo noi',
 
     dataNascita: 'Data di nascita',
-    dataNascitaHint: 'Il club va dai 16 ai 23 anni. Serve per quello, non per altro.',
+    dataNascitaHint: 'Il club va dai 16 ai 23 anni.',
     dataNascitaErrore: 'Controlla la data: così non torna.',
 
     whatsapp: 'Numero WhatsApp',
-    whatsappHint: 'È lì che ci si organizza fra un incontro e l’altro. Se il numero non è italiano, scrivilo col prefisso.',
-    whatsappErrore: 'Il numero non sembra giusto: controlla le cifre, per esempio 333 1234567.',
+    whatsappHint: 'È lì che ci si organizza fra un incontro e l’altro.',
+    whatsappErrore:
+      'Il numero non sembra giusto: controlla le cifre (per esempio 333 1234567) e, se non è italiano, mettici il prefisso.',
 
     occupazione: 'Cosa fai adesso',
     occupazioneScuola: 'Scuola',
@@ -451,7 +450,7 @@ export default {
     eventiQualiHint: 'Anche solo i nomi, come te li ricordi.',
 
     motivazione: 'Perché vuoi entrare',
-    motivazioneHint: 'Due righe bastano. {rimasti} caratteri rimasti.',
+    motivazioneHint: 'Due righe bastano · {rimasti} caratteri rimasti',
 
     fonte: 'Come ci hai conosciuti',
     fonteInstagram: 'Instagram',
@@ -475,8 +474,10 @@ export default {
     invia: 'Manda la candidatura',
     inviata: 'Candidatura mandata',
     inviataTesto:
-      'L’abbiamo ricevuta. Ti scriviamo noi, su WhatsApp o per email. Finché non ti rispondiamo il tuo profilo non è visibile a nessuno.',
+      'L’abbiamo ricevuta. Ti scriviamo noi, su WhatsApp o per email. Finché non ti rispondiamo il tuo profilo non lo vede nessuno.',
+    anteprima: 'Così ti vedranno in vetrina',
     modifica: 'Cambia una risposta',
+    intantoEventi: 'Intanto guarda gli eventi',
 
     /* Il dettaglio del punteggio, nel pannello. Lo legge solo chi organizza. */
     criterio: {
@@ -1064,41 +1065,37 @@ export default {
 
   /* --- join: la pagina d'ingresso e il proprio profilo -------------------- */
   join: {
-    titolo: 'Unisciti al club',
+    titolo: 'Entra in YET',
+    lead: 'Tre minuti, nessuna quota. Le domande servono a conoscerti, non a darti un voto.',
     liveControllo: 'Sto controllando se hai già effettuato l’accesso.',
     configTitolo: 'Firebase non è configurato.',
     configTesto1: 'Le variabili',
     configTesto2:
       'non sono state impostate, quindi accesso e salvataggio non possono funzionare. Il resto del sito si naviga normalmente.',
-    punti: {
-      chiSiamo: { titolo: 'Chi siamo' },
-      perChi: {
-        titolo: 'Per chi',
-        testo:
-          'Dai {eta} anni, da tutta Italia, con eventi in tutta Italia: se vivi a Palermo o a Udine puoi trovare gente della tua città e contribuire a farne proprio dove sei tu.',
-      },
-      cosaSiFa: {
-        titolo: 'Cosa si fa',
-        testo:
-          'Ognuno porta il proprio progetto e mostra cosa è cambiato dall’ultima volta. Si fanno domande scomode, si presta una mano, si trova chi ha già risolto il tuo problema.',
-      },
-      comeSiEntra: {
-        titolo: 'Come si entra',
-        testo:
-          'Accedi con Google, metti una foto in cui ci sei tu, scrivi due righe su di te e rispondi a qualche domanda su dove sei arrivato: ci vogliono tre minuti. La richiesta arriva agli organizzatori e, appena approvata, compari fra i membri. Non c’è quota di iscrizione, e le risposte alle domande non finiscono in vetrina: le leggiamo solo noi.',
-      },
-      seNonHai: {
-        titolo: 'Se non hai ancora niente',
-        testo:
-          'Va bene lo stesso. Non serve un progetto avviato, né un’idea già chiara: quello che cerchiamo è l’attitudine. Se ti viene voglia di costruire qualcosa e non sai da dove partire, questo è esattamente il posto giusto in cui trovarti.',
-      },
-    },
+    continuaGoogle: 'Continua con Google',
     aperturaGoogle: 'Sto aprendo la finestra di Google…',
-    inAppTitolo: 'Sei nel browser interno di un’app.',
-    inAppTesto:
-      'Google non permette l’accesso da qui, per nessun sito. Apri questa pagina in Safari o in Chrome (dal menu dell’app, la voce “Apri nel browser”) e l’accesso funziona.',
-    ctaNota:
-      'Serve solo un account Google. Niente password nuove, niente newsletter: usiamo nome, email e foto per farti comparire fra i membri.',
+    inAppTitolo: 'Sei dentro Instagram o TikTok?',
+    inAppTesto: 'Da lì Google non fa entrare. Apri la pagina in Safari o Chrome dal menu «…» dell’app.',
+    ctaNota: 'Serve solo un account Google. Niente password nuove, niente newsletter.',
+
+    /* I quattro passi: accanto al modulo sul computer, sotto il bottone di
+       Google sul telefono. Il numero lo mette la pagina, qui solo le parole. */
+    passi: {
+      google: 'Accedi con Google',
+      googleTesto: 'Un tocco, niente password nuove.',
+      googleFatto: 'Fatto.',
+      profilo: 'Il tuo profilo',
+      profiloTesto: 'Quello che vedono tutti in vetrina.',
+      domande: 'Due parole su dove sei',
+      domandeTesto: 'Lo leggiamo solo noi.',
+      risposta: 'Ti scriviamo noi',
+      rispostaTesto:
+        'Su WhatsApp o per email. Finché non rispondiamo il profilo non lo vede nessuno.',
+      fatto: '(fatto)',
+    },
+
+    /* La barra che resta in alto sul telefono mentre si compila il modulo. */
+    avanzamento: '{n} di {totale}',
 
     /* Gli errori dell'accesso con Google. Le voci `auth/...` arrivano da
        Firebase; `inApp` è un codice nostro, lo mette lib/auth.jsx quando
@@ -1130,89 +1127,88 @@ export default {
       generico: 'Qualcosa è andato storto durante il salvataggio.',
     },
 
-    /* Il form del proprio profilo. */
+    /* Il modulo: il profilo pubblico, le domande, l'invio. */
     form: {
       titolo: 'Il tuo profilo',
-      lead:
-        'È quello che gli altri vedono nella pagina Membri. Due righe fatte bene valgono più di un curriculum.',
-      chiSei: 'Chi sei',
-      obbligatorio: ' (obbligatorio)',
+      lead: 'Lo vedono tutti in vetrina. Due righe fatte bene valgono più di un curriculum.',
+      /* Per chi un profilo ce l'ha gia' e torna qui a cambiarlo. */
+      titoloModifica: 'Modifica il profilo',
+      leadModifica: 'Cambia quello che vuoi e salva. Le risposte alle domande restano fra noi.',
       rispostaObbligatoria: 'Serve una risposta.',
-      linkOppureNessuno: 'Scrivi il link, oppure spunta «non ce l’ho».',
+      linkOppureNessuno: 'Scrivi il link, oppure spunta «Non ce l’ho».',
       nonCeLHo: 'Non ce l’ho',
       nome: 'Nome e cognome',
-      nomeHint: 'Come vuoi essere chiamato. Anche solo il nome va bene.',
-      nomeErrore: 'Serve un nome: è quello con cui compari fra i membri.',
-      luogoErrore: 'Serve la città: è quella che fa comparire la tua tessera nei filtri della vetrina.',
-      luogo: 'Da dove scrivi',
-      luogoHint:
-        'La città o la zona, non l’indirizzo. Serve a far vedere che YET non è solo torinese e a farti trovare da chi ti sta vicino.',
+      nomeHint: 'Anche solo il nome va bene.',
+      nomeErrore: 'Serve un nome: è quello con cui compari in vetrina.',
+      luogo: 'Città',
+      luogoHint: 'La città, non l’indirizzo.',
+      luogoErrore: 'Serve la città: è quella che fa comparire la tua scheda nei filtri della vetrina.',
       bio: 'Presentati',
-      bioHint:
-        'Raccontati con calma: nella vetrina si vedono le prime due righe, il resto si legge aprendo il tuo profilo. I ritorni a capo restano.',
-      bioObbligatoria: 'Scrivi due righe su di te: una tessera vuota non dice niente a chi la apre.',
-      bioErrore: 'La bio supera {max} caratteri: togline {troppi}.',
-      bioConteggio: '{n} caratteri su {max} disponibili',
+      /* Le due meta' della riga sotto la presentazione: "142 caratteri su
+         2500 · in vetrina si leggono le prime due righe". Separate perche' la
+         prima cambia colore quando ci si avvicina al limite. */
+      bioConteggio: '{n} caratteri su {max}',
+      bioHint: 'in vetrina si leggono le prime due righe',
+      bioObbligatoria: 'Scrivi due righe su di te: una scheda vuota non dice niente a chi la apre.',
+      bioErrore: 'La presentazione supera {max} caratteri: togline {troppi}.',
       foto: 'Foto del profilo, con te dentro',
+      fotoHint: 'Deve esserci la tua faccia: la usiamo in vetrina e per riconoscerti agli eventi.',
       fotoMancanteProfilo:
         'Per continuare a usare il sito aggiungi una foto al tuo profilo, una in cui ci sei tu: la usiamo in vetrina e per riconoscerti agli eventi. Caricala qui sotto e salva.',
       fotoObbligatoria:
         'Serve una foto in cui ci sei tu e ti si riconosce: caricala dal telefono o incolla un link.',
       fotoNomeTu: 'Tu',
       caricaFoto: 'Carica una foto',
+      cambiaFoto: 'Cambia foto',
       preparoFoto: 'Preparo la foto…',
       togli: 'Togli',
-      fotoCaricata:
-        'Foto caricata dal tuo dispositivo, ridotta a {peso}. Usa «Togli» per sceglierne un’altra o per tornare a un indirizzo.',
-      fotoHint:
-        'Obbligatoria, e deve esserci la tua faccia: niente loghi, paesaggi, animali o avatar. Serve a chi ti cerca in vetrina e a noi per riconoscerti agli eventi; se la foto non ritrae te, il profilo non viene approvato. Puoi caricarla dal dispositivo oppure incollare qui sopra l’indirizzo di una già online. Le foto caricate vengono ritagliate quadrate e rimpicciolite a {peso}.',
+      fotoLink: 'Oppure incolla il link di una foto già online',
       fotoErrore: 'Il link della foto deve iniziare con http:// o https://.',
       fotoIncompleto: 'Ci vuole un indirizzo completo, che inizi con http:// o https://.',
       fotoControllo: 'Sto controllando il link…',
       fotoNonCarica:
-        'Non riesco a caricare quell’immagine. Controlla il link, oppure lascialo vuoto: le iniziali stanno benissimo.',
+        'Non riesco a caricare quell’immagine. Controlla il link, oppure carica la foto dal telefono.',
       fotoNonUsabile: 'Non riesco a usare questa immagine.',
-      cosaFai: 'Cosa fai',
-      cosaFaiHint:
-        'Sono quelli che fanno la differenza: chi cerca una mano o un socio legge questi tre. Compaiono nella pagina del tuo profilo.',
       project: 'Cosa stai costruendo',
-      projectHint:
-        'Il progetto, il prodotto, l’idea. Anche se è appena cominciata, o se è ancora confusa: scrivere com’è adesso vale più di una descrizione perfetta.',
+      projectHint: 'Anche se è appena cominciata, o se è ancora confusa.',
       looking: 'Cosa cerchi',
-      lookingHint:
-        'Una mano su qualcosa, un socio, qualcuno che ha già risolto il tuo problema, o solo due opinioni sincere. Chiedere è il motivo per cui esiste il club.',
+      lookingHint: 'Una mano, un socio, due opinioni sincere.',
       skills: 'Cosa sai fare',
-      skillsHint:
-        'Quello su cui gli altri possono chiedere a te. Non serve un titolo: “monto video”, “parlo inglese bene”, “so fare un sito”.',
+      skillsHint: '«Monto video», «so fare un sito».',
       doveTrovarti: 'Dove trovarti',
-      doveTrovartiHint: 'Servono a chi vede il tuo progetto e vuole scriverti. Se su uno di questi non ci sei, spunta «non ce l’ho»: va bene lo stesso.',
-      altro: 'Altro',
-      linkedinPlaceholder: 'https://www.linkedin.com/in/nomecognome',
+      doveTrovartiHint: 'Se su uno di questi non ci sei, spunta «Non ce l’ho»: va bene lo stesso.',
+      altro: 'Altro link',
+      linkedinPlaceholder: 'linkedin.com/in/nomecognome',
       instagramPlaceholder: '@nomeutente',
-      altroPlaceholder: 'https://ilmiosito.it, o GitHub, o TikTok',
+      altroPlaceholder: 'Sito, GitHub, TikTok…',
+      mandaNota: 'Finché non ti rispondiamo il profilo non lo vede nessuno.',
+      salvaTitolo: 'Prima di salvare',
       salva: 'Salva le modifiche',
-      crea: 'Crea il mio profilo',
       inCorso: 'Salvataggio…',
       vediComeTiVedono: 'Vedi come ti vedono',
-      statoMancaUno: 'Manca una cosa: l’abbiamo segnata qui sopra. La richiesta non è ancora partita.',
-      statoMancano: 'Mancano {n} cose: le abbiamo segnate qui sopra. La richiesta non è ancora partita.',
-      statoSalvando: 'Sto salvando il profilo…',
-      statoSalvato: 'Profilo salvato. Ora compari fra i membri.',
-      /* La conferma cambia con lo stato della richiesta: "ora compari fra i
-         membri" detto a chi e' ancora in attesa e' una frase FALSA, e produce
+      vediComeTiVedranno: 'Vedi come ti vedranno',
+      statoMancaUno: 'Manca una cosa: l’abbiamo segnata qui sopra. Non è ancora partito niente.',
+      statoMancano: 'Mancano {n} cose: le abbiamo segnate qui sopra. Non è ancora partito niente.',
+      statoSalvando: 'Sto salvando…',
+      statoSalvato: 'Profilo salvato. Ora compari in vetrina.',
+      /* La conferma cambia con lo stato della richiesta: "ora compari in
+         vetrina" detto a chi e' ancora in attesa e' una frase FALSA, e produce
          esattamente il "ho salvato e non cambia niente" di chi poi va a
          cercarsi nella vetrina e non si trova. */
       statoSalvatoInAttesa:
-        'Profilo salvato. Comparirà nella vetrina appena gli organizzatori approvano la richiesta: fino a lì lo vedi solo tu.',
+        'Profilo salvato. Comparirà in vetrina appena ti rispondiamo: fino a lì lo vedi solo tu.',
       statoSalvatoRifiutato:
-        'Profilo salvato. Al momento il tuo profilo non è pubblicato nella vetrina: le modifiche restano salvate.',
+        'Profilo salvato. Al momento il tuo profilo non è pubblicato in vetrina: le modifiche restano salvate.',
       statoErrore: 'Salvataggio non riuscito. {dettaglio}',
-      attesaTitolo: 'Richiesta inviata, in attesa di approvazione',
+      approvatoTitolo: 'Sei in vetrina',
+      approvatoTesto:
+        'Il tuo profilo lo vede chiunque apra la vetrina: quello che cambi qui si vede appena salvi.',
+      attesaTitolo: 'Candidatura mandata: ti scriviamo noi',
       attesaTesto:
-        'Il tuo profilo è arrivato agli organizzatori. Finché non lo approvano non compare fra i membri e non lo vede nessun altro: puoi comunque modificarlo quando vuoi da questa pagina, e le modifiche restano.',
-      rifiutataTitolo: 'Richiesta non approvata',
+        'Finché non ti rispondiamo il profilo non lo vede nessuno. Intanto puoi cambiarlo quando vuoi: le modifiche restano.',
+      rifiutataTitolo: 'Candidatura non approvata',
       rifiutataTesto:
-        'Al momento il tuo profilo non è pubblicato fra i membri. Se pensi che sia un errore, o vuoi capire perché, scrivici: la decisione non è definitiva e si può rivedere.',
+        'Al momento il tuo profilo non è pubblicato in vetrina. Se pensi che sia un errore, o vuoi capire perché, scrivici: la decisione non è definitiva e si può rivedere.',
     },
   },
 
