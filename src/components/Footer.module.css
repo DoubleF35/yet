@@ -1,164 +1,170 @@
+/* Il fondo pagina, come "Fondo/Desktop" e "Fondo/Mobile" in Figma: scuro,
+   col marchio a sinistra e tre colonne di voci a destra. */
+
 .footer {
-  border-block-start: var(--border);
-  margin-block-start: clamp(var(--space-9), 12vw, var(--space-12));
-  padding-block: clamp(var(--space-8), 9vw, var(--space-10));
+  margin-block-start: var(--section-gap);
+  padding-block: var(--space-8) calc(var(--space-6) + var(--safe-b));
+  background-color: var(--dark);
+  color: var(--on-dark);
 }
 
 .inner {
-  inline-size: min(100% - var(--container-pad) * 2, var(--maxw));
+  max-inline-size: calc(var(--maxw) + 2 * var(--container-pad));
   margin-inline: auto;
-
-  display: grid;
-  /* auto-fit e non colonne fisse: a 375px va in colonna singola da solo,
-     senza una media query in più. */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: clamp(var(--space-7), 6vw, var(--space-9));
+  padding-inline: calc(var(--container-pad) + var(--safe-l)) calc(var(--container-pad) + var(--safe-r));
 }
 
-.brandBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
+.sopra {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* --- marchio ------------------------------------------------------------- */
+
+.marchio {
+  max-inline-size: 22rem;
 }
 
 .brand {
-  /* Il marchio resta alto 34px, ma il BERSAGLIO arriva a 44: sul telefono e'
-     un link come gli altri e deve potersi centrare col pollice. Si allarga
-     l'area, non il logo, perche' ingrandire il segno cambierebbe il disegno
-     del piede per risolvere un problema di dita. */
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
-  border-radius: var(--radius);
+  min-block-size: 44px;
+  border-radius: var(--radius-sm);
 }
 
-.brand:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.brand:focus-visible,
+.voce:focus-visible {
+  outline: var(--focus-ring-invert);
 }
 
 .logo {
-  block-size: 34px;
   inline-size: auto;
-  display: block;
+  block-size: 34px;
 }
 
 .tagline {
-  margin: 0;
-  font-size: var(--step-1);
-  font-weight: var(--weight-semibold);
+  margin-block-start: var(--space-2);
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
   letter-spacing: var(--ls-heading);
 }
 
-.city {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--muted);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+.descrizione {
+  margin-block-start: var(--space-3);
+  color: var(--on-dark-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
 }
 
-.linksBlock {
+/* --- colonne ------------------------------------------------------------- */
+
+.colonne {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-6);
 }
 
-.heading {
-  margin: 0;
-  font-size: var(--step--1);
+.titolo {
+  color: var(--on-dark-2);
+  font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
+  line-height: 1.33;
+  letter-spacing: var(--ls-base);
 }
 
-.links {
-  list-style: none;
-  margin: 0;
+.voci {
+  display: grid;
+  margin: var(--space-2) 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  list-style: none;
 }
 
-.link {
-  /* `block` e non `inline-block`: da inline il bersaglio era largo quanto la
-     parola, quindi "Join" era un bersaglio da 31px mentre "Gruppo WhatsApp"
-     ne misurava 140. Da block occupano tutta la colonna e sono tutti uguali,
-     che sul telefono e' la differenza fra centrare e sbagliare.
-     L'altezza era gia' a posto, ed e' il motivo per cui non si notava. */
-  display: block;
-  /* Il padding verticale porta il bersaglio a 44px senza allontanare le voci
-     visivamente: il gap sopra è volutamente piccolo. */
-  padding-block: var(--space-3);
-  color: var(--ink);
+.voce {
+  display: flex;
+  inline-size: fit-content;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+  border-radius: var(--radius-xs);
+  color: var(--on-dark);
+  font-size: var(--text-ui-m);
+  line-height: 1.25;
   text-decoration: none;
-  font-size: var(--step-0);
-  border-block-end: 1px solid transparent;
-  transition: border-color var(--transition), color var(--transition);
 }
 
-.link:hover {
-  color: var(--coral-dark);
-  border-block-end-color: var(--coral);
+.voce:hover {
+  color: var(--on-dark-2);
 }
 
-.link:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.icona {
+  flex: none;
 }
 
-.bottom {
-  inline-size: min(100% - var(--container-pad) * 2, var(--maxw));
-  margin-inline: auto;
-  margin-block-start: clamp(var(--space-7), 7vw, var(--space-9));
-  padding-block-start: var(--space-5);
-  border-block-start: var(--border);
+/* Sul telefono le icone dei canali stanno via: la colonna e' stretta e le
+   tre colonne devono stare su una riga, come nella tavola mobile. */
+.colonna .icona {
+  display: none;
+}
 
+.soloLargo {
+  display: none;
+}
+
+/* --- sotto --------------------------------------------------------------- */
+
+.sotto {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
   justify-content: space-between;
-  align-items: baseline;
+  gap: var(--space-4);
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-7);
+  border-block-start: 1px solid var(--on-dark-line);
+  color: var(--on-dark-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.3;
 }
 
-.copy {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--muted);
-}
+/* --- dal tablet in su ---------------------------------------------------- */
 
-.legal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2);
-}
+@media (min-width: 48rem) {
+  .footer {
+    padding-block: 80px var(--space-7);
+  }
 
-.legalLink {
-  font-size: var(--step--1);
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  /* Un indirizzo lungo su schermo stretto deve andare a capo, non sfondare. */
-  overflow-wrap: anywhere;
-  /* Il bersaglio a 44px si ottiene col padding verticale: allargare la riga
-     con un min-height romperebbe l'allineamento sulla linea di base. */
-  padding-block: var(--space-3);
-}
+  .sopra {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-8);
+  }
 
-.legalLink:hover {
-  color: var(--coral-dark);
-}
+  .colonne {
+    flex-wrap: nowrap;
+    gap: 80px;
+  }
 
-.legalLink:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
+  .voci {
+    gap: 14px;
+    margin-block-start: 14px;
+  }
 
-.legalSep {
-  color: var(--line);
-  font-size: var(--step--1);
+  .voce {
+    min-block-size: 20px;
+  }
+
+  .colonna .icona {
+    display: block;
+  }
+
+  .soloLargo {
+    display: inline;
+  }
+
+  .soloStretto {
+    display: none;
+  }
+
+  .sotto {
+    margin-block-start: var(--space-8);
+    padding-block-start: var(--space-8);
+  }
 }

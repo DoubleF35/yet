@@ -1,91 +1,80 @@
 import { Link } from 'react-router-dom'
 
+import Avatar from './Avatar.jsx'
 import { useI18n } from '../lib/i18n.jsx'
-import { LOGO_SU_FOTO } from '../lib/marchio.js'
-import { useParallax } from '../lib/motion.js'
+import { memberName } from '../lib/members.jsx'
 
 import s from './Hero.module.css'
 
 /**
- * L'apertura del sito: la foto della platea, il marchio, la promessa.
+ * L'apertura della home, come la tavola "Home" in Figma.
  *
- * La foto arriva già sfocata e scurita da `public/hero-bg.jpg`, non sfocata
- * qui in CSS. Il motivo è misurabile: un `filter: blur()` su un'immagine da
- * 2000px viene ricalcolato dal browser a ogni frame di scroll, e sui telefoni
- * si sente. Fatto una volta in fase di preparazione, costa zero per sempre.
+ * La frase, due righe su chi puo' entrare, i due bottoni. A destra il
+ * contatore: qualche faccia vera e quante persone ci sono.
  *
- * Sopra la foto c'è comunque un velo scuro, e quello serve a un'altra cosa:
- * garantire il contrasto del testo. Senza, la parete chiara della foto
- * lascerebbe il titolo bianco a un rapporto illeggibile proprio nel punto in
- * cui è più grande.
+ * NIENTE FOTO SOTTO IL TITOLO. Prima l'apertura era una fotografia a tutto
+ * schermo con un velo scuro sopra, e il titolo bianco. Ora le fotografie
+ * stanno subito sotto, intere e senza velo: si vedono le facce, e il titolo
+ * si legge su un foglio pulito invece che sopra un'immagine scurita apposta.
+ *
+ * IL CONTATORE compare solo quando il numero e' arrivato: "0 persone" sulla
+ * home di un club sarebbe una frase falsa. Le facce compaiono quando ci sono
+ * i profili; prima resta il numero da solo.
+ *
+ * @param {number|null} membri quante persone ci sono, o null se non si sa.
+ * @param {object[]}    volti  qualche profilo con la foto, per il contatore.
  */
-export default function Hero() {
-  const { refContenitore, refBersaglio } = useParallax()
+export default function Hero({ membri = null, volti = [] }) {
   const { t } = useI18n()
 
-  const base = import.meta.env.BASE_URL
-
-  /* Il punto finale della tagline si stacca dal resto perché va in coral: è
-     il solo segno di colore del titolo. Lo spezziamo qui invece di scrivere
-     due stringhe nel catalogo, così chi traduce non deve sapere niente di
-     questo dettaglio grafico. */
-  const [taglineTesto, taglinePunto] = (() => {
-    const frase = t('community.tagline')
-    return frase.endsWith('.') ? [frase.slice(0, -1), '.'] : [frase, '']
-  })()
+  const mostrati = volti.slice(0, 4)
+  const altri = membri ? Math.max(0, membri - mostrati.length) : 0
 
   return (
-    <header className={s.hero} ref={refContenitore}>
-      {/* La foto è decorativa: il contenuto informativo è tutto nel testo qui
-          sotto. alt vuoto e aria-hidden, così uno screen reader non annuncia
-          "immagine, platea sfocata" prima del titolo. */}
-      <img
-        ref={refBersaglio}
-        className={s.photo}
-        src={`${base}hero-bg.jpg`}
-        alt=""
-        aria-hidden="true"
-        /* eager + fetchPriority: è l'immagine più grande sopra la piega, e
-           lasciarla in coda alla coda di caricamento sposterebbe il Largest
-           Contentful Paint di un secondo abbondante. */
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-        width="2000"
-        height="1116"
-      />
-      <div className={s.veil} aria-hidden="true" />
-
-      <div className={s.inner}>
-        <img className={s.logo} src={LOGO_SU_FOTO} alt="YET" width="486" height="291" />
-
-        <h1 className={s.title}>
-          {taglineTesto}
-          <span className={s.dot}>{taglinePunto}</span>
+    <section className={s.apertura} aria-labelledby="home-titolo">
+      <div className="container">
+        <h1 className={s.titolo} id="home-titolo">
+          {t('home.titolo')}
         </h1>
 
-        <p className={s.lead}>{t('community.descrizioneBreve')}</p>
+        <div className={s.sotto}>
+          <div className={s.testo}>
+            <p className={s.lead}>{t('home.lead')}</p>
+            <div className={s.azioni}>
+              <Link className={s.primario} to="/join">
+                {t('hero.entra')}
+              </Link>
+              <Link className={s.secondario} to="/eventi">
+                {t('hero.eventi')}
+              </Link>
+            </div>
+          </div>
 
-        <div className={s.actions}>
-          <Link className={s.primary} to="/join">
-            {t('hero.entra')}
-          </Link>
-          <Link className={s.secondary} to="/eventi">
-            {t('hero.eventi')}
-          </Link>
+          {membri > 0 && (
+            <Link className={s.contatore} to="/vetrina">
+              {mostrati.length > 0 && (
+                /* Le facce sono un di piu' per chi vede: il numero scritto
+                   accanto dice gia' tutto. */
+                <span className={s.volti} aria-hidden="true">
+                  {mostrati.map((persona) => (
+                    <Avatar
+                      key={persona.uid}
+                      src={persona.photoURL}
+                      name={memberName(persona)}
+                      size={48}
+                      className={s.volto}
+                    />
+                  ))}
+                  {altri > 0 && <span className={s.altri}>+{altri}</span>}
+                </span>
+              )}
+              <span className={s.contatoreTesto}>
+                {membri} {t(membri === 1 ? 'home.contatorePersona' : 'home.contatorePersone')}
+              </span>
+            </Link>
+          )}
         </div>
-
-        <p className={s.meta}>
-          {t('hero.meta', { eta: t('community.fasciaEta') })}{' '}
-          <span aria-hidden="true">·</span> {t('community.reach')}
-        </p>
       </div>
-
-      {/* Invito a scorrere. Puramente decorativo: chi arriva da tastiera o da
-          screen reader ha già i due bottoni qui sopra come via d'uscita. */}
-      <div className={s.scroll} aria-hidden="true">
-        <span className={s.scrollLine} />
-      </div>
-    </header>
+    </section>
   )
 }

@@ -205,7 +205,7 @@ function misuraPiuGrande(scatto) {
  * Una foto con tutte le sue misure.
  * Esportata perche' la copertina della pagina evento usa lo stesso meccanismo.
  */
-export function Foto({ slug, scatto, grande = false, priorita = false, classe = '' }) {
+export function Foto({ slug, scatto, grande = false, priorita = false, classe = '', sizes = null }) {
   /* Una foto caricata dal pannello non ha file ne' misure: e' un'unica
      immagine dentro il documento, gia' compressa al caricamento. Niente
      srcset, perche' non c'e' una seconda misura da offrire: prometterne una
@@ -233,10 +233,12 @@ export function Foto({ slug, scatto, grande = false, priorita = false, classe = 
       className={`${s.foto} ${classe}`.trim()}
       src={urlFoto(slug, scatto, misure[0])}
       srcSet={srcSet}
+      /* Chi impagina la foto sa quanto e' larga: se lo dice, vince. */
       sizes={
-        grande
+        sizes ??
+        (grande
           ? '(min-width: 60rem) 34rem, (min-width: 40rem) 50vw, 100vw'
-          : '(min-width: 60rem) 17rem, (min-width: 40rem) 25vw, 50vw'
+          : '(min-width: 60rem) 17rem, (min-width: 40rem) 25vw, 50vw')
       }
       alt={scatto.alt || ''}
       /* Le misure vere servono al browser per tenere il posto prima che la

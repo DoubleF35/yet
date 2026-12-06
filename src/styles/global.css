@@ -50,13 +50,11 @@ fieldset {
 }
 
 html {
-  /* Il tema del sito è SCURO (vedi --bg in theme.css), e va detto al browser:
-     è così che scrollbar, caret, campi di testo, menu a tendina e selettori di
-     data di sistema si disegnano scuri invece di comparire come rettangoli
-     bianchi in mezzo alla pagina. Su telefono era il caso peggiore: i
-     controlli nativi della tastiera e del datepicker arrivavano chiari, con
-     testo grigio chiaro su fondo bianco. */
-  color-scheme: dark;
+  /* Il tema del sito è CHIARO, e va detto al browser: è così che scrollbar,
+     campi, menu a tendina e selettori di data di sistema si disegnano chiari.
+     Era rimasto `dark` da quando il sito era scuro, e su un telefono col
+     tema scuro i controlli nativi arrivavano neri in mezzo al foglio. */
+  color-scheme: light;
 
   /* iOS ingrandisce da solo il testo in landscape senza questa riga. */
   -webkit-text-size-adjust: 100%;
@@ -79,7 +77,7 @@ html {
 }
 
 body {
-  background-color: var(--bg);
+  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: var(--step-0);
@@ -87,7 +85,7 @@ body {
   line-height: var(--lh-base);
   letter-spacing: var(--ls-base);
 
-  /* Inter su fondo chiaro è più pulita senza il subpixel antialiasing. */
+  /* Su fondo chiaro il testo è più pulito senza il subpixel antialiasing. */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
@@ -199,29 +197,34 @@ h6 {
   text-wrap: balance;
 }
 
+/* La scala segue gli stili di testo di Figma: Display/L per il titolo di
+   una pagina, Heading/L per una sezione, Heading/M e /S sotto. L'apertura
+   della home usa Display/XL e lo scrive nel suo modulo. */
 h1 {
-  font-size: var(--step-5);
+  font-size: var(--text-display-l);
+  font-weight: var(--weight-black);
+  line-height: var(--lh-tight);
   letter-spacing: var(--ls-display);
 }
 
 h2 {
-  font-size: var(--step-4);
+  font-size: var(--text-heading-l);
 }
 
 h3 {
-  font-size: var(--step-3);
+  font-size: var(--text-heading-m);
 }
 
 h4 {
-  font-size: var(--step-2);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--ls-tight);
 }
 
-h5 {
-  font-size: var(--step-1);
-}
-
+h5,
 h6 {
-  font-size: var(--step-0);
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--ls-base);
 }
 
@@ -233,9 +236,8 @@ p {
 }
 
 /* I link ereditano il colore e si distinguono per la sottolineatura, non per
-   la tinta: il coral puro su beige fa 3.7:1, che NON basta per un link
-   inline dentro un paragrafo. In hover passiamo a --coral-dark, che di
-   contrasto ne fa 5.3:1. */
+   la tinta: il coral del marchio sul foglio fa 3.6:1, che NON basta per un
+   link dentro un paragrafo. In hover si passa a --coral-ink, 5.5:1. */
 a {
   color: inherit;
   text-decoration-thickness: 1px;
@@ -244,7 +246,7 @@ a {
 }
 
 a:hover {
-  color: var(--coral-dark);
+  color: var(--coral-ink);
 }
 
 strong,
@@ -294,19 +296,21 @@ time {
 }
 
 /* La colonna di contenuto. Da usare così: <section><div class="container">…
-   Il padding laterale cresce col viewport (vedi --container-pad). */
+   --maxw è la larghezza del CONTENUTO (1200px, come in Figma): il margine
+   laterale si aggiunge fuori, così a 1440 restano 120px per lato e su un
+   telefono 20. */
 .container {
   width: 100%;
-  max-width: var(--maxw);
+  max-width: calc(var(--maxw) + 2 * var(--container-pad));
   margin-inline: auto;
   padding-inline: var(--container-pad);
 }
 
-/* Variante stretta per testo lungo e form, dove 1120px sarebbe una riga
+/* Variante stretta per testo lungo e form, dove 1200px sarebbe una riga
    troppo larga per leggere. */
 .container-narrow {
   width: 100%;
-  max-width: var(--maxw-narrow);
+  max-width: calc(var(--maxw-narrow) + 2 * var(--container-pad));
   margin-inline: auto;
   padding-inline: var(--container-pad);
 }
@@ -355,12 +359,12 @@ main:focus,
   left: var(--space-3);
   z-index: var(--z-skip);
   padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
   background-color: var(--ink);
-  color: var(--bg);
-  font-size: var(--step-0);
+  color: var(--on-dark);
+  font-size: var(--text-ui-m);
   font-weight: var(--weight-semibold);
   text-decoration: none;
-  border: var(--border-strong);
   transform: translateY(calc(-100% - var(--space-4)));
   transition: transform var(--transition);
 }
@@ -395,12 +399,12 @@ main:focus,
    6. SELEZIONE
 
    Coral, ma la variante scura: con --coral puro il bianco sopra farebbe
-   4.4:1, appena sotto la soglia AA. --coral-dark porta il rapporto a 6.4:1
-   e resta chiaramente lo stesso colore del brand.
+   4.4:1, appena sotto la soglia AA. --coral-ink porta il rapporto a 5.9:1
+   e resta chiaramente lo stesso colore del marchio.
    ---------------------------------------------------------------------- */
 
 ::selection {
-  background-color: var(--coral-dark);
+  background-color: var(--coral-ink);
   color: var(--on-coral);
 }
 

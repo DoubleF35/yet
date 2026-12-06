@@ -2,10 +2,6 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
-import App from './App.jsx'
-import { AuthProvider } from './lib/auth.jsx'
-import { I18nProvider } from './lib/i18n.jsx'
-
 /* Schibsted Grotesk, servita dal nostro dominio invece che dal CDN di Google.
 
    PERCHE' NON PIU' INTER. Inter non ha niente che non va, ed e' il motivo del
@@ -21,8 +17,20 @@ import { I18nProvider } from './lib/i18n.jsx'
    altri 52 kB. Il sottoinsieme lo sceglie il browser dalla unicode-range. */
 import '@fontsource-variable/schibsted-grotesk/wght.css'
 
+/* GLI STILI COMUNI PRIMA DEI COMPONENTI, ed e' l'ordine a contare. Il CSS
+   finisce nella pagina nell'ordine in cui i file vengono importati: theme.css
+   e global.css stavano dopo App.jsx, quindi dopo i moduli di tutti i
+   componenti, e a parita' di selettore vincevano loro. Cosi' invece un
+   componente puo' sempre correggere una regola comune, che e' quello che ci
+   si aspetta. ui.css sono i pezzi condivisi (bottoni, etichette, campi):
+   vedi il commento in cima al file. */
 import './styles/theme.css'
 import './styles/global.css'
+import './styles/ui.css'
+
+import App from './App.jsx'
+import { AuthProvider } from './lib/auth.jsx'
+import { I18nProvider } from './lib/i18n.jsx'
 
 // BrowserRouter, quindi indirizzi veri: /eventi e non /#/eventi.
 //

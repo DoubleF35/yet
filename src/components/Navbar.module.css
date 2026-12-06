@@ -1,550 +1,346 @@
+/* La barra in alto, come "Barra/Desktop" e "Barra/Mobile" in Figma.
+
+   Logo, quattro pagine, e a destra lingua, accesso e il bottone coral. Sotto
+   i 960px restano logo, bottone coral e panino. */
+
 .header {
   position: fixed;
   inset-block-start: 0;
   inset-inline: 0;
   z-index: var(--z-nav);
-
-  transition: border-color 320ms ease;
+  border-block-end: 1px solid transparent;
+  transition: border-color var(--transition-slow);
 }
 
-/* --- il fondo della barra -------------------------------------------------
-   Il fondo sta su uno PSEUDO-ELEMENTO e non sull'header, e non è una
-   preferenza di stile: `backdrop-filter` rende l'elemento che lo porta il
-   BLOCCO CONTENITORE dei suoi discendenti in position: fixed (e in Safari ne
-   ritaglia anche il contenuto che sporge).
-
-   Con il filtro sull'header succedeva questo, su telefono e su ogni pagina
-   tranne la home in cima: il pannello del panino è `fixed` da --nav-h a 0,
-   cioè "dalla barra al fondo dello SCHERMO", ma si misurava sui 56px della
-   barra. Risultato: si apriva alto zero, le voci finivano tagliate e la
-   pagina restava visibile sotto, sovrapposta al menu. Stesso motivo per cui
-   in Safari il menu utente veniva troncato all'altezza della barra.
-
-   Sullo pseudo-elemento il filtro non ha discendenti, quindi non può
-   contenere né ritagliare niente. L'aspetto è identico.
-   ------------------------------------------------------------------------ */
+/* Il fondo sta su uno PSEUDO-ELEMENTO e non sull'header: `backdrop-filter`
+   rende l'elemento che lo porta il blocco contenitore dei discendenti in
+   position: fixed, e il pannello del panino (fixed, fino al fondo dello
+   schermo) si misurerebbe sugli 80px della barra. Sullo pseudo-elemento il
+   filtro non ha figli da contenere. */
 .header::before {
   content: '';
   position: absolute;
   inset: 0;
-  /* Il colore non è --bg pieno ma appena traslucido con il vetro smerigliato:
-     dà la sensazione che la pagina scorra SOTTO la barra invece che dietro un
-     pannello opaco. */
   background-color: var(--nav-vetro);
-  /* Il prefisso serve davvero: Safari ha supportato `backdrop-filter` senza
-     prefisso solo dalla 18, e gli iPhone che si fermano a iOS 15-17 sono
-     tanti. Senza, lì il vetro non c'era e restava il @supports qui sotto. */
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
-
-  /* Si accende e si spegne con l'opacità invece di animare il colore e il
-     filtro: `backdrop-filter` non si interpola bene e ricalcolare la sfocatura
-     a ogni frame della transizione si sente sui telefoni lenti. */
-  opacity: 0;
-  transition: opacity 320ms ease;
 }
 
-/* Sopra la foto: nessun fondo, nessun bordo. La barra non esiste come oggetto,
-   esistono solo il logo e i link appoggiati sull'immagine.
-
-   E proprio per questo qui dentro vanno i colori "sopra foto" e non quelli del
-   foglio: senza fondo, sotto le voci c'e' la fotografia. Col tema scuro non si
-   notava, perche' l'inchiostro era chiaro e cadeva bene lo stesso; girando il
-   tema le voci sono diventate nere su una foto nera, cioe' invisibili.
-   Il legame e' con lo STATO della barra, non con il tema: resta giusto
-   qualunque cosa faccia il resto del sito. */
-.headerClear {
-  border-block-end: 1px solid transparent;
-}
-
-.headerClear .link,
-.headerClear .signIn {
-  color: var(--su-foto);
-}
-
-.headerClear .signIn {
-  border-color: var(--su-foto-linea);
-  /* Un filo di vetro anche sul bottone: senza fondo, il solo bordo bianco su
-     un punto chiaro della foto si perde. */
-  background-color: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.headerClear .signIn:hover:not(:disabled) {
-  background-color: var(--su-foto);
-  border-color: var(--su-foto);
-  color: var(--ink);
-}
-
-/* L'ombra lunga e morbida e' la stessa dell'apertura, e per la stessa ragione:
-   su una fotografia il contrasto cambia da pixel a pixel, e un testo piccolo
-   in maiuscoletto e' il primo a perdersi. */
-.headerClear .link {
-  text-shadow: 0 1px 16px rgba(20, 18, 15, 0.75);
-}
-
-/* Il selettore di lingua, il panino e il bottone del profilo stanno in moduli
-   loro e usano --ink e --muted: da qui non si possono raggiungere per classe.
-   Si riscrivono i due token SOLO su questi tre contenitori, che dentro non
-   hanno pannelli chiari. Il menu utente aperto e il pannello del panino sono
-   fuori da questi, e restano col foglio chiaro e l'inchiostro scuro, che e'
-   giusto: hanno un fondo loro. */
-.headerClear .langBar,
-.headerClear .burger,
-.headerClear .userButton {
-  --ink: var(--su-foto);
-  --muted: var(--su-foto-muted);
-  color: var(--su-foto);
-}
-
-/* Dopo lo scroll: fondo pieno e bordo, perché sotto passa il contenuto e i
-   link devono restare leggibili su qualunque cosa scorra. */
-.headerSolid {
-  border-block-end: var(--border);
-}
-
-.headerSolid::before {
-  opacity: 1;
-}
-
-/* Chi non supporta il vetro smerigliato vede il colore pieno, che funziona
-   lo stesso. Le due condizioni vanno controllate entrambe, altrimenti Safari
-   con il solo prefisso ricadrebbe qui pur sapendo sfocare. */
+/* Dove il vetro non c'e', il fondo diventa pieno: un foglio traslucido senza
+   sfocatura lascerebbe leggere il testo che scorre sotto le voci. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .header::before {
-    background-color: var(--bg);
+    background-color: var(--paper);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .header,
-  .header::before {
-    transition: none;
-  }
+/* In cima alla pagina barra e foglio sono la stessa cosa; appena si scorre
+   serve un filo che li separi. */
+.scrolled {
+  border-block-end-color: var(--line);
 }
 
 .bar {
-  /* `relative` perché il fondo qui sopra è un elemento posizionato: senza,
-     coprirebbe logo e link, che sono nel flusso e si disegnano prima. */
   position: relative;
-
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-
+  gap: var(--space-5);
+  max-inline-size: calc(var(--maxw) + 2 * var(--container-pad));
   block-size: var(--nav-h);
-  inline-size: min(100% - var(--container-pad) * 2, var(--maxw));
   margin-inline: auto;
-  /* La tacca dell'iPhone. index.html dichiara viewport-fit=cover, quindi in
-     orizzontale la pagina arriva fino al bordo fisico dello schermo e senza
-     questo rientro il logo finisce sotto la tacca. Su tutto il resto vale 0. */
-  padding-inline: var(--safe-l) var(--safe-r);
+  padding-inline: calc(var(--container-pad) + var(--safe-l)) calc(var(--container-pad) + var(--safe-r));
 }
 
 /* --- logo ---------------------------------------------------------------- */
 
 .brand {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  /* margin-inline-end: auto spinge tutto il resto a destra quando i link
-     sono nascosti (mobile), senza bisogno di un secondo spaziatore. */
-  margin-inline-end: auto;
-  /* Il logo è alto 22px, il bersaglio no: 44px pieni come tutti gli altri
-     controlli della barra. Su telefono è il link che riporta alla home. */
+  /* 44px di bersaglio anche se il segno e' alto 30. */
   min-block-size: 44px;
-  padding: var(--space-2);
-  /* Compensa il padding così il logo resta allineato al bordo del contenuto. */
-  margin-inline-start: calc(var(--space-2) * -1);
-  border-radius: var(--radius);
-}
-
-.brand:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
 }
 
 .logo {
-  block-size: clamp(22px, 3.4vw, 28px);
   inline-size: auto;
-  display: block;
+  block-size: 30px;
 }
 
-/* --- link desktop -------------------------------------------------------- */
+@media (min-width: 60rem) {
+  .logo {
+    block-size: 34px;
+  }
+}
+
+/* --- le pagine ----------------------------------------------------------- */
 
 .links {
   display: none;
-  align-items: center;
-  gap: var(--space-6);
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
 .link {
   position: relative;
-  display: inline-block;
-  padding-block: var(--space-2);
-
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
   color: var(--ink);
-  text-decoration: none;
-  font-size: var(--step--1);
+  font-size: var(--text-body-s);
   font-weight: var(--weight-medium);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  transition: color var(--transition);
+  text-decoration: none;
 }
 
-/* La barra sotto la voce attiva: un segno grafico netto, non solo un colore.
-   Chi non distingue bene i colori vede comunque dov'è. */
-.link::after {
+.link:hover {
+  color: var(--coral-ink);
+}
+
+/* La pagina in cui sei: un trattino coral sotto. Non solo il colore, che da
+   solo non lo distingue chi non vede bene il rosso. */
+.linkActive::after {
   content: '';
   position: absolute;
   inset-inline: 0;
-  inset-block-end: -2px;
+  inset-block-end: 6px;
   block-size: 2px;
+  border-radius: 2px;
   background-color: var(--coral);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--transition);
 }
 
-.link:hover::after,
-.linkActive::after {
-  transform: scaleX(1);
-}
-
-.linkActive {
-  font-weight: var(--weight-semibold);
-}
-
-.link:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* Admin: coral pieno, perché è il link che deve saltare all'occhio.
-   Il coral su beige sta a ~4.3:1, sopra la soglia AA per questo peso e
-   corpo, ma non per testo più piccolo: qui usiamo la variante scura. */
-.admin {
-  color: var(--coral-dark);
-  font-weight: var(--weight-bold);
-}
-
-/* --- zona destra --------------------------------------------------------- */
+/* --- destra -------------------------------------------------------------- */
 
 .right {
-  /* Il menu utente si aggancia QUI e non all'avatar. Su telefono l'avatar ha
-     il panino alla sua destra: ancorandolo lì, il pannello restava appeso in
-     mezzo allo schermo con 76px di vuoto a destra. Sul desktop il panino è
-     nascosto, quindi questo bordo e quello dell'avatar coincidono e non
-     cambia niente. */
-  position: relative;
-
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex: 0 0 auto;
-}
-
-/* Deve occupare ESATTAMENTE lo spazio del bottone che sostituisce (44x44) e
-   mostrare esattamente il riquadro di prima (36x36): il segnaposto serve solo
-   a non far spostare la barra quando Firebase risponde, e se le due impronte
-   non combaciano lo spostamento c'è comunque, solo di 8px. */
-.authPlaceholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
-}
-
-.authPlaceholder::before {
-  content: '';
-  inline-size: 36px;
-  block-size: 36px;
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface-sunken);
+  margin-inline-start: auto;
 }
 
 .signIn {
-  /* 44px e non 40: è il bersaglio minimo del resto della barra, e su telefono
-     questo è il bottone che porta all'accesso. */
+  display: inline-flex;
+  align-items: center;
   min-block-size: 44px;
-  padding-inline: var(--space-4);
-
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--ls-wide);
-
   color: var(--ink);
-  background-color: transparent;
-  border: var(--border-strong);
-  border-radius: var(--radius);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--transition), color var(--transition);
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-medium);
 }
 
 .signIn:hover:not(:disabled) {
-  background-color: var(--ink);
-  color: var(--bg);
+  color: var(--coral-ink);
 }
 
 .signIn:disabled {
-  opacity: 0.6;
-  cursor: progress;
+  color: var(--ink-3);
 }
 
-.signIn:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.entra {
+  composes: ui-bottone ui-primario ui-piccolo from global;
 }
 
-/* --- menu utente --------------------------------------------------------- */
+.authPlaceholder {
+  inline-size: 60px;
+  block-size: 36px;
+}
 
-/* Solo un raggruppamento: il pannello si posiziona rispetto a .right. */
+/* Lingua, accesso e avatar stanno nella barra solo sul computer; sul
+   telefono sono nel pannello. Il selettore porta anche .right perche' deve
+   vincere sul `display` delle classi qui sopra. */
+.right > .soloDesktop {
+  display: none;
+}
+
+/* --- menu dell'utente ---------------------------------------------------- */
+
 .user {
-  display: flex;
+  position: relative;
 }
 
 .userButton {
-  /* L'avatar resta 36px per stare in equilibrio con il logo, il BERSAGLIO no:
-     44x44, come il panino qui accanto. Su telefono un tondo da 36px si sbaglia
-     a prendere, ed è il controllo che apre il proprio profilo. */
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
-
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  border-radius: var(--radius);
+  gap: var(--space-1);
+  padding: 4px 6px 4px 4px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  transition: background-color var(--transition-fast);
 }
 
-.userButton:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.userButton:hover,
+.userButton[aria-expanded='true'] {
+  background-color: var(--sunken);
 }
 
 .userMenu {
   position: absolute;
-  inset-block-start: calc(100% + var(--space-3));
+  inset-block-start: calc(100% + var(--space-2));
   inset-inline-end: 0;
   z-index: var(--z-dropdown);
-
   min-inline-size: 220px;
   padding: var(--space-2);
-  background-color: var(--bg);
-  border: var(--border-strong);
-  border-radius: var(--radius);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
 }
 
 .userName {
-  margin: 0;
-  padding: var(--space-3) var(--space-3) var(--space-2);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  color: var(--muted);
+  margin-block-end: var(--space-1);
+  padding: 10px 12px;
   border-block-end: var(--border);
-  /* Un nome lungo non deve allargare il pannello all'infinito. */
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .userItem {
   display: block;
   inline-size: 100%;
-  min-block-size: 44px;
-  padding: var(--space-3);
-
-  font: inherit;
-  font-size: var(--step-0);
-  text-align: start;
-  color: var(--ink);
-  text-decoration: none;
-
-  background: none;
-  border: 0;
+  padding: 10px 12px;
   border-radius: var(--radius);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
+  color: var(--ink);
+  font-size: var(--text-body-s);
+  text-align: start;
+  text-decoration: none;
 }
 
 .userItem:hover {
-  background-color: var(--surface-sunken);
-}
-
-.userItem:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: -3px; /* verso l'interno: fuori verrebbe tagliato dal pannello */
-}
-
-.userItemAdmin {
-  color: var(--coral-dark);
-  font-weight: var(--weight-semibold);
+  background-color: var(--sunken);
+  color: var(--ink);
 }
 
 /* --- panino -------------------------------------------------------------- */
 
 .burger {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-
-  /* 44x44 pieni: è il bersaglio più usato del sito su telefono. */
+  display: inline-grid;
+  place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  padding: 0 10px;
-
-  background: none;
-  border: 0;
-  cursor: pointer;
-  border-radius: var(--radius);
+  margin-inline-end: -10px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
 }
 
-.burger:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.burger:hover {
+  background-color: var(--sunken);
 }
-
-.burgerBar {
-  display: block;
-  block-size: 2px;
-  inline-size: 100%;
-  background-color: var(--ink);
-  transition: transform var(--transition), opacity var(--transition-fast);
-}
-
-/* Le tre barre diventano una X. transform-origin al centro perché le barre
-   sono già distanziate dal gap: ruotarle sul centro le fa incrociare lì. */
-.burgerBarTop {
-  transform: translateY(7px) rotate(45deg);
-}
-
-.burgerBarMid {
-  opacity: 0;
-}
-
-.burgerBarBot {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
-/* --- pannello mobile ----------------------------------------------------- */
 
 .panel {
   position: fixed;
-  inset-block-start: var(--nav-h);
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: var(--z-overlay);
-
-  background-color: var(--bg);
-  border-block-start: var(--border);
-  /* Il rientro in fondo tiene conto della barra gesti di iOS: l'ultima voce
-     dell'elenco non deve finirci sotto. Ai lati, della tacca in orizzontale. */
-  padding-block: var(--space-6) calc(var(--space-6) + var(--safe-b));
-  padding-inline: calc(var(--container-pad) + var(--safe-l)) calc(var(--container-pad) + var(--safe-r));
-  /* Un elenco lungo (o uno schermo basso in orizzontale) deve poter scorrere
-     dentro il pannello, non finire tagliato. */
+  inset: var(--nav-h) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: var(--space-2) calc(var(--container-pad) + var(--safe-r))
+    calc(var(--space-6) + var(--safe-b)) calc(var(--container-pad) + var(--safe-l));
+  border-block-start: var(--border);
+  background-color: var(--paper);
 }
 
 .panelLinks {
-  list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  list-style: none;
 }
 
 .panelLink {
-  display: block;
-  padding-block: var(--space-4);
+  display: flex;
+  align-items: center;
+  min-block-size: 64px;
   border-block-end: var(--border);
-
   color: var(--ink);
-  text-decoration: none;
-  font-size: var(--step-3);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
   letter-spacing: var(--ls-heading);
+  text-decoration: none;
 }
 
+.panelLink:hover,
 .panelLinkActive {
-  color: var(--coral-dark);
+  color: var(--coral-ink);
 }
 
-/* Il segno grafico anche qui, per lo stesso motivo del desktop. */
-.panelLinkActive::before {
-  content: '';
-  display: inline-block;
-  inline-size: var(--space-4);
-  block-size: 2px;
-  vertical-align: middle;
-  margin-inline-end: var(--space-3);
-  background-color: var(--coral);
+.panelSignIn {
+  composes: ui-bottone ui-secondario ui-pieno from global;
+  gap: var(--space-3);
 }
 
-.panelLink:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: -3px;
+.panelUser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-/* --- lingua -------------------------------------------------------------- */
-
-/* Nella barra: nascosto su telefono, dove il selettore vive nel pannello.
-   Il display sta su questo <span> e non sul componente perché sovrascrivere
-   una classe di un ALTRO modulo CSS dipenderebbe dall'ordine con cui i due
-   file finiscono nel foglio, che è un dettaglio del bundler. */
-.langBar {
-  display: none;
+.panelUserName {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--text-body-m);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Nel pannello: staccato dall'elenco delle pagine da una linea, così si legge
-   come "un'altra cosa" e non come l'ottava voce di menu. */
+.panelUserLinks {
+  display: grid;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panelUserLink {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 48px;
+  color: var(--ink);
+  font-size: var(--text-body-m);
+  text-align: start;
+  text-decoration: none;
+}
+
+.panelUserLink:hover {
+  color: var(--coral-ink);
+}
+
 .panelLang {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-
-  margin-block-start: var(--space-6);
+  gap: var(--space-4);
+  margin-block-start: auto;
   padding-block-start: var(--space-4);
   border-block-start: var(--border);
 }
 
 .panelLangLabel {
-  margin: 0;
-  font-size: var(--step--1);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
 }
 
-/* --- oltre i 768px ------------------------------------------------------- */
+/* --- da 960px in su: la barra intera --------------------------------------
+   La soglia e' la stessa della costante DESKTOP in Navbar.jsx. */
 
-@media (min-width: 768px) {
+@media (min-width: 60rem) {
   .links {
     display: flex;
+    gap: var(--space-6);
+    margin: 0 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
   }
 
-  .langBar {
+  .right {
+    gap: var(--space-5);
+  }
+
+  .right > .soloDesktop {
     display: inline-flex;
   }
 
-  .burger {
-    display: none;
-  }
-
-  /* Il pannello non deve poter restare aperto se si allarga la finestra
-     mentre lo è: senza questa riga resterebbe a coprire la pagina. */
+  .burger,
   .panel {
     display: none;
   }

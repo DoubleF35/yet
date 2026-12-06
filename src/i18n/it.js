@@ -46,6 +46,9 @@ export default {
     ilTuoProfilo: 'Il tuo profilo',
     esci: 'Esci',
     vaiAlContenuto: 'Vai al contenuto',
+    entra: 'Entra in YET',
+    pannello: 'Pannello',
+    accediGoogle: 'Accedi con Google',
   },
 
   /* --- fondo pagina ----------------------------------------------------- */
@@ -59,6 +62,21 @@ export default {
     cookie: 'Cookie',
     brandIdentity: 'Brand identity',
     nuovaScheda: ' (si apre in una nuova scheda)',
+    canali: 'Canali',
+    email: 'Email',
+    descrizione:
+      'Il club dei giovani che costruiscono qualcosa. Dai 16 ai 23 anni, eventi in tutta Italia.',
+    copyright: '© {anno} YET · Young Entrepreneurs Together',
+    nati: 'Nati a Torino, eventi in tutta Italia',
+  },
+
+  /* --- avviso sui cookie ------------------------------------------------ */
+  cookieBanner: {
+    etichetta: 'Avviso sui cookie',
+    testo:
+      'Usiamo solo i cookie tecnici che servono al sito, come l’accesso. Niente pubblicità, niente profilazione.',
+    ok: 'Va bene',
+    informativa: 'Informativa',
   },
 
   /* --- il club, in parole ----------------------------------------------- */
@@ -95,6 +113,40 @@ export default {
 
   /* --- home ------------------------------------------------------------- */
   home: {
+    titolo: 'Il club dei giovani che costruiscono qualcosa.',
+    lead:
+      'Dai 16 ai 23 anni, da tutta Italia. Porta quello che stai costruendo, o anche solo la voglia di farlo: conta l’attitudine, non il progetto già avviato.',
+    altri: 'e altre {n} persone',
+    didascalia: '{titolo} · {citta}, {data} · foto di {chi}',
+    didascaliaSenzaFotografo: '{titolo} · {citta}, {data}',
+    numeriTitolo: 'YET in numeri',
+    numeroPersone: 'persone nella community',
+    numeroPersona: 'persona nella community',
+    numeroCitta: 'città, la prossima può essere la tua',
+    quotaValore: '0 €',
+    numeroQuota: 'di quota: solo qualche domanda',
+    numeroCittaBreve: 'città, per ora',
+    numeroQuotaBreve: 'di quota',
+    serateTesto: 'Ogni serata ha la sua pagina, con le foto.',
+    fotoInArrivo: 'le foto arrivano',
+    prossimoAnnuncio: 'Il prossimo incontro lo annunciamo qui e su Instagram.',
+    prossimoOrganizza: 'Vuoi organizzarne uno nella tua città?',
+    scrivici: 'Scrivici.',
+    seguiInstagram: 'Seguici su Instagram',
+    prossimoEtichetta: 'Prossimo incontro',
+    iscriviti: 'Iscriviti',
+    dettagli: 'Dettagli',
+    personeTesto: 'Studenti, autodidatti, fondatori alle prime armi.',
+    personeScorri: 'Scorri per vederne altre',
+    comeTitolo: 'Come si entra',
+    passo1Titolo: 'Accedi con Google',
+    passo1Testo: 'Niente password nuove: serve solo un account Google.',
+    passo2Titolo: 'Presentati',
+    passo2Testo:
+      'Una foto con te dentro, due righe su di te e qualche domanda su dove sei arrivato. Tre minuti.',
+    passo3Titolo: 'Ti scriviamo noi',
+    passo3Testo: 'Su WhatsApp o per email. Quando ti confermiamo, compari in vetrina.',
+    leggi: 'Leggi la notizia',
     contatorePersona: 'persona sta costruendo con noi',
     contatorePersone: 'persone stanno costruendo con noi',
     notizie: 'Notizie',
@@ -229,6 +281,7 @@ export default {
       'Studenti, autodidatti, fondatori alle prime armi. Scorri per conoscerne qualcuno, o apri la vetrina per vederli tutti.',
     tutti: 'Vedi tutti i {n} profili',
     tuttiFila: 'profili in vetrina',
+    apriVetrina: 'Apri la vetrina',
     precedente: 'Scorri indietro',
     successiva: 'Scorri avanti',
     regione: 'Alcune persone di YET',

@@ -1707,7 +1707,21 @@ const GRUPPO = 'gruppo'
  * config/gruppo.js, con la data in cui e' stata fissata e quando riguardarla.
  */
 export async function contaMembri() {
-  return (await countApprovedUsers()) + PERSONE_SOLO_NEL_GRUPPO
+  return (await contaMembriEProfili()).membri
+}
+
+/**
+ * I due numeri insieme, con una query sola: quante persone ci sono (lo
+ * stesso numero di contaMembri) e quante di loro hanno un profilo sul sito.
+ *
+ * La home li usa tutti e due, e non sono intercambiabili: "145 persone" e'
+ * la community, ma "Vedi tutti i 45 profili" deve contare solo chi in vetrina
+ * c'e' davvero. Chi e' soltanto nel gruppo WhatsApp un profilo da aprire non
+ * ce l'ha.
+ */
+export async function contaMembriEProfili() {
+  const profili = await countApprovedUsers()
+  return { profili, membri: profili + PERSONE_SOLO_NEL_GRUPPO }
 }
 
 /** Per il pannello: i numeri di telefono di chi e' nel gruppo. */

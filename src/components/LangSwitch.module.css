@@ -1,11 +1,14 @@
-/* Il selettore di lingua: due bottoni affiancati, separati da una linea.
-   Nessuna cornice intorno: nella barra è appoggiato accanto al bottone
-   "Accedi", e due riquadri attaccati diventano rumore. */
+/* Il selettore di lingua.
+
+   Nella barra (versione compatta) e' "IT · EN" scritto piccolo, come in
+   Figma: la lingua in uso piu' scura e piu' piena. Nel pannello del telefono
+   diventa due pillole da toccare col pollice. */
 
 .wrap {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  flex: 0 0 auto;
+  gap: var(--space-2);
 }
 
 .btn {
@@ -13,78 +16,71 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  /* 44x44: è il bersaglio minimo del resto della barra. Nel pannello mobile
-     questa è la misura che si usa davvero col pollice. */
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-
-  font: inherit;
-  font-size: var(--step--1);
+  min-inline-size: 56px;
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
   font-weight: var(--weight-medium);
   letter-spacing: var(--ls-wide);
-
-  color: var(--muted);
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
   cursor: pointer;
-  transition: color var(--transition);
-}
-
-/* La linea sta FRA i due bottoni e non intorno: dice "sono due facce della
-   stessa scelta" senza aggiungere una scatola. */
-.btn + .btn {
-  border-inline-start: var(--border-soft);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .btn:hover {
-  color: var(--ink);
+  border-color: var(--ink);
 }
 
-.btn:focus-visible {
-  /* Verso l'interno: il bordo esterno sfiora il bottone accanto e con
-     l'offset positivo i due anelli si toccherebbero. */
-  outline: var(--focus-ring);
-  outline-offset: -3px;
-}
-
-/* La lingua in uso. Non basta il colore: il peso e il trattino coral sotto
-   servono a chi i colori non li distingue, che è il caso in cui "quale delle
-   due è attiva" diventa indecifrabile. */
-.attiva {
-  color: var(--ink);
+/* La lingua in uso. Non solo il colore: anche il peso, per chi i colori non
+   li distingue. */
+.attiva,
+.attiva:hover {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--on-dark);
   font-weight: var(--weight-semibold);
   cursor: default;
 }
 
-.attiva::after {
-  content: '';
-  position: absolute;
-  inset-inline: 25%;
-  inset-block-end: 11px;
-  block-size: 2px;
-  background-color: var(--coral);
-}
+/* --- versione compatta, nella barra ------------------------------------- */
 
-@media (prefers-reduced-motion: reduce) {
-  .btn {
-    transition: none;
-  }
+.compatta {
+  gap: 0;
 }
-
-/* --- versione compatta ----------------------------------------------------
-   Nella barra desktop, dove il puntatore è un mouse e lo spazio è quello che
-   avanza dopo sette voci di menu. Sotto i 768px non si usa: là il selettore
-   sta nel pannello del panino, a misura piena.
-   ------------------------------------------------------------------------ */
 
 .compatta .btn {
-  inline-size: 34px;
-  block-size: 34px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 2px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: var(--text-label);
 }
 
-.compatta .attiva::after {
-  inset-block-end: 6px;
+.compatta .btn:hover {
+  color: var(--ink);
+}
+
+.compatta .attiva,
+.compatta .attiva:hover {
+  background: none;
+  color: var(--ink);
+}
+
+/* Il punto in mezzo. Il testo alternativo vuoto dopo la barra lo toglie a
+   chi usa uno screen reader, che altrimenti leggerebbe "punto". */
+.compatta .btn + .btn::before {
+  content: '·';
+  content: '·' / '';
+  margin-inline-end: 6px;
+  margin-inline-start: 4px;
+  color: var(--ink-3);
+  font-weight: var(--weight-medium);
 }

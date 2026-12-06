@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 
-import Navbar from './Navbar.jsx'
+import CookieBanner from './CookieBanner.jsx'
 import Footer from './Footer.jsx'
+import Navbar from './Navbar.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 
@@ -60,6 +61,10 @@ export default function Layout() {
       </main>
 
       <Footer />
+
+      {/* Dopo il fondo pagina nel DOM: chi usa la tastiera o uno screen
+          reader legge prima la pagina e poi l'avviso, che non blocca niente. */}
+      <CookieBanner />
     </>
   )
 }

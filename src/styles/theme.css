@@ -1,197 +1,136 @@
 /* =========================================================================
    YET, design tokens
    -------------------------------------------------------------------------
-   Questo file contiene SOLO custom properties su :root. Nessun selettore,
-   nessuna regola applicata a elementi: se un token serve a un componente,
-   il componente lo consuma dal suo .module.css.
+   Solo custom properties su :root. Nessun selettore, nessuna regola: un
+   componente consuma i token dal suo .module.css.
 
-   Regola di base del progetto: nessun colore hardcodato fuori da qui.
-   Se un valore non esiste come token, si aggiunge qui e si documenta:
-   non si scrive #qualcosa dentro un modulo.
+   Nessun colore scritto a mano fuori da qui. Se un valore manca, si aggiunge
+   qui con una riga che dice a cosa serve.
 
-   OMBRE, GRADIENTI E RAGGI: la regola è CAMBIATA, ed è scritto qui perché
-   prima questo file li vietava.
+   DA DOVE VENGONO. Dal file Figma "YET — sito 2026", pagina 1 · Fondamenta.
+   I nomi sono gli stessi delle variabili del file: chi apre Figma e chi apre
+   questo foglio leggono le stesse parole.
 
-   Il divieto aveva senso finché il sito era fatto di solo testo: senza
-   immagini, i bordi netti e lo spazio bianco bastano, e anzi tengono tutto
-   più nitido. Ora le fotografie degli eventi sono il contenuto principale, e
-   su una fotografia quelle regole si rivoltano: un filetto da 1px attorno a
-   uno scatto lo fa sembrare un segnaposto invece che una stampa, e senza
-   nessun distacco dal fondo la pagina torna piatta.
-
-   IL TEMA E' TORNATO CHIARO. Il beige del marchio fa da foglio e il nero
-   caldo da inchiostro. Chi cerca i valori di quando era scuro li trova nel
-   commit 0e09714; chi cerca il chiaro di prima, in 03ccfa4.
-
-   C'era poi una contraddizione già in corso, che il divieto non impediva:
-   --radius valeva 0, ma sei moduli scrivevano border-radius: 999px a mano per
-   i bottoni. Spigolo vivo sulle schede e pillola sui bottoni sono due epoche
-   diverse nella stessa schermata. Ora esiste una scala, e la pillola è un
-   gradino di quella scala invece che un'eccezione scritta a mano.
-
-   Resta in piedi il principio: niente valori inventati dentro i moduli. Se
-   serve un raggio o un'ombra, si prende da qui.
+   I NOMI VECCHI. Il sito aveva un vocabolario suo (--bg, --muted,
+   --coral-dark, --esito-plus...). Restano in fondo alla sezione colore come
+   alias dei nomi nuovi, cosi' niente si rompe mentre i moduli passano al
+   vocabolario nuovo. Nel codice nuovo si usano i nomi di Figma.
    ========================================================================= */
 
 :root {
   /* -----------------------------------------------------------------------
      1. COLORE
 
-     I tre colori del brand sono fissi. Tutto il resto è derivato e scelto
-     misurando il contrasto reale sul beige di fondo (--bg), non a occhio.
-     I rapporti qui sotto sono calcolati con la formula WCAG 2.1 e valgono
-     su --bg salvo diversa indicazione.
+     Ogni colore ha un compito solo. I rapporti di contrasto sono misurati
+     con la formula WCAG 2.1 sul foglio (--paper) salvo diversa indicazione.
      --------------------------------------------------------------------- */
 
-  /* I due colori del marchio non cambiano, cambia quale dei due sta sotto.
-     Il sito e' tornato CHIARO: il beige fa da foglio, il nero caldo fa da
-     inchiostro, il coral resta l'accento. E' la stessa identita' di prima
-     rigirata, non una palette nuova.
+  /* Fondi */
+  --paper: #faf8f4; /* il foglio di tutte le pagine */
+  --surface: #ffffff; /* schede e campi */
+  --sunken: #f1ece4; /* fondi secondari, foto che mancano */
 
-     Il fondo non e' il beige pieno del marchio ma una sua versione quasi
-     bianca: le fotografie degli eventi stanno su schede BIANCHE sollevate, e
-     perche' si vedano sollevate il foglio sotto deve essere appena piu' scuro
-     di loro. Col beige pieno sotto, le schede bianche sembrerebbero buchi. */
-  --bg: #fbfaf7; /* bianco caldo: il foglio */
-  --ink: #14120f; /* il nero caldo del marchio: 17.4:1 su --bg, AAA */
-  --coral: #d14a2c; /* il coral esatto del marchio */
+  /* Inchiostro, in tre gradini */
+  --ink: #14120f; /* testo principale, bottone scuro: 17.6:1 */
+  --ink-2: #5f574e; /* testo secondario: 6.7:1 */
 
-  /* Superfici, e qui sta il ribaltamento che conta.
-     Sul tema scuro le schede si staccavano SCHIARENDO, perche' era l'unico
-     modo senza ombre. Qui succede l'opposto: la scheda e' BIANCA, piu' chiara
-     del foglio, e l'ombra fa il resto. --surface-sunken e' il beige vero del
-     marchio e serve agli incavi (skeleton, campi disabilitati, riquadri in
-     attesa di una foto). --surface-band e' per le fasce a tutta larghezza che
-     spezzano il ritmo, dove un bianco su bianco non si distinguerebbe. */
-  --surface: #ffffff;
-  --surface-sunken: #efeae1;
-  --surface-band: #f5f1e9;
+  /* Testo di servizio: date, didascalie, contatori.
+     In Figma e' #8a8177, che sul foglio fa 3.6:1: basta per un'icona, non
+     per una data scritta a 14px. Questo e' lo stesso grigio caldo scurito
+     fino a 4.8:1 (5.1:1 sul bianco delle schede). A occhio e' lo stesso
+     gradino; per un testo piccolo su --sunken si usa --ink-2. */
+  --ink-3: #756d63;
 
-  /* Bordi. Due pesi, e la differenza NON e' estetica ma di accessibilita':
-     --line       3.7:1 su --bg -> passa WCAG 1.4.11 (non-text contrast),
-                  quindi e' l'unico ammesso per bordi che PORTANO informazione:
-                  input, bottoni, schede cliccabili.
-     --line-soft  decorativo. Divisori e filetti fra le righe di una lista.
-                  Mai per delimitare un controllo. */
-  --line: #8a8177;
-  --line-soft: #e8e3da;
+  /* Bordi */
+  --line: #e5dfd5; /* divisori e bordi delle schede, decorativi */
+  --line-strong: #cfc7bb; /* bordo dei bottoni secondari e dei filtri */
 
-  /* I puntini della mappa della vetrina. Decorativi, quindi fuori dalla
-     regola del 3:1: quello che porta l'informazione sono i posti coral e la
-     didascalia sotto. Ma devono restare in due gradini ben distinti, perche'
-     "qui c'e' qualcuno" contro "qui ancora nessuno" e' tutto il disegno:
-     --mappa-vuota    1.6:1 su --bg, la penisola si vede ma sta dietro
-     --mappa-abitata  3.6:1 su --bg, la regione con qualcuno dentro */
-  --mappa-vuota: #d6cec3;
-  --mappa-abitata: #8f857a;
+  /* Il bordo di un CAMPO o di una casella. E' il #8a8177 di Figma: 3.6:1 sul
+     foglio, quindi passa la WCAG 1.4.11. --line e --line-strong no, e su un
+     campo di testo il bordo e' l'unica cosa che dice "qui si scrive". */
+  --line-field: #8a8177;
 
-  /* Testo attenuato: 5.8:1 su --bg, quindi passa AA anche a 16px.
-     Grigio CALDO, che tira al beige: un grigio neutro su questo foglio
-     sembrerebbe sporco. */
-  --muted: #6b635a;
+  /* Il colore del marchio */
+  --coral: #d14a2c; /* l'azione principale, e basta */
+  --coral-ink: #b43b20; /* coral per il testo su chiaro: 5.5:1 */
+  --coral-soft: #fbe6df; /* fondo coral leggero */
 
-  /* Coral, e qui sta il tranello di questa palette, misurato non stimato.
-     Il coral del marchio su --bg fa 3.6:1: basta per il testo GRANDE, per le
-     icone e per i bordi, ma NON per un paragrafo o un link inline.
-     Per quelli c'e' --coral-text, che fa 6.2:1.
-
-     Sul tema scuro il coral "sicuro" era piu' CHIARO del marchio. Qui torna a
-     essere piu' SCURO, che e' il verso naturale: il nome --coral-dark dice di
-     nuovo la verita'. */
-  --coral-text: #a83a22; /* 6.2:1 su --bg, AA anche a 16px */
-  --coral-dark: #a83a22; /* stesso valore: alias per i moduli esistenti */
-  --coral-soft: #f6e2dc; /* fondo tenue per badge; --ink sopra fa 15.8:1 */
-
-  /* Sopra un riempimento coral il testo va BIANCO, e di nuovo e' l'opposto del
-     tema scuro: su #a83a22 il bianco fa 6.5:1, il nero caldo solo 2.7:1. */
+  /* Il RIEMPIMENTO coral dei bottoni. Col bianco sopra il coral esatto del
+     marchio fa 4.44:1, appena sotto la soglia AA per un testo da 16px.
+     Scurito di due punti fa 4.64:1, e accanto all'originale non si
+     distingue. */
+  --coral-fill: #cd472a;
+  --coral-fill-hover: #b43b20;
   --on-coral: #ffffff;
 
-  /* Stati. Desaturati apposta per stare nella palette: non sono il rosso e il
-     verde di sistema, che accanto al coral stonerebbero. Entrambi passano AA
-     su --bg. Le varianti -soft sono fondi, con --ink sopra. */
-  --danger: #9b2226;
-  --danger-soft: #f3dede;
-  --ok: #2f6b4f;
-  --ok-soft: #dce8e1;
+  /* Gli stati. Vivono nel pannello e nelle poche etichette del sito; ogni
+     -soft e' un fondo con il colore pieno sopra, mai --ink. */
+  --ok: #1e7a4c; /* nel sito, pubblicata */
+  --ok-soft: #e2f1e8;
+  --todo: #8f5300; /* da scrivere, in attesa */
+  --todo-soft: #fbebd0;
+  --muted: #6b645c; /* escluso, nascosto: 5.5:1, vale anche come testo */
+  --muted-soft: #ece8e2;
+  --u16: #6b2fc9; /* sotto i 16 anni */
+  --u16-soft: #ece3fb;
 
-  /* -----------------------------------------------------------------------
-     GLI ESITI DELLE CANDIDATURE
+  /* Sul fondo scuro (il fondo pagina, la fascia "Come si entra") */
+  --dark: #14120f;
+  --dark-hover: #2e2a25; /* il bottone scuro sotto il puntatore */
+  --on-dark: #faf8f4;
+  --on-dark-2: #b9b0a5; /* 8.7:1 sul fondo scuro */
+  --on-dark-line: rgba(250, 248, 244, 0.16);
 
-     Quattro colori che vivono solo nel pannello (/admin/candidature e la
-     scheda di una candidatura) e che fuori di li' non vanno usati: dicono
-     "dentro", "solo agli eventi", "da decidere" e "minorenne, da sentire".
+  /* I puntini della mappa. Decorativi: l'informazione la portano i punti
+     coral e i numeri scritti accanto. */
+  --mappa-vuota: #e2dbd0;
+  --mappa-abitata: #8a8177;
 
-     Sono qui e non dentro i due moduli CSS perche' le due pagine devono
-     dire la stessa cosa con lo stesso colore, e due copie dello stesso
-     verde e' esattamente il modo in cui si finisce con due verdi diversi.
-
-     CONTRASTO, misurato e non a occhio: ogni -soft e' un FONDO e sopra ci
-     va il colore pieno corrispondente, mai --ink. I rapporti sul fondo
-     tenue stanno fra 5.1:1 e 5.8:1, sul bianco delle schede fra 6.1:1 e
-     7.3:1. Tutti sopra la soglia AA anche a 15px, che e' la misura a cui
-     queste etichette vengono davvero disegnate.
-
-     --whatsapp e' un caso a parte: e' un FONDO con il bianco sopra (5.4:1),
-     e il verde e' quello di WhatsApp perche' li' il colore e' il modo in cui
-     si riconosce il bottone senza leggerlo. */
-  --esito-plus: #15703f;
-  --esito-plus-soft: #dcefe3;
-  --esito-event: #1b4fd8;
-  --esito-event-soft: #dfe6fc;
-  --esito-attesa: #8a5000;
-  --esito-attesa-soft: #fbeacd;
-  --esito-u16: #6b2fc9;
-  --esito-u16-soft: #eae0fb;
-  --whatsapp: #0f7a42;
-
-  /* Il segno di un criterio che non e' scattato, nella scheda di una
-     candidatura. Separato da --danger apposta: li' qualcosa e' andato storto,
-     qui no, e' solo un punto che non c'e'. 5.9:1 sul bianco della scheda. */
-  --segno-no: #b3261e;
+  /* --- alias del vocabolario vecchio --------------------------------- */
+  --bg: var(--paper);
+  --surface-sunken: var(--sunken);
+  --surface-band: var(--sunken);
+  --line-soft: var(--line);
+  --coral-text: var(--coral-ink);
+  --coral-dark: var(--coral-ink);
+  --danger: var(--coral-ink);
+  --danger-soft: var(--coral-soft);
+  --segno-no: var(--coral-ink);
+  --whatsapp: var(--ok);
+  --esito-plus: var(--ok);
+  --esito-plus-soft: var(--ok-soft);
+  --esito-event: var(--muted);
+  --esito-event-soft: var(--muted-soft);
+  --esito-attesa: var(--todo);
+  --esito-attesa-soft: var(--todo-soft);
+  --esito-u16: var(--u16);
+  --esito-u16-soft: var(--u16-soft);
 
   /* -----------------------------------------------------------------------
      1a. SOPRA UNA FOTOGRAFIA
 
-     Questi NON seguono il tema, ed e' il punto. Su una fotografia il testo e'
-     bianco perche' sotto c'e' un velo scuro, e resterebbe bianco anche se il
-     sito tornasse scuro domani. Scrivere var(--ink) sopra una foto e' il
-     difetto che si e' creato invertendo il tema la prima volta: l'inchiostro
-     e' diventato nero e il testo sull'apertura e' sparito.
-
-     Regola: dentro l'apertura e dentro la copertina di un evento si usano
-     QUESTI, mai --ink e mai --bg.
+     Non seguono il tema: su una foto il testo e' bianco perche' sotto c'e'
+     un velo scuro. Dentro l'apertura e l'ingrandimento di una foto si usano
+     questi, mai --ink e mai --paper.
      --------------------------------------------------------------------- */
 
   --su-foto: #ffffff;
-  --su-foto-muted: #ddd7cf; /* 9.7:1 sul velo in basso */
-  --su-foto-vetro: rgba(20, 18, 15, 0.58); /* riempimento delle etichette */
+  --su-foto-muted: #ddd7cf;
+  --su-foto-vetro: rgba(20, 18, 15, 0.58);
   --su-foto-linea: rgba(255, 255, 255, 0.32);
 
-  /* Il colore che si vede nell'istante prima che una fotografia arrivi.
-     NON e' --bg: il foglio e' quasi bianco, e un lampo bianco un attimo prima
-     di una foto scura e' peggio del rettangolo vuoto che si voleva evitare. */
+  /* Il colore nell'istante prima che una foto arrivi: scuro, perche' un
+     lampo bianco prima di una foto scura e' peggio del rettangolo vuoto. */
   --foto-sotto: #241f1a;
 
-  /* Il velo dell'ingrandimento di una foto. Resta scuro anche col sito chiaro:
-     sotto c'e' una pagina piena di altre foto e devono sparire davvero. */
+  /* Il velo dell'ingrandimento di una foto. */
   --velo-pieno: rgba(20, 18, 15, 0.93);
 
-  /* Il vetro della barra in alto. E' --bg a poco meno dell'opacita' piena:
-     deve lasciar intravedere quello che le scorre sotto senza che il testo
-     della barra perda contrasto. Era scritto a mano dentro Navbar.module.css,
-     ed e' il motivo per cui invertendo il tema la barra e' rimasta scura con
-     le voci scure sopra, cioe' illeggibile. */
-  --nav-vetro: rgba(251, 250, 247, 0.84);
+  /* Il velo sotto un pannello o una finestra che si apre sopra la pagina. */
+  --velo: rgba(20, 18, 15, 0.4);
 
-  /* -----------------------------------------------------------------------
-     1b. IMMAGINE DI APERTURA
-
-     La foto e' gia' sfocata e scurita in fase di preparazione, non in CSS:
-     un filtro blur su un'immagine da 2000px costa a ogni frame di scroll sui
-     telefoni, e sui bordi lascia una frangia chiara da nascondere. Qui
-     restano solo il velo che garantisce il contrasto del testo e il
-     segnaposto che riempie lo schermo mentre la foto arriva.
-     --------------------------------------------------------------------- */
+  /* Il fondo della barra in alto: il foglio, appena traslucido. */
+  --nav-vetro: rgba(250, 248, 244, 0.92);
 
   --hero-veil-top: rgba(20, 18, 15, 0.22);
   --hero-veil-bottom: rgba(20, 18, 15, 0.92);
@@ -199,10 +138,8 @@
   /* -----------------------------------------------------------------------
      2. TIPOGRAFIA
 
-     Schibsted Grotesk davanti, poi lo stack di sistema completo. Il fallback
-     conta: il font lo serviamo noi, ma su rete lenta arriva comunque dopo il
-     testo, e in quel mezzo secondo il sito deve restare leggibile e con
-     metriche simili, non cadere su Times.
+     Un carattere solo, Schibsted Grotesk, servito dal nostro dominio.
+     Lo stack di ripiego conta: su rete lenta il testo arriva prima del font.
      --------------------------------------------------------------------- */
 
   --font-sans:
@@ -210,25 +147,27 @@
     'Helvetica Neue', 'Noto Sans', 'Liberation Sans', Arial, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-  /* Scala fluida.
-     Ogni step è interpolato linearmente fra 375px (mobile piccolo) e 1440px
-     (desktop), e poi bloccato ai due estremi dal clamp: sotto i 375 non si
-     rimpicciolisce più, sopra i 1440 non cresce più.
+  /* La scala di Figma, con lo stesso nome degli stili di testo del file.
+     Le misure grandi scendono sul telefono: il valore minimo e' quello delle
+     tavole mobili, il massimo quello delle tavole da 1440. Il termine fisso
+     e' in rem, cosi' segue la dimensione del testo scelta nel browser. */
+  --text-display-xl: clamp(2.75rem, 1.651rem + 4.695vw, 6rem); /* 44 -> 96 */
+  --text-display-l: clamp(2.5rem, 1.972rem + 2.254vw, 4rem); /* 40 -> 64 */
+  --text-display-m: clamp(2rem, 1.736rem + 1.127vw, 2.75rem); /* 32 -> 44 */
+  --text-heading-l: clamp(1.625rem, 1.493rem + 0.563vw, 2rem); /* 26 -> 32 */
+  --text-heading-m: clamp(1.25rem, 1.162rem + 0.376vw, 1.5rem); /* 20 -> 24 */
+  --text-heading-s: 1.1875rem; /* 19 */
+  --text-body-l: clamp(1.125rem, 1.081rem + 0.188vw, 1.25rem); /* 18 -> 20 */
+  --text-body-m: 1.0625rem; /* 17 */
+  --text-body-s: 0.9375rem; /* 15 */
+  --text-ui-m: 1rem; /* 16 */
+  --text-ui-s: 0.875rem; /* 14 */
+  --text-label: 0.75rem; /* 12 */
+  --text-number-l: clamp(2rem, 1.824rem + 0.751vw, 2.5rem); /* 32 -> 40 */
+  --text-number-m: 1.75rem; /* 28 */
 
-     Il termine costante è in rem e non in px di proposito: così, se l'utente
-     alza la dimensione del font del browser, la parte fissa scala con lui.
-     Un clamp tutto in vw ignorerebbe quell'impostazione e violerebbe la
-     WCAG 1.4.4 (resize text).
-
-     Valori risultanti, 375px -> 1440px:
-       --step--1   14 -> 15   note, caption, meta
-       --step-0    16 -> 17   corpo del testo
-       --step-1    18 -> 21   lead, sottotitoli
-       --step-2    21 -> 26   h4
-       --step-3    24 -> 33   h3
-       --step-4    29 -> 41   h2
-       --step-5    34 -> 52   h1
-       --step-6    40 -> 80   display, solo per l'hero e i numeri grandi */
+  /* La scala fluida di prima, per i moduli che la usano ancora.
+     375px -> 1440px: 14/15, 16/17, 18/21, 21/26, 24/33, 29/41, 34/52, 40/80 */
   --step--1: clamp(0.875rem, 0.853rem + 0.094vw, 0.9375rem);
   --step-0: clamp(1rem, 0.978rem + 0.094vw, 1.0625rem);
   --step-1: clamp(1.125rem, 1.059rem + 0.282vw, 1.3125rem);
@@ -238,122 +177,93 @@
   --step-5: clamp(2.125rem, 1.729rem + 1.69vw, 3.25rem);
   --step-6: clamp(2.5rem, 1.62rem + 3.756vw, 5rem);
 
-  /* Pesi. Il font è VARIABILE, quindi qualsiasi valore fra 400 e 900 è vero
-     e non sintetizzato: al contrario di prima, non c'è una lista chiusa da
-     rispettare. Questi cinque restano come vocabolario condiviso, così i
-     moduli non inventano un 630 che nessun altro usa.
-
-     Sotto il 400 non si scende: il file parte da lì e un 300 verrebbe
-     assottigliato dal browser, che è proprio il difetto che si voleva evitare. */
+  /* Pesi. Il font e' variabile: sono tutti veri, non sintetizzati. */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
   --weight-black: 800;
+  --weight-heavy: 900;
 
-  /* Interlinee. Più il testo è grande, più stretta deve essere: un titolo a
-     80px con line-height 1.6 avrebbe righe lontanissime. */
-  --lh-display: 1;
+  /* Interlinee, misurate sugli stili di Figma. */
+  --lh-display: 0.95;
+  --lh-tight: 1.05;
   --lh-heading: 1.15;
-  --lh-base: 1.6;
-  --lh-relaxed: 1.75;
+  --lh-snug: 1.3;
+  --lh-base: 1.55;
+  --lh-relaxed: 1.7;
 
-  /* Spaziatura fra le lettere. Come Inter, anche Schibsted Grotesk a
-     dimensioni grandi ha bisogno di essere stretta per sembrare compatta; le
-     label maiuscole invece vanno aperte. */
-  --ls-display: -0.03em;
-  --ls-heading: -0.015em;
+  /* Spaziatura fra le lettere: stretta sui titoli grandi. */
+  --ls-display: -0.035em;
+  --ls-heading: -0.02em;
+  --ls-tight: -0.01em;
   --ls-base: 0;
-  --ls-wide: 0.08em;
+  --ls-wide: 0.06em;
 
-  /* Lunghezza di riga confortevole per la lettura (~65 caratteri). */
+  /* Lunghezza di riga comoda per leggere. */
   --measure: 65ch;
 
   /* -----------------------------------------------------------------------
      3. SPAZIO
 
-     Da --space-1 a --space-8 sono valori fissi: servono dentro i componenti
-     (padding di un bottone, gap di una lista) dove una misura che cambia con
-     il viewport creerebbe solo instabilità.
-
-     Da --space-9 in su sono FLUIDI, perché sono i ritmi di pagina: l'aria fra
-     due sezioni deve essere generosa a 1440px e non sprecare mezzo schermo a
-     375px. Sono clamp() ma restano usabili dentro calc() come tutti gli altri.
+     Fino a --space-8 misure fisse, per l'interno dei componenti. Da
+     --space-9 in su crescono con lo schermo: sono il respiro fra le sezioni.
      --------------------------------------------------------------------- */
 
-  --space-1: 0.25rem; /*   4px */
-  --space-2: 0.5rem; /*   8px */
-  --space-3: 0.75rem; /*  12px */
-  --space-4: 1rem; /*  16px */
-  --space-5: 1.5rem; /*  24px */
-  --space-6: 2rem; /*  32px */
-  --space-7: 2.5rem; /*  40px */
-  --space-8: 3rem; /*  48px */
-  --space-9: clamp(2.5rem, 1.972rem + 2.254vw, 4rem); /*  40 ->  64px */
-  --space-10: clamp(3rem, 2.296rem + 3.005vw, 5rem); /*  48 ->  80px */
-  --space-11: clamp(4rem, 3.296rem + 3.005vw, 6rem); /*  64 ->  96px */
-  --space-12: clamp(5rem, 3.944rem + 4.507vw, 8rem); /*  80 -> 128px */
+  --space-1: 0.25rem; /*   4 */
+  --space-2: 0.5rem; /*   8 */
+  --space-3: 0.75rem; /*  12 */
+  --space-4: 1rem; /*  16 */
+  --space-5: 1.5rem; /*  24 */
+  --space-6: 2rem; /*  32 */
+  --space-7: 2.5rem; /*  40 */
+  --space-8: 3rem; /*  48 */
+  --space-9: clamp(2.5rem, 1.972rem + 2.254vw, 4rem); /*  40 ->  64 */
+  --space-10: clamp(3rem, 2.296rem + 3.005vw, 5rem); /*  48 ->  80 */
+  --space-11: clamp(4rem, 3.296rem + 3.005vw, 6rem); /*  64 ->  96 */
+  --space-12: clamp(4rem, 2.768rem + 5.258vw, 7.5rem); /*  64 -> 120 */
+
+  /* Il respiro fra due sezioni di pagina: 64 sul telefono, 120 a 1440. */
+  --section-gap: var(--space-12);
+
+  /* Il respiro piu' corto, prima di una fascia leggera che continua quella
+     sopra (i numeri sotto le foto, la riga degli ospiti): 48 -> 96. */
+  --section-gap-s: clamp(3rem, 1.944rem + 4.507vw, 6rem);
 
   /* -----------------------------------------------------------------------
      4. LAYOUT
      --------------------------------------------------------------------- */
 
-  --maxw: 70rem; /* 1120px: la colonna di contenuto */
-  --maxw-narrow: 45rem; /* 720px: testo lungo, form, articoli */
+  /* La colonna di contenuto: 1200px, come nelle tavole di Figma, dove a
+     1440 restano 120px per lato. */
+  --maxw: 75rem;
+  --maxw-narrow: 45rem; /* testo lungo, form, informative */
 
-  /* Padding laterale del .container. Cresce col viewport: 20px sul telefono
-     (il contenuto non deve toccare il bordo) e 40px sul desktop. */
+  /* Margine laterale: 20px sul telefono, 40px sul desktop. */
   --container-pad: clamp(1.25rem, 0.81rem + 1.878vw, 2.5rem);
 
-  /* Altezza della navbar fissa. Serve a tre cose ed è per questo che è un
-     token e non un numero: l'altezza della barra stessa, il padding-top del
-     contenuto sotto, e lo scroll-padding-top su <html> (vedi global.css). */
-  --nav-h: clamp(3.5rem, 3.148rem + 1.502vw, 4.5rem); /* 56 -> 72px */
+  /* Altezza della barra in alto: 64 sul telefono, 80 sul desktop. */
+  --nav-h: clamp(4rem, 3.648rem + 1.502vw, 5rem);
 
-  /* La scala dei raggi.
+  /* I raggi. La pillola e' la forma dei bottoni, dei filtri e delle
+     etichette; le schede e le foto stanno fra 12 e 24. */
+  --radius-xs: 6px; /* caselle e segni minuti */
+  --radius-sm: 8px;
+  --radius: 10px; /* campi */
+  --radius-md: 12px;
+  --radius-lg: 16px; /* foto e schede */
+  --radius-xl: 24px; /* pannelli grandi */
+  --radius-foto: 20px; /* le foto grandi della home, dal computer in su */
+  --radius-pill: 999px; /* bottoni, filtri, etichette */
 
-     --radius è il gradino ordinario ed è quello che i 25 punti che già lo
-     usavano si ritrovano addosso: valeva 0, ora vale 10px. È stato scelto
-     misurando sull'elemento più piccolo che lo consuma, l'avatar da 48px:
-     sopra i 12px inizia a sembrare un ovale schiacciato invece che un
-     quadrato ammorbidito.
-
-     --radius-pill esiste per non far più scrivere 999px a mano. Va SOLO sulle
-     etichette e sui contatori, mai sui bottoni: la pillola su un bottone è
-     esattamente il dettaglio che faceva sembrare il sito vecchio. */
-  --radius-xs: 6px; /* controlli minuti, segni di stato */
-  --radius: 10px; /* il gradino ordinario: schede, campi, avatar */
-  --radius-lg: 16px; /* fotografie e schede grandi */
-  --radius-xl: 22px; /* pannelli a tutta larghezza */
-  --radius-pill: 999px; /* etichette e contatori, non bottoni */
-
-  /* Le ombre.
-
-     Su fondo chiaro sono il mezzo PRINCIPALE per staccare una scheda, non un
-     rinforzo: sul tema scuro un'ombra nera sul nero non si vedeva e il lavoro
-     lo faceva la superficie che si schiariva. Qui e' l'opposto, e infatti le
-     opacita' sono molto piu' basse: su un foglio quasi bianco un'ombra al 50%
-     diventa una macchia sporca.
-
-     Sono costruite sul nero CALDO del marchio e non sul nero puro: un'ombra
-     neutra su un foglio caldo vira al grigio cenere e si vede che e' estranea.
-
-     Due strati ciascuna, ed e' quello che le fa sembrare vere: uno largo e
-     tenue per la distanza dal foglio, uno stretto e piu' denso per il contatto
-     col bordo. Lo spread NEGATIVO fa stringere l'ombra rispetto all'elemento,
-     quindi si vede sotto e non intorno, come farebbe una luce dall'alto. */
+  /* Le ombre. Il sito ne usa poche: le schede si staccano col bordo. Restano
+     per quello che galleggia davvero sopra la pagina (menu, banner, toast). */
   --shadow-1: 0 1px 2px rgba(20, 18, 15, 0.06);
-  --shadow-2:
-    0 10px 20px -10px rgba(20, 18, 15, 0.18), 0 2px 6px -2px rgba(20, 18, 15, 0.08);
-  --shadow-3:
-    0 20px 38px -14px rgba(20, 18, 15, 0.22), 0 3px 10px -3px rgba(20, 18, 15, 0.1);
+  --shadow-2: 0 10px 20px -10px rgba(20, 18, 15, 0.18), 0 2px 6px -2px rgba(20, 18, 15, 0.08);
+  --shadow-3: 0 20px 38px -14px rgba(20, 18, 15, 0.22), 0 3px 10px -3px rgba(20, 18, 15, 0.1);
+  --shadow-pop: 0 12px 32px -8px rgba(20, 18, 15, 0.18), 0 2px 8px rgba(20, 18, 15, 0.06);
 
-  /* Il velo sopra una fotografia, quando ci va del testo.
-
-     Non è decorazione: senza, il testo bianco su una foto chiara diventa
-     illeggibile, e su una foto scura quello scuro sparisce. Le tre tappe
-     servono a tenere il fondo leggibile SENZA spegnere la parte alta della
-     foto, che è quella che si guarda. */
+  /* Il velo sopra una foto, quando ci va del testo. */
   --scrim-foto: linear-gradient(
     to top,
     rgba(20, 18, 15, 0.97) 6%,
@@ -361,14 +271,7 @@
     rgba(20, 18, 15, 0.26) 100%
   );
 
-  /* Rientri di sicurezza dello schermo: la tacca e la barra gesti.
-     index.html dichiara `viewport-fit=cover`, quindi la pagina arriva fino al
-     bordo FISICO del display: senza questi rientri, in orizzontale su un
-     iPhone la tacca si mangia il logo, e in verticale la barra gesti passa
-     sopra l'ultima voce di un pannello a tutto schermo.
-     Su qualunque schermo senza tacca valgono 0, quindi si possono sommare
-     sempre senza condizioni. Il fallback in px serve ai browser che non
-     conoscono env(): senza, l'intera dichiarazione verrebbe scartata. */
+  /* Rientri di sicurezza per tacca e barra gesti (viewport-fit=cover). */
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
@@ -377,27 +280,22 @@
      5. BORDI E FOCUS
      --------------------------------------------------------------------- */
 
-  /* Da usare come `border: var(--border)`. */
   --border: 1px solid var(--line);
-  --border-strong: 2px solid var(--ink);
-  --border-soft: 1px solid var(--line-soft);
+  --border-strong: 1px solid var(--line-strong);
+  --border-soft: 1px solid var(--line);
+  --border-field: 1px solid var(--line-field);
   --border-coral: 2px solid var(--coral);
 
-  /* Anello di focus, uno solo per tutto il sito, da usare come
-     `outline: var(--focus-ring); outline-offset: var(--focus-offset);`.
-     3px e non 2: su questo beige un anello sottile si perde.
-     --focus-ring-invert serve quando il focus cade su un fondo scuro o coral,
-     dove l'anello coral sarebbe invisibile. */
-  --focus-ring: 3px solid var(--coral-dark);
-  --focus-ring-invert: 3px solid var(--bg);
+  /* Un anello di focus solo per tutto il sito. 3px, perche' sul foglio
+     chiaro un anello sottile si perde; sul fondo scuro si usa l'inverso. */
+  --focus-ring: 3px solid var(--coral-ink);
+  --focus-ring-invert: 3px solid var(--on-dark);
   --focus-offset: 3px;
 
   /* -----------------------------------------------------------------------
      6. MOVIMENTO
 
-     Durate corte: l'estetica è secca, non morbida. Tutte le transizioni che
-     usano questi token vengono comunque azzerate da global.css quando
-     l'utente ha prefers-reduced-motion: reduce.
+     Durate corte. Le azzera global.css con prefers-reduced-motion.
      --------------------------------------------------------------------- */
 
   --transition-fast: 120ms ease;
@@ -406,10 +304,6 @@
 
   /* -----------------------------------------------------------------------
      7. PIANI (z-index)
-
-     Una scala sola, dichiarata qui, così nessuno inventa uno z-index: 9999.
-     Lo skip-link sta sopra tutto per definizione: deve poter essere visto
-     anche quando c'è un menu aperto.
      --------------------------------------------------------------------- */
 
   --z-base: 1;
@@ -418,99 +312,31 @@
   --z-dropdown: 200;
   --z-overlay: 300;
   --z-modal: 400;
+  --z-toast: 500;
   --z-skip: 999;
 
   /* -----------------------------------------------------------------------
-     8. RITAGLIO DEL VIDEO DELL'HERO
+     8. L'APERTURA ANIMATA (pagina /)
 
-     IL RITAGLIO ORA È DENTRO IL FILE, non più qui. hero.mp4 è 1440x1396 e
-     contiene SOLO la parte utile: queste variabili descrivono un ritaglio che
-     coincide con l'intero fotogramma, e la matematica qui sotto si riduce a
-     un'identità. Restano perché il meccanismo serve al prossimo video, che
-     probabilmente arriverà di nuovo impaginato male.
-
-     PERCHÉ È CAMBIATO. Il sorgente è 3840x2160, e l'animazione vive in un
-     riquadro quasi quadrato al centro con intorno una cornice bianca che NON è
-     il beige del sito. Ritagliare via CSS voleva dire spedire 8,3 milioni di
-     pixel per mostrarne 4,4: il 47% del peso scaricato veniva buttato dal
-     browser, su un video che parte da solo alla prima visita, spesso in mobilità.
-     Tagliando in fase di codifica il file pesa 781 kB invece di 3,0 MB, ed è
-     comunque più nitido di prima perché la parte utile è a 1440 invece che a 712.
-
-     I NUMERI DEL TAGLIO, misurati sul file vero a nove istanti fra 0s e 5s:
-
-         bordo sinistro  x = 839      bordo destro   x = 2998  -> 2160 px
-         bordo superiore y =  28      bordo inferiore y = 2123 -> 2096 px
-
-     I bordi laterali sono identici su tutta la durata. Quelli orizzontali no,
-     ed è il dettaglio che conta: nei primi 0,7 s il pannello parte da y=28,
-     dopo arriva a filo; in basso finisce fra 2123 e 2134 a seconda del momento.
-     Il taglio giusto è l'INTERSEZIONE, cioè il rettangolo presente SEMPRE.
-     Tagliare di meno farebbe comparire la cornice bianca in alcuni fotogrammi.
-
-     Il comando, con 12 px di margine interno per non lasciare una frangia
-     chiara quando il browser interpola i pixel di bordo:
-
-         ffmpeg -i sorgente.mp4 \
-           -vf "crop=2136:2072:851:40,scale=1440:1396:flags=lanczos,setsar=1" \
-           -an -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 23 \
-           -preset slow -movflags +faststart hero.mp4
-
-     `-an` perché l'elemento è muted (l'autoplay senza audio è l'unico che i
-     browser concedono), `setsar=1` perché senza pixel quadrati videoWidth non
-     corrisponde alla larghezza vera e ogni misura fatta nel browser sballa,
-     `+faststart` perché altrimenti la riproduzione aspetta l'intero download.
-
-     Il poster (hero-poster.jpg) va rigenerato dallo STESSO ritaglio e dallo
-     stesso video, o mostrerebbe un fotogramma che non appartiene al filmato:
-
-         ffmpeg -ss 0 -i sorgente.mp4 \
-           -vf "crop=2136:2072:851:40,scale=1440:1396:flags=lanczos" \
-           -frames:v 1 -q:v 4 hero-poster.jpg
-
-     Se un giorno arriva un video rigirato, si rimisura il pannello e si
-     cambiano SOLO questi cinque numeri: nessun componente va toccato.
-
-     I valori sono NUMERI SENZA UNITÀ apposta, così si moltiplicano dentro
-     calc(). Uso previsto, il contenitore È la finestra di ritaglio, il video
-     ci sta dentro sovradimensionato e traslato:
-
-       .frame {
-         position: relative;
-         overflow: hidden;
-         aspect-ratio: var(--hero-crop-w) / var(--hero-crop-h);
-       }
-       .video {
-         position: absolute;
-         width:  calc(var(--hero-src-w) / var(--hero-crop-w) * 100%);
-         height: calc(var(--hero-src-h) / var(--hero-crop-h) * 100%);
-         left:   calc(var(--hero-crop-x) / var(--hero-crop-w) * -100%);
-         top:    calc(var(--hero-crop-y) / var(--hero-crop-h) * -100%);
-       }
+     hero.mp4 e' gia' ritagliato in fase di codifica: queste variabili
+     descrivono un ritaglio che coincide con il fotogramma intero, e restano
+     per il prossimo video. I numeri sono senza unita' per entrare nei calc()
+     di Intro.module.css. Il comando per rigenerare video e poster e' nella
+     cronologia di questo file (commit cc3551e).
      --------------------------------------------------------------------- */
 
   --hero-src-w: 1440;
   --hero-src-h: 1396;
   --hero-crop-w: 1440;
   --hero-crop-h: 1396;
-  --hero-crop-x: 0; /* offset in px del bordo sinistro nel sorgente */
-  --hero-crop-y: 0; /* offset in px del bordo superiore nel sorgente */
-
-  /* Rapporto della finestra di ritaglio, pronto per aspect-ratio. */
+  --hero-crop-x: 0;
+  --hero-crop-y: 0;
   --hero-ratio: var(--hero-crop-w) / var(--hero-crop-h);
 
-  /* Il beige DENTRO il video è #E3DDD8: la codifica video lo schiarisce meno
-     di quanto faccia il CSS, quindi accostato a --bg (#ECEAE4) si vedrebbe il
-     gradino. Questo filtro lo riallinea (227,221,216 -> ~236,230,225, cioè
-     uno scarto che a occhio non si distingue). Se un domani il video viene
-     riesportato con il colore giusto, basta portarlo a 1. */
+  /* Il beige dentro il video e' piu' scuro di come lo disegna il CSS: il
+     filtro lo riallinea, e --intro-canvas e' il colore che si vede davvero
+     intorno al riquadro sul telefono. Vanno rimisurati insieme se il video
+     viene riesportato. */
   --hero-color-fix: brightness(1.04);
-
-  /* Il beige del video DOPO --hero-color-fix, cioè quello che si vede davvero
-     sullo schermo: #E3DDD8 (227,221,216) schiarito del 4% fa (236,230,225).
-     Serve alla intro sul telefono, dove il riquadro dell'animazione non copre
-     tutto lo schermo e le fasce intorno devono essere dello stesso colore del
-     foglio su cui il logo è disegnato. Se il video viene riesportato, questo
-     valore va rimisurato insieme a --hero-color-fix. */
   --intro-canvas: #ece6e1;
 }

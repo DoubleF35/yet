@@ -1,52 +1,46 @@
-/* Le due varianti condividono forma e dimensione: così scambiare la foto con
-   le iniziali non fa saltare il layout di un pixel. */
+/* L'avatar: un cerchio con la foto, o con le iniziali sul fondo incavato
+   quando la foto non c'e'. Come il componente "Avatar" in Figma.
+
+   Le due varianti hanno la stessa forma e la stessa misura: scambiare la foto
+   con le iniziali non sposta il layout di un pixel. */
+
 .avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   inline-size: var(--avatar-size, 48px);
   block-size: var(--avatar-size, 48px);
-  /* flex-shrink a 0: dentro una riga flex stretta l'avatar verrebbe schiacciato
-     in un ovale, che è il difetto più visibile di tutti. */
+  /* Dentro una riga flex stretta verrebbe schiacciato in un ovale. */
   flex: 0 0 auto;
-
-  border: var(--border-strong);
-  border-radius: var(--radius);
+  border-radius: 50%;
   overflow: hidden;
   user-select: none;
 }
 
 .image {
   object-fit: cover;
-  /* Mentre la foto carica, il buco bianco stona sul beige. */
-  background-color: var(--surface-sunken);
+  /* Mentre la foto carica, un buco bianco stona sul foglio. */
+  background-color: var(--sunken);
 }
 
+/* Le iniziali: --ink-2 sul fondo incavato fa 6:1. Niente coral: il coral e'
+   per l'azione principale, e una pagina piena di persone senza foto
+   diventerebbe una pagina piena di bollini rossi. */
 .fallback {
-  /* --coral-dark e non --coral: qui sopra ci va del testo (le iniziali), e il
-     bianco sul coral pieno sta a ~3,4:1, sotto la soglia AA. Sul coral scuro
-     sale a 6,4:1. Sulle forme puramente decorative (le barrette della navbar)
-     resta invece il coral pieno, che è il colore del marchio. */
-  background-color: var(--coral-dark);
-  color: var(--on-coral);
-
+  background-color: var(--sunken);
+  color: var(--ink-2);
   font-size: var(--avatar-font, 18px);
   font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
+  letter-spacing: 0.02em;
   line-height: 1;
-  /* Le maiuscole hanno il baricentro ottico un filo alto: un pixel di
-     compensazione le centra davvero nel quadrato. */
-  padding-block-start: 1px;
 }
 
 /* =========================================================================
    MODALITA' "RIEMPI IL CONTENITORE"
 
-   Usata dalle tessere della Vetrina. Il quadrato lo tiene aspect-ratio, non
-   una misura in pixel: cosi' la foto si adatta alla colonna della griglia,
-   che cambia larghezza fra 375px e 1440px.
-   `flex: 0 0 auto` va annullato, altrimenti la banda non si allargherebbe.
+   Le schede della Vetrina e della home: la foto e' un quadrato a tutta
+   larghezza con gli angoli morbidi, non un bollino. Il quadrato lo tiene
+   aspect-ratio, cosi' segue la colonna della griglia.
    ====================================================================== */
 
 .fill {
@@ -54,17 +48,17 @@
   inline-size: 100%;
   block-size: auto;
   aspect-ratio: 1 / 1;
-  flex: 0 0 auto;
-  /* Niente bordo attorno alla foto quando e' una banda: il bordo della
-     tessera basta, e due cornici concentriche a 3px di distanza sono il
-     classico dettaglio che fa sembrare un sito assemblato. */
-  border: 0;
-  border-block-end: var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.fill.fallback {
+  color: var(--ink-3);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.01em;
 }
 
 .fill.image {
-  /* `center 30%` e non il centro geometrico: nei ritratti la testa sta nel
-     terzo superiore, e un ritaglio centrato taglia la fronte per mostrare il
-     petto. */
+  /* Nei ritratti la testa sta nel terzo superiore: un ritaglio centrato
+     taglia la fronte per mostrare il petto. */
   object-position: center 30%;
 }

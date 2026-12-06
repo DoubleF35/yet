@@ -2,101 +2,150 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { Foto } from './Galleria.jsx'
-import Ospiti from './Ospiti.jsx'
-import Reveal, { stagger } from './Reveal.jsx'
+import Icona from './Icona.jsx'
 import { eventiRecenti } from '../config/eventi.js'
+import { SOCIALS } from '../config/socials.js'
 import gallerie from '../data/gallerie.json'
-import { formatMeetupDate, getGallerie, getMedia, listenMeetups } from '../lib/db.js'
+import { formatDate, formatMeetupDate, getGallerie, getMedia } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
 
 import s from './Serate.module.css'
 
 /**
- * Le serate gia' fatte, sulla home.
+ * "Dove ci siamo visti", sulla home: le ultime serate e il prossimo incontro.
  *
- * E' il blocco che risponde alla domanda che si fa chi arriva da fuori: questi
- * qui le cose le fanno davvero, o le hanno solo in programma? Finche' la home
- * parlava solo al futuro, la risposta non c'era.
+ * Risponde alla domanda di chi arriva da fuori: questi le cose le fanno
+ * davvero, o le hanno solo in programma?
  *
  * DUE FONTI, E SERVONO TUTTE E DUE
  *
- * I RESOCONTI stanno in config/eventi.js: sono le serate che hanno una pagina
- * loro, col racconto e le foto nel repo. Arrivano col bundle, quindi questo
- * blocco compare subito e c'e' anche se Firestore e' irraggiungibile.
+ * I RESOCONTI stanno in config/eventi.js: le serate con una pagina loro, il
+ * racconto e le foto nel repo. Arrivano col bundle, quindi il blocco c'e'
+ * anche se Firestore non risponde.
  *
- * Gli INCONTRI PASSATI stanno su Firestore e li aggiungono gli admin dal
- * pannello. Non tutti diventano un resoconto: "YET x Wave" e' una serata vera
- * ma non ha una pagina di racconto, e finche' questo blocco leggeva solo i
- * resoconti la serata piu' recente non si vedeva. Adesso le due liste si
- * uniscono e si ordinano per data, cosi' l'ultima cosa fatta e' la prima che
- * si vede, senza doverla scrivere nel codice ogni volta.
+ * Gli INCONTRI stanno su Firestore e li aggiungono gli admin dal pannello.
+ * Non tutti diventano un resoconto, quindi le due liste si uniscono e si
+ * ordinano per data. Il legame e' `meetupId`: un incontro che ha gia' il suo
+ * resoconto non compare due volte.
  *
- * Una serata senza resoconto non diventa un link: non c'e' una pagina dove
- * portare. La scheda si vede, con la sua foto se e' stata caricata dal
- * pannello, e basta. Meglio una scheda che non si clicca di un link che apre
- * una pagina vuota.
+ * Una serata senza resoconto non e' un link: non c'e' una pagina dove
+ * portare. Una serata senza foto mostra il nome della citta' al posto della
+ * foto, come in Figma: un riquadro vuoto sembrerebbe un errore.
  *
- * REGGE SENZA FOTO, ed e' una condizione vera e non un'ipotesi: finche' le
- * gallerie sono vuote la scheda non mostra un riquadro grigio col punto
- * interrogativo, mostra solo il testo. Un segnaposto vuoto sulla home fa
- * sembrare il sito rotto, non in costruzione.
+ * @param {object[]} prossimi gli incontri in arrivo, dal piu' vicino.
+ * @param {object[]} passati  gli incontri gia' fatti, dall'ultimo.
  */
 
-/* Quante serate al massimo. La home e' una vetrina, non l'archivio: per
-   l'archivio c'e' il bottone "tutti gli incontri" qui sopra. Quattro riempiono
-   due righe da due senza lasciare un buco. */
-const MAX_SERATE = 4
+/* Tre, come nella tavola: una riga piena sul computer. Per l'archivio c'e'
+   "Tutti gli incontri". */
+const MAX_SERATE = 3
 
-export default function Serate() {
+const INSTAGRAM = SOCIALS.find((canale) => canale.id === 'instagram')?.href ?? null
+
+export default function Serate({ prossimi = [], passati = [] }) {
   const { t } = useI18n()
-  const resoconti = eventiRecenti()
-  const passati = useIncontriPassati()
   const copertine = useCopertineCaricate()
 
-  const serate = unisciSerate(resoconti, passati)
-  if (serate.length === 0) return null
-
-  /* Chi ci ha ospitato. Quello che sta qui sotto e' il valore di partenza:
-     se gli admin hanno scritto il loro elenco dal pannello, vince quello. */
-  const ospitiDaiResoconti = [...new Set(resoconti.flatMap((e) => e.ospiti ?? []))]
+  const serate = unisciSerate(eventiRecenti(), passati)
+  const prossimo = prossimi[0] ?? null
 
   return (
-    <Reveal as="section" className={s.wrap} aria-labelledby="serate-fatte">
-      <div className={`${s.testa} container`}>
-        <div className={s.testaTesto}>
-          <p className={s.occhiello}>{t('prova.serateOcchiello')}</p>
-          <h2 className={s.titolo} id="serate-fatte">
+    <section className={`${s.sezione} container`} aria-labelledby="serate-titolo">
+      <div className={s.testata}>
+        <div>
+          <h2 className={s.titolo} id="serate-titolo">
             {t('prova.serateTitolo')}
           </h2>
-          <p className={s.sottotitolo}>{t('prova.serateTesto')}</p>
+          <p className={s.lead}>{t('home.serateTesto')}</p>
         </div>
-        <Link className={s.tutte} to="/eventi">
+        <Link className={s.tutteSopra} to="/eventi">
           {t('prova.serateTutte')}
+          <Icona nome="freccia-dx" size={18} />
         </Link>
       </div>
 
-      <ul className={`${s.lista} container`}>
-        {serate.map((serata, i) => (
-          <Reveal as="li" className={s.voce} key={serata.chiave} delay={stagger(i)}>
-            <Scheda serata={serata} caricata={copertine[serata.meetupId]} />
-          </Reveal>
-        ))}
-      </ul>
+      <div className={s.corpo}>
+        <Prossimo prossimo={prossimo} />
 
-      <Ospiti predefiniti={ospitiDaiResoconti} />
-    </Reveal>
+        {serate.length > 0 && (
+          <ul className={s.lista}>
+            {serate.map((serata) => (
+              <li key={serata.chiave}>
+                <Scheda serata={serata} caricata={copertine[serata.meetupId]} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Link className={s.tutteSotto} to="/eventi">
+        {t('prova.serateTutte')}
+      </Link>
+    </section>
   )
 }
 
 /**
- * Unisce i resoconti e gli incontri passati in una lista sola, dalla serata
- * piu' recente alla piu' vecchia.
- *
- * Il legame fra le due fonti e' `meetupId`: un incontro che ha gia' il suo
- * resoconto non compare due volte. Se un resoconto ha meetupId null il legame
- * non c'e' e la serata potrebbe comparire doppia, una volta per fonte: e' il
- * motivo per cui quel campo va compilato quando si scrive un resoconto.
+ * Il riquadro sopra le schede. Se c'e' un incontro in arrivo dice quale e
+ * quando; se non c'e', dice dove verra' annunciato e invita a proporne uno.
+ */
+function Prossimo({ prossimo }) {
+  const { lang, t } = useI18n()
+
+  if (prossimo) {
+    const quando = formatMeetupDate(prossimo._quando ?? prossimo.startsAt, lang)
+    return (
+      /* Un incontro in arrivo conta piu' delle serate passate: sul telefono
+         sale in cima alla lista invece di stare in fondo. */
+      <div className={`${s.prossimo} ${s.inArrivo}`}>
+        <Icona nome="calendario" size={22} className={s.prossimoIcona} />
+        <div className={s.prossimoTesto}>
+          <p className={s.prossimoRiga}>
+            {t('home.prossimoEtichetta')}: {prossimo.title}
+          </p>
+          <p className={s.prossimoSotto}>{[quando, prossimo.place].filter(Boolean).join(' · ')}</p>
+        </div>
+        {prossimo.url ? (
+          <a className={s.prossimoAzione} href={prossimo.url} target="_blank" rel="noopener noreferrer">
+            {t('home.iscriviti')}
+            <span className="sr-only">{t('stati.nuovaScheda')}</span>
+          </a>
+        ) : (
+          <Link className={s.prossimoAzione} to="/eventi">
+            {t('home.dettagli')}
+          </Link>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className={s.prossimo}>
+      <Icona nome="calendario" size={22} className={s.prossimoIcona} />
+      <div className={s.prossimoTesto}>
+        <p className={s.prossimoRiga}>{t('home.prossimoAnnuncio')}</p>
+        <p className={s.prossimoSotto}>
+          {t('home.prossimoOrganizza')}{' '}
+          <Link className={s.prossimoLink} to="/contatti">
+            {t('home.scrivici')}
+          </Link>
+        </p>
+      </div>
+      {INSTAGRAM && (
+        <a className={s.prossimoInstagram} href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+          {t('home.seguiInstagram')}
+          <span className="sr-only">{t('stati.nuovaScheda')}</span>
+        </a>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Resoconti e incontri passati in una lista sola, dall'ultima serata.
+ * Se un resoconto ha meetupId null il legame non c'e' e la serata potrebbe
+ * comparire due volte: e' il motivo per cui quel campo va compilato.
  */
 function unisciSerate(resoconti, passati) {
   const giaRaccontati = new Set(resoconti.map((e) => e.meetupId).filter(Boolean))
@@ -106,8 +155,8 @@ function unisciSerate(resoconti, passati) {
     slug: e.slug,
     meetupId: e.meetupId ?? null,
     titolo: e.titolo,
-    etichette: [e.citta, e.luogo].filter(Boolean),
-    indirizzo: e.indirizzo ?? '',
+    citta: e.citta ?? '',
+    luogo: e.luogo ?? '',
     quando: e.data ? new Date(e.data) : null,
   }))
 
@@ -118,8 +167,8 @@ function unisciSerate(resoconti, passati) {
       slug: null,
       meetupId: m.id,
       titolo: m.title ?? '',
-      etichette: [m.place].filter(Boolean),
-      indirizzo: '',
+      citta: '',
+      luogo: m.place ?? '',
       quando: m._quando ?? null,
     }))
     .filter((m) => m.titolo)
@@ -130,42 +179,9 @@ function unisciSerate(resoconti, passati) {
 }
 
 /**
- * Gli incontri gia' fatti, da Firestore.
- *
- * In silenzio se non arrivano: restano i resoconti, che e' esattamente quello
- * che si vedeva prima che questo blocco leggesse Firestore. La home non deve
- * perdere una sezione perche' il database non risponde.
- */
-function useIncontriPassati() {
-  const [passati, setPassati] = useState([])
-
-  useEffect(() => {
-    if (!isFirebaseConfigured) return undefined
-    let vivo = true
-
-    const stop = listenMeetups(
-      { onlyPublished: true },
-      (d) => vivo && setPassati(d.passati ?? []),
-      (e) => console.warn('[YET] Non riesco a leggere gli incontri per la home.', e),
-    )
-
-    return () => {
-      vivo = false
-      stop?.()
-    }
-  }, [])
-
-  return passati
-}
-
-/**
- * Le copertine caricate dal pannello, indicizzate per ID DELL'INCONTRO.
- *
- * E' la stessa chiave con cui le gallerie sono salvate, quindi qui non c'e'
- * niente da tradurre: una serata senza resoconto ha comunque il suo id, ed e'
- * il motivo per cui le gallerie non sono mai state indicizzate per slug.
- *
- * Se la lettura non riesce non succede niente: restano le foto nei file.
+ * Le copertine caricate dal pannello, per id dell'incontro: la stessa chiave
+ * con cui le gallerie sono salvate. Se la lettura non riesce restano le foto
+ * nei file.
  */
 function useCopertineCaricate() {
   const [perIncontro, setPerIncontro] = useState({})
@@ -209,58 +225,45 @@ function Scheda({ serata, caricata = null }) {
 
   const galleria = serata.slug ? gallerie[serata.slug] ?? null : null
   const copertinaFile = galleria?.scatti.find((x) => x.base === galleria.copertina) ?? null
-  /* Vince quella caricata dal pannello: e' la piu' recente e l'ha messa
-     qualcuno apposta. */
-  const copertina = caricata ?? copertinaFile
 
-  /* Una serata senza pagina non e' un link. Stessa veste, stesso contenuto,
-     ma non finge di portare da qualche parte. */
   const Contenitore = serata.slug ? Link : 'div'
   const propsLink = serata.slug ? { to: `/eventi/${serata.slug}` } : {}
+  const meta = [formatDate(serata.quando, lang), serata.citta].filter(Boolean).join(' · ')
 
   return (
-    <Contenitore className={s.scheda} {...propsLink}>
-      {/* Niente riquadro vuoto quando la foto non c'e': o la scheda ha una
-          copertina, o non ha proprio quello spazio. */}
-      {copertina && (
-        <div className={s.copertina}>
-          {caricata ? (
-            <img
-              className={s.copertinaImg}
-              src={caricata.dataUrl}
-              alt={caricata.alt || ''}
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <Foto slug={serata.slug} scatto={copertinaFile} classe={s.copertinaImg} />
-          )}
-        </div>
-      )}
-
-      <div className={s.corpo}>
-        {serata.etichette.length > 0 && (
-          <ul className={s.etichette}>
-            {serata.etichette.map((x) => (
-              <li className={s.etichetta} key={x}>
-                {x}
-              </li>
-            ))}
-          </ul>
+    <Contenitore className={`${s.scheda} ${serata.slug ? s.schedaLink : ''}`.trim()} {...propsLink}>
+      <div className={s.copertina}>
+        {caricata ? (
+          <img
+            className={s.copertinaImg}
+            src={caricata.dataUrl}
+            alt={caricata.alt || ''}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : copertinaFile ? (
+          <Foto
+            slug={serata.slug}
+            scatto={copertinaFile}
+            classe={s.copertinaImg}
+            sizes="(min-width: 60rem) 24rem, 7rem"
+          />
+        ) : (
+          /* Niente foto: il nome della citta' tiene il posto. */
+          <div className={s.senzaFoto}>
+            <span className={s.senzaFotoCitta}>{serata.citta || serata.titolo}</span>
+            <span className={s.senzaFotoTesto}>{t('home.fotoInArrivo')}</span>
+          </div>
         )}
-        <h3 className={s.nome}>{serata.titolo}</h3>
-        <p className={s.riga}>
-          {/* Il conteggio delle foto compare solo quando ce ne sono: un
-              "0 foto" sarebbe una promessa mancata scritta a schermo. Senza
-              foto si scrive dove si era, e in mancanza di quello la data. */}
-          {galleria
-            ? t(galleria.scatti.length === 1 ? 'galleria.unaFoto' : 'galleria.tanteFoto', {
-                n: galleria.scatti.length,
-              })
-            : serata.indirizzo || formatMeetupDate(serata.quando, lang) || ''}
-        </p>
-        {serata.slug && <span className={s.vai}>{t('evento.guarda')}</span>}
       </div>
+
+      <div className={s.testo}>
+        {meta && <p className={s.meta}>{meta}</p>}
+        <h3 className={s.nome}>{serata.titolo}</h3>
+        {serata.luogo && <p className={s.luogo}>{serata.luogo}</p>}
+      </div>
+
+      {serata.slug && <Icona nome="freccia-dx" size={20} className={s.freccia} />}
     </Contenitore>
   )
 }

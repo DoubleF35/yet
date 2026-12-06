@@ -47,6 +47,9 @@ export default {
     ilTuoProfilo: 'Your profile',
     esci: 'Sign out',
     vaiAlContenuto: 'Skip to content',
+    entra: 'Join YET',
+    pannello: 'Admin panel',
+    accediGoogle: 'Sign in with Google',
   },
 
   /* --- footer ----------------------------------------------------------- */
@@ -60,6 +63,20 @@ export default {
     cookie: 'Cookies',
     brandIdentity: 'Brand identity',
     nuovaScheda: ' (opens in a new tab)',
+    canali: 'Channels',
+    email: 'Email',
+    descrizione: 'The club for young people who build things. Ages 16 to 23, events all over Italy.',
+    copyright: '© {anno} YET · Young Entrepreneurs Together',
+    nati: 'Born in Turin, events all over Italy',
+  },
+
+  /* --- cookie notice ---------------------------------------------------- */
+  cookieBanner: {
+    etichetta: 'Cookie notice',
+    testo:
+      'We only use the technical cookies the site needs, such as signing in. No ads, no profiling.',
+    ok: 'Got it',
+    informativa: 'Cookie policy',
   },
 
   /* --- the club, in words ----------------------------------------------- */
@@ -92,6 +109,40 @@ export default {
 
   /* --- home ------------------------------------------------------------- */
   home: {
+    titolo: 'The club for young people who build things.',
+    lead:
+      'Ages 16 to 23, from all over Italy. Bring what you are building, or just the urge to build something: attitude matters, not a project that is already up and running.',
+    altri: 'and {n} more people',
+    didascalia: '{titolo} · {citta}, {data} · photo by {chi}',
+    didascaliaSenzaFotografo: '{titolo} · {citta}, {data}',
+    numeriTitolo: 'YET in numbers',
+    numeroPersone: 'people in the community',
+    numeroPersona: 'person in the community',
+    numeroCitta: 'cities, the next one could be yours',
+    quotaValore: '€0',
+    numeroQuota: 'membership fee: just a few questions',
+    numeroCittaBreve: 'cities so far',
+    numeroQuotaBreve: 'membership fee',
+    serateTesto: 'Every evening has its own page, with the photos.',
+    fotoInArrivo: 'photos coming soon',
+    prossimoAnnuncio: 'We announce the next meetup here and on Instagram.',
+    prossimoOrganizza: 'Want to organise one in your city?',
+    scrivici: 'Write to us.',
+    seguiInstagram: 'Follow us on Instagram',
+    prossimoEtichetta: 'Next meetup',
+    iscriviti: 'Sign up',
+    dettagli: 'Details',
+    personeTesto: 'Students, self-taught builders, first-time founders.',
+    personeScorri: 'Swipe to see more',
+    comeTitolo: 'How to join',
+    passo1Titolo: 'Sign in with Google',
+    passo1Testo: 'No new passwords: all you need is a Google account.',
+    passo2Titolo: 'Introduce yourself',
+    passo2Testo:
+      'A photo with you in it, a couple of lines about you and a few questions about where you are. Three minutes.',
+    passo3Titolo: 'We get in touch',
+    passo3Testo: 'On WhatsApp or by email. Once we confirm you, you show up in the members page.',
+    leggi: 'Read the news',
     contatorePersona: 'person is building with us',
     contatorePersone: 'people are building with us',
     notizie: 'News',
@@ -215,6 +266,7 @@ export default {
       'Students, self-taught builders, first-time founders. Scroll to meet a few, or open the showcase to see everyone.',
     tutti: 'See all {n} profiles',
     tuttiFila: 'profiles in the showcase',
+    apriVetrina: 'Open the showcase',
     precedente: 'Scroll back',
     successiva: 'Scroll forward',
     regione: 'Some of the people in YET',

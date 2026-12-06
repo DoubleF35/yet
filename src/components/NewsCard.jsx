@@ -108,7 +108,8 @@ export function NewsCard({ item, featured, media }) {
   const link = allegati.filter((a) => a.type !== 'image' && a.src)
 
   return (
-    <article className={`${s.card} ${featured ? s.featured : ''}`.trim()}>
+    /* L'id e' l'ancora delle righe della home: /eventi#notizia-<id>. */
+    <article id={`notizia-${item.id}`} className={`${s.card} ${featured ? s.featured : ''}`.trim()}>
       {featured && <p className={s.badge}>{t('stati.inEvidenza')}</p>}
 
       {/* h2: l'h1 della pagina è il logo. */}

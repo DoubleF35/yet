@@ -1,327 +1,207 @@
-/* =========================================================================
-   La fila di persone sulla home.
+/* "Le persone di YET". Sul telefono una fila che scorre col dito, con le
+   schede da 248px e i puntini sotto; dal computer in su quattro schede in
+   griglia, come nella tavola. */
 
-   Scorre in orizzontale, e di proposito l'ULTIMA TESSERA SPORGE dal bordo
-   dello schermo: e' il solo segnale onesto che ce n'e' dell'altro. Una fila
-   che finisce esatta sul margine sembra finita, e nessuno prova a trascinarla.
-   Per questo la pista esce dal contenitore e arriva fino al bordo.
-   ========================================================================= */
-
-.wrap {
-  padding-block: var(--space-11) var(--space-10);
+.sezione {
+  padding-block-start: var(--section-gap);
 }
 
-/* ---- intestazione ------------------------------------------------------ */
-
-.testa {
+.testata {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-6);
-  flex-wrap: wrap;
-  margin-block-end: var(--space-7);
-}
-
-.testaTesto {
-  max-inline-size: 38rem;
-}
-
-.occhiello {
-  margin: 0 0 var(--space-3) 0;
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  gap: var(--space-5);
+  margin-block-end: var(--space-5);
 }
 
 .titolo {
-  margin: 0 0 var(--space-3) 0;
-  font-size: var(--step-4);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-display);
-  line-height: var(--lh-heading);
+  composes: ui-titolo-sezione from global;
 }
 
-.sottotitolo {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step-0);
-  line-height: var(--lh-base);
+.lead {
+  margin-block-start: 6px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-/* ---- frecce ------------------------------------------------------------ */
-
-.comandi {
-  display: flex;
-  gap: var(--space-2);
-  flex: 0 0 auto;
+.soloLargo {
+  display: none;
 }
 
-/* Le frecce ci sono su tutte le misure. Sul telefono si trascina anche col
-   dito, ma averle non toglie niente e dice che la fila continua. */
-
-.freccia {
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--step-0);
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: var(--shadow-1);
-  transition: background-color var(--transition), border-color var(--transition),
-    opacity var(--transition);
+.tutteSopra {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  display: none;
 }
 
-.freccia:hover:not(:disabled) {
-  border-color: var(--ink);
-}
+/* --- la fila ------------------------------------------------------------- */
 
-.freccia:disabled {
-  /* Spenta e non nascosta: una freccia che sparisce sposta l'altra, e il
-     bersaglio si muove sotto il dito mentre lo stai usando. */
-  opacity: 0.34;
-  cursor: default;
-}
-
-.freccia:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* ---- la pista ---------------------------------------------------------- */
-
+/* La fila esce dai margini della pagina fino al bordo dello schermo, cosi'
+   la scheda dopo si vede tagliata e si capisce che c'e' altro. Il padding
+   rimette la prima scheda allineata al titolo. */
 .pista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
-  gap: var(--space-4);
-
+  gap: var(--space-3);
+  margin: -4px calc(-1 * var(--container-pad));
+  padding: 4px var(--container-pad);
   overflow-x: auto;
-  /* NIENTE scroll-snap, e non e' una dimenticanza: lo scatto e lo scorrimento
-     continuo non possono convivere. Lo scorrimento automatico sposta la fila
-     di mezzo pixel per fotogramma; il browser riporta ogni volta la posizione
-     sul punto di aggancio piu' vicino, finche' l'accumulo non supera la meta'
-     e allora salta una tessera intera. Misurato: con `proximity` la fila non
-     scorreva, faceva un salto da 280px ogni dodici secondi.
-     Il prezzo e' che trascinando col dito ci si ferma dove si vuole invece che
-     sul bordo di una tessera, ed e' il prezzo giusto: una fila che si muove
-     da sola deve potersi fermare ovunque, altrimenti il movimento e' finto. */
-  /* Il margine laterale e' PADDING della pista e non del contenitore: cosi' la
-     prima tessera si allinea al testo sopra, ma lo scorrimento arriva fino al
-     bordo dello schermo e l'ultima puo' sporgere. */
-  padding-inline: var(--container-pad);
-  /* Lo spazio per l'ombra delle tessere, che senza verrebbe tagliata. */
-  padding-block: var(--space-3);
-
-  /* La barra di scorrimento non si nasconde: e' il secondo segnale che la fila
-     continua, e toglierla per estetica lascia senza indizi chi usa un mouse
-     senza rotella orizzontale. */
-  scrollbar-width: thin;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--container-pad);
+  scrollbar-width: none;
+  list-style: none;
 }
 
-@media (min-width: 70rem) {
-  .pista {
-    /* Su schermi larghi il contenuto e' centrato in 1120px: senza questo la
-       prima tessera partirebbe dal bordo della finestra invece che dal filo
-       del titolo. */
-    padding-inline: max(var(--container-pad), calc((100vw - var(--maxw)) / 2));
-  }
+.pista::-webkit-scrollbar {
+  display: none;
 }
 
 .voce {
-  flex: 0 0 auto;
-  inline-size: 15rem;
+  flex: none;
+  inline-size: 248px;
+  scroll-snap-align: start;
 }
 
-@media (min-width: 48rem) {
-  .voce {
-    inline-size: 16.5rem;
-  }
-}
-
-/* ---- la tessera -------------------------------------------------------- */
-
-.tessera {
+.scheda {
   display: flex;
   flex-direction: column;
-  block-size: 100%;
-  border: var(--border-soft);
+  gap: 14px;
   border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  box-shadow: var(--shadow-2);
-  overflow: hidden;
+  color: var(--ink);
   text-decoration: none;
-  color: inherit;
-  transition: transform var(--transition), border-color var(--transition),
-    box-shadow var(--transition);
 }
 
-.tessera:hover {
-  transform: translateY(-2px);
-  border-color: var(--line);
-  box-shadow: var(--shadow-3);
+.scheda:hover {
+  color: var(--ink);
 }
 
-.tessera:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.scheda:hover .nome {
+  color: var(--coral-ink);
 }
 
-/* La foto e' quadrata e a piena larghezza: e' una faccia, non un bollino
-   accanto a un nome. --avatar-size lo consuma Avatar in modalita' fill. */
 .foto {
   display: block;
-  inline-size: 100%;
-  aspect-ratio: 1 / 1;
-  background-color: var(--surface-sunken);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
 }
 
-.corpo {
+.testo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  flex-grow: 1;
+  align-items: flex-start;
+  gap: var(--space-1);
 }
 
 .nome {
-  font-size: var(--step-1);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.37;
   letter-spacing: var(--ls-heading);
-  line-height: var(--lh-heading);
+  transition: color var(--transition-fast);
 }
 
 .dove {
-  color: var(--muted);
-  font-size: var(--step--1);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-.badge {
-  align-self: flex-start;
-  border-radius: var(--radius-pill);
-  background-color: var(--coral-soft);
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  padding: var(--space-1) var(--space-3);
-  line-height: 1.35;
+.ruolo {
+  composes: ui-etichetta from global;
+  margin-block: 2px;
 }
 
-/* Tre righe e poi taglia. Le biografie sono scritte dalle persone e vanno da
-   sei parole a sei righe: senza un limite, una tessera sarebbe alta il triplo
-   delle altre e la fila diventerebbe un dente di sega. */
+/* Due righe al massimo: la scheda e' un assaggio, la bio intera sta nel
+   profilo. */
 .bio {
-  color: var(--muted);
-  font-size: var(--step--1);
-  line-height: var(--lh-base);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
   overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-/* ---- l'ultima casella, il passaggio alla vetrina ----------------------- */
+/* --- i puntini ----------------------------------------------------------- */
 
-.voceTutti {
-  inline-size: 11rem;
-}
-
-.tutti {
+.puntini {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  block-size: 100%;
-  min-block-size: 14rem;
-
-  border: 2px dashed var(--line);
-  border-radius: var(--radius-lg);
-  background-color: transparent;
-  color: var(--ink);
-  text-align: center;
-  text-decoration: none;
-  padding: var(--space-5);
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.tutti:hover {
-  background-color: var(--surface);
-  border-color: var(--ink);
-}
-
-.tutti:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.tuttiNumero {
-  font-size: var(--step-4);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-display);
-  line-height: 1;
-  color: var(--coral-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.tuttiTesto {
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  color: var(--muted);
-}
-
-/* ---- il link sotto ----------------------------------------------------- */
-
-/* Ripetuto sotto la fila, e non e' una svista: chi non scorre fino in fondo
-   non vede mai l'ultima casella, e chi naviga da tastiera non deve
-   attraversare quattordici tessere per trovare l'unico link che conta. */
-.tuttiSotto {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
+  gap: 6px;
   margin-block-start: var(--space-5);
-  padding-inline: var(--space-6);
-  border: var(--border);
-  border-radius: var(--radius);
-  color: var(--ink);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color var(--transition), border-color var(--transition);
 }
 
-.tuttiSotto:hover {
-  background-color: var(--surface);
-  border-color: var(--ink);
+.puntino {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 3px;
+  background-color: var(--line-strong);
+  transition:
+    inline-size var(--transition),
+    background-color var(--transition);
 }
 
-.tuttiSotto:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+.puntinoAcceso {
+  inline-size: 18px;
+  background-color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tessera:hover {
-    transform: none;
+  .puntino {
+    transition: none;
+  }
+}
+
+.tutteSotto {
+  composes: ui-bottone ui-secondario ui-piccolo ui-pieno from global;
+  margin-block-start: var(--space-5);
+}
+
+/* --- dal computer in su: quattro schede in griglia ------------------------ */
+
+@media (min-width: 60rem) {
+  .testata {
+    margin-block-end: var(--space-6);
+  }
+
+  .lead {
+    margin-block-start: var(--space-2);
+    font-size: var(--text-body-m);
+    font-weight: var(--weight-regular);
+    line-height: 1.53;
+  }
+
+  .soloLargo {
+    display: inline;
+  }
+
+  .soloStretto {
+    display: none;
+  }
+
+  .tutteSopra {
+    display: inline-flex;
   }
 
   .pista {
-    scroll-behavior: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .voce {
+    inline-size: auto;
+  }
+
+  .puntini,
+  .tutteSotto {
+    display: none;
   }
 }

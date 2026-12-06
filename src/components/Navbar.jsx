@@ -2,94 +2,78 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 
 import Avatar from './Avatar.jsx'
+import Icona from './Icona.jsx'
 import LangSwitch from './LangSwitch.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { useI18n } from '../lib/i18n.jsx'
-import { LOGO, LOGO_SU_FOTO } from '../lib/marchio.js'
+import { LOGO } from '../lib/marchio.js'
 
 import s from './Navbar.module.css'
 
-/* Le voci portano la CHIAVE e non l'etichetta: l'etichetta la risolve t() al
-   momento del render, così cambiando lingua la barra si riscrive da sola.
-   Con le etichette qui dentro resterebbero congelate a quelle italiane. */
+/* Le quattro pagine della barra, come in Figma. La home e' il logo, la
+   candidatura e' il bottone coral, Brand e le informative stanno nel fondo
+   pagina: in alto resta solo quello che si cerca davvero.
+
+   Le voci portano la CHIAVE e non l'etichetta: la risolve t() al momento del
+   render, cosi' cambiando lingua la barra si riscrive da sola. */
 const LINKS = [
-  { to: '/home', chiave: 'nav.home' },
   { to: '/vetrina', chiave: 'nav.vetrina' },
   { to: '/eventi', chiave: 'nav.eventi' },
-  { to: '/join', chiave: 'nav.join' },
-  { to: '/contatti', chiave: 'nav.contatti' },
-  { to: '/brand', chiave: 'nav.brand' },
   { to: '/partner', chiave: 'nav.sponsor' },
+  { to: '/contatti', chiave: 'nav.contatti' },
 ]
 
+/* La soglia fra barra intera e panino. La stessa della media query in fondo
+   a Navbar.module.css: se cambia una, cambia l'altra. */
+const DESKTOP = '(min-width: 60rem)'
+
 export default function Navbar() {
-  const { user, profile, loading, isAdmin, signIn, signOutUser } = useAuth()
+  const { user, profile, profileLoading, loading, isAdmin, signIn, signOutUser } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { t } = useI18n()
 
-  /* La barra è trasparente sopra la foto d'apertura e diventa piena appena si
-     scorre. Senza, un rettangolo nero taglia in due l'immagine proprio nel
-     punto in cui dovrebbe fare impatto.
-     Solo sulla home, però: le altre pagine non hanno una foto sotto, e lì una
-     barra trasparente lascerebbe il logo sospeso nel vuoto. */
-  const sopraLaFoto = pathname === '/home'
-  const [scrolled, setScrolled] = useState(!sopraLaFoto)
-
-  useEffect(() => {
-    if (!sopraLaFoto) {
-      setScrolled(true)
-      return undefined
-    }
-
-    /* La soglia è una frazione dello schermo e non un numero fisso: su un
-       telefono in verticale 80px sono un decimo dell'apertura, su un monitor
-       largo sono niente. */
-    const soglia = () => window.innerHeight * 0.12
-
-    const onScroll = () => setScrolled(window.scrollY > soglia())
-    onScroll()
-
-    /* passive: true. Senza, il browser deve aspettare che il gestore finisca
-       prima di sapere se lo scroll è stato annullato, e lo scorrimento perde
-       fluidità proprio sui dispositivi più lenti. */
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [sopraLaFoto])
-
-  const [menuOpen, setMenuOpen] = useState(false) // il panino, sotto i 768px
+  const [menuOpen, setMenuOpen] = useState(false) // il panino, sul telefono
   const [userOpen, setUserOpen] = useState(false) // il menu dell'utente
   const [signingIn, setSigningIn] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   const menuId = useId()
   const userMenuId = useId()
 
   const userButtonRef = useRef(null)
   const userMenuRef = useRef(null)
-  const navRef = useRef(null)
+  const headerRef = useRef(null)
 
-  /* Sopra la fotografia serve il logo chiaro, sul foglio quello scuro. Non e'
-     un dettaglio estetico: con il tema chiaro il logo scuro sopra l'apertura
-     scompariva del tutto. */
-  const logo = scrolled ? LOGO : LOGO_SU_FOTO
   const displayName =
     profile?.displayName || user?.displayName || user?.email || t('nav.ilTuoProfilo')
 
-  /* Cambio pagina: chiudiamo tutto. Senza, si clicca un link dal panino e il
+  /* Il bottone coral serve a chi non e' ancora dentro: chi non ha fatto
+     l'accesso e chi l'ha fatto ma non ha ancora mandato la candidatura. Per
+     un membro sarebbe un invito a fare una cosa gia' fatta. Mentre il profilo
+     arriva resta dov'e', per non far saltare la barra. */
+  const mostraEntra = !user || profileLoading || !profile
+
+  /* Il filo sotto la barra compare appena la pagina scorre: in cima la barra
+     e il foglio sono la stessa cosa, sotto serve un bordo che li separi. */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    /* passive: il browser non aspetta il gestore per scorrere. */
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  /* Cambio pagina: si chiude tutto. Senza, si tocca un link dal panino e il
      pannello resta aperto sopra la pagina nuova. */
   useEffect(() => {
     setMenuOpen(false)
     setUserOpen(false)
   }, [pathname])
 
-  /* Il pannello mobile copre lo schermo: lasciare il body scrollabile sotto è
-     il difetto classico (si scorre la pagina dietro il menu). Il ripristino
-     nel cleanup è la metà che tutti dimenticano, e che lascia il sito bloccato
-     se il componente si smonta con il menu aperto. */
+  /* Il pannello copre lo schermo: la pagina sotto non deve scorrere. Il
+     ripristino nel cleanup e' la meta' che si dimentica, e che lascia il sito
+     bloccato se il componente si smonta col menu aperto. */
   useEffect(() => {
     if (!menuOpen) return undefined
     const previous = document.body.style.overflow
@@ -99,20 +83,16 @@ export default function Navbar() {
     }
   }, [menuOpen])
 
-  /* Il pannello esiste solo sotto i 768px, e oltre il CSS lo nasconde. Lo
-     STATO però resterebbe aperto, e con lui il blocco dello scroll qui sopra:
-     bastava aprire il menu e girare il telefono in orizzontale per ritrovarsi
-     la pagina ferma, senza niente da chiudere. La soglia è la stessa della
-     media query in fondo al modulo: se cambia una, cambia l'altra. */
+  /* Il pannello esiste solo sotto la soglia. Girando il telefono in
+     orizzontale lo STATO resterebbe aperto, con il blocco dello scroll, e
+     senza niente da chiudere. */
   useEffect(() => {
     if (!menuOpen) return undefined
-
-    const desktop = window.matchMedia('(min-width: 768px)')
+    const desktop = window.matchMedia(DESKTOP)
     if (desktop.matches) {
       setMenuOpen(false)
       return undefined
     }
-
     const onChange = (event) => {
       if (event.matches) setMenuOpen(false)
     }
@@ -120,12 +100,10 @@ export default function Navbar() {
     return () => desktop.removeEventListener('change', onChange)
   }, [menuOpen])
 
-  /* Esc chiude il pannello che è aperto e restituisce il focus a chi l'ha
-     aperto: senza il ritorno del focus, chi naviga da tastiera riparte
-     dall'inizio del documento. */
+  /* Esc chiude quello che e' aperto e restituisce il focus a chi l'ha
+     aperto: senza, chi usa la tastiera ripartirebbe dall'inizio. */
   useEffect(() => {
     if (!menuOpen && !userOpen) return undefined
-
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return
       if (userOpen) {
@@ -135,35 +113,33 @@ export default function Navbar() {
         setMenuOpen(false)
       }
     }
-
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [menuOpen, userOpen])
 
-  /* Click fuori. `pointerdown` e non `click`: intercetta il gesto prima che
-     React abbia rilanciato il suo evento sintetico, così il menu non si
-     riapre da solo quando si clicca di nuovo sul bottone che l'ha aperto. */
+  /* Click fuori. `pointerdown` e non `click`: arriva prima dell'evento di
+     React, cosi' il menu non si riapre da solo quando si clicca di nuovo sul
+     bottone che l'ha aperto. */
   useEffect(() => {
     if (!userOpen && !menuOpen) return undefined
-
     const onPointerDown = (event) => {
-      if (userOpen && !userMenuRef.current?.contains(event.target) && !userButtonRef.current?.contains(event.target)) {
+      if (
+        userOpen &&
+        !userMenuRef.current?.contains(event.target) &&
+        !userButtonRef.current?.contains(event.target)
+      ) {
         setUserOpen(false)
       }
-      if (menuOpen && !navRef.current?.contains(event.target)) {
+      if (menuOpen && !headerRef.current?.contains(event.target)) {
         setMenuOpen(false)
       }
     }
-
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [userOpen, menuOpen])
 
-  /* I due pannelli si escludono a vicenda, e non è una finezza: si aprivano
-     insieme (il click sull'avatar è "dentro" la barra, quindi non contava come
-     click fuori dal panino) e il pannello del panino, che sta su un piano più
-     alto, copriva il menu utente lasciando solo la pagina a vedersi in mezzo.
-     Su telefono sembrava che le sezioni si sovrapponessero. */
+  /* I due pannelli si escludono a vicenda: aperti insieme, quello del
+     panino copriva il menu dell'utente. */
   const toggleMenu = useCallback(() => {
     setUserOpen(false)
     setMenuOpen((open) => !open)
@@ -177,46 +153,35 @@ export default function Navbar() {
   const handleSignIn = useCallback(async () => {
     setSigningIn(true)
     try {
-      /* Se l'accesso non riesce si porta l'utente su /join, che l'errore lo
-         mostra e ha lo spazio per spiegarlo. Prima non lo faceva nessuno: chi
-         premeva "Accedi" dalla barra e incappava in un popup bloccato o nel
-         browser interno di un'app vedeva il bottone tornare come prima e
-         NIENTE ALTRO. Da fuori si presenta come "l'accesso non funziona", che
-         e' il modo piu' rapido di trasformare un messaggio mancante in una
-         segnalazione. */
+      /* Se l'accesso non riesce si va su /join, che l'errore lo spiega.
+         Chiudere la finestra di Google invece e' una decisione, non un
+         guasto: chi ha appena annullato resta dov'e'. */
       const { ok, code } = await signIn()
-
-      /* Chiudere la finestra di Google e' una decisione, non un guasto: chi ha
-         appena annullato non va portato altrove. Per tutto il resto la
-         spiegazione serve, e sta su /join. */
       const annullato =
         code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request'
       if (!ok && !annullato) navigate('/join')
     } finally {
-      // Anche in caso di errore il bottone deve tornare cliccabile.
       setSigningIn(false)
     }
   }, [signIn, navigate])
 
   const handleSignOut = useCallback(async () => {
     setUserOpen(false)
+    setMenuOpen(false)
     await signOutUser()
   }, [signOutUser])
 
   const linkClass = ({ isActive }) => `${s.link} ${isActive ? s.linkActive : ''}`.trim()
+  const panelLinkClass = ({ isActive }) =>
+    `${s.panelLink} ${isActive ? s.panelLinkActive : ''}`.trim()
 
   return (
-    <header
-      className={`${s.header} ${scrolled ? s.headerSolid : s.headerClear}`}
-      ref={navRef}
-    >
+    <header className={`${s.header} ${scrolled ? s.scrolled : ''}`.trim()} ref={headerRef}>
       <nav className={s.bar} aria-label={t('nav.principale')}>
-        {/* --- logo ------------------------------------------------------ */}
         <Link to="/home" className={s.brand} aria-label={t('nav.vaiAllaHome')}>
-          <img className={s.logo} src={logo} alt="YET" width="486" height="291" />
+          <img className={s.logo} src={LOGO} alt="YET" width="486" height="291" />
         </Link>
 
-        {/* --- link, versione desktop ------------------------------------ */}
         <ul className={s.links}>
           {LINKS.map((link) => (
             <li key={link.to}>
@@ -225,31 +190,19 @@ export default function Navbar() {
               </NavLink>
             </li>
           ))}
-          {isAdmin && (
-            <li>
-              <NavLink to="/admin" className={({ isActive }) => `${s.link} ${s.admin} ${isActive ? s.linkActive : ''}`.trim()}>
-                {t('nav.admin')}
-              </NavLink>
-            </li>
-          )}
         </ul>
 
-        {/* --- zona destra ------------------------------------------------ */}
         <div className={s.right}>
-          {/* Il selettore sta qui solo da 768px in su. Sotto, nella barra ci
-              sono già l'avatar e il panino: due bersagli in più a fianco li
-              schiacciano tutti, e su un telefono da 320px il logo perde
-              spazio. La versione mobile è in fondo al pannello. */}
-          <span className={s.langBar}>
+          <span className={s.soloDesktop}>
             <LangSwitch compatta />
           </span>
 
           {loading ? (
-            /* Segnaposto della stessa dimensione dell'avatar: senza, la barra
-               si allarga di colpo quando Firebase risponde. */
-            <span className={s.authPlaceholder} aria-hidden="true" />
+            /* Un segnaposto della stessa misura: senza, la barra si
+               allarga di colpo quando Firebase risponde. */
+            <span className={`${s.authPlaceholder} ${s.soloDesktop}`} aria-hidden="true" />
           ) : user ? (
-            <div className={s.user}>
+            <div className={`${s.user} ${s.soloDesktop}`}>
               <button
                 type="button"
                 ref={userButtonRef}
@@ -261,6 +214,7 @@ export default function Navbar() {
                 aria-label={t('nav.menuUtente', { nome: displayName })}
               >
                 <Avatar src={profile?.photoURL || user.photoURL} name={displayName} size={36} />
+                <Icona nome="giu" size={16} />
               </button>
 
               {userOpen && (
@@ -268,27 +222,52 @@ export default function Navbar() {
                   <p className={s.userName} role="presentation">
                     {displayName}
                   </p>
-                  <Link to="/join" className={s.userItem} role="menuitem" onClick={() => setUserOpen(false)}>
+                  <Link
+                    to="/join"
+                    className={s.userItem}
+                    role="menuitem"
+                    onClick={() => setUserOpen(false)}
+                  >
                     {t('nav.ilTuoProfilo')}
                   </Link>
                   {isAdmin && (
-                    <Link to="/admin" className={`${s.userItem} ${s.userItemAdmin}`} role="menuitem" onClick={() => setUserOpen(false)}>
-                      {t('nav.admin')}
+                    <Link
+                      to="/admin"
+                      className={s.userItem}
+                      role="menuitem"
+                      onClick={() => setUserOpen(false)}
+                    >
+                      {t('nav.pannello')}
                     </Link>
                   )}
-                  <button type="button" className={s.userItem} role="menuitem" onClick={handleSignOut}>
+                  <button
+                    type="button"
+                    className={s.userItem}
+                    role="menuitem"
+                    onClick={handleSignOut}
+                  >
                     {t('nav.esci')}
                   </button>
                 </div>
               )}
             </div>
           ) : (
-            <button type="button" className={s.signIn} onClick={handleSignIn} disabled={signingIn}>
+            <button
+              type="button"
+              className={`${s.signIn} ${s.soloDesktop}`}
+              onClick={handleSignIn}
+              disabled={signingIn}
+            >
               {signingIn ? t('nav.attendi') : t('nav.accedi')}
             </button>
           )}
 
-          {/* --- panino, versione mobile --------------------------------- */}
+          {mostraEntra && (
+            <Link to="/join" className={s.entra}>
+              {t('nav.entra')}
+            </Link>
+          )}
+
           <button
             type="button"
             className={s.burger}
@@ -297,46 +276,74 @@ export default function Navbar() {
             aria-controls={menuId}
             aria-label={menuOpen ? t('nav.chiudiMenu') : t('nav.apriMenu')}
           >
-            <span className={`${s.burgerBar} ${menuOpen ? s.burgerBarTop : ''}`.trim()} />
-            <span className={`${s.burgerBar} ${menuOpen ? s.burgerBarMid : ''}`.trim()} />
-            <span className={`${s.burgerBar} ${menuOpen ? s.burgerBarBot : ''}`.trim()} />
+            <Icona nome={menuOpen ? 'chiudi' : 'menu'} size={24} />
           </button>
         </div>
       </nav>
 
-      {/* Il pannello resta fuori dal <nav> per non annidare due liste di
-          navigazione con lo stesso ruolo. Montato solo quando serve: così i
-          suoi link non sono raggiungibili col tab mentre è chiuso. */}
+      {/* Fuori dal <nav>, per non annidare due navigazioni con lo stesso
+          ruolo. Montato solo quando serve: chiuso, i suoi link non si
+          raggiungono col tab. */}
       {menuOpen && (
         <div className={s.panel} id={menuId}>
           <ul className={s.panelLinks}>
+            <li>
+              <NavLink to="/home" className={panelLinkClass}>
+                {t('nav.home')}
+              </NavLink>
+            </li>
             {LINKS.map((link) => (
               <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  className={({ isActive }) => `${s.panelLink} ${isActive ? s.panelLinkActive : ''}`.trim()}
-                  onClick={() => setMenuOpen(false)}
-                >
+                <NavLink to={link.to} className={panelLinkClass}>
                   {t(link.chiave)}
                 </NavLink>
               </li>
             ))}
-            {isAdmin && (
-              <li>
-                <NavLink
-                  to="/admin"
-                  className={({ isActive }) => `${s.panelLink} ${s.admin} ${isActive ? s.panelLinkActive : ''}`.trim()}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {t('nav.admin')}
-                </NavLink>
-              </li>
-            )}
           </ul>
 
-          {/* In fondo e non in cima: chi apre il panino cerca una pagina, non
-              la lingua. Con l'etichetta scritta, perché "IT / EN" da solo in
-              mezzo a un elenco di pagine non si capisce cosa sia. */}
+          <div className={s.panelAccount}>
+            {loading ? null : user ? (
+              <>
+                <div className={s.panelUser}>
+                  <Avatar src={profile?.photoURL || user.photoURL} name={displayName} size={40} />
+                  <span className={s.panelUserName}>{displayName}</span>
+                </div>
+                <ul className={s.panelUserLinks}>
+                  <li>
+                    <Link to="/join" className={s.panelUserLink}>
+                      {t('nav.ilTuoProfilo')}
+                    </Link>
+                  </li>
+                  {isAdmin && (
+                    <li>
+                      <Link to="/admin" className={s.panelUserLink}>
+                        {t('nav.pannello')}
+                      </Link>
+                    </li>
+                  )}
+                  <li>
+                    <button type="button" className={s.panelUserLink} onClick={handleSignOut}>
+                      {t('nav.esci')}
+                    </button>
+                  </li>
+                </ul>
+              </>
+            ) : (
+              <button
+                type="button"
+                className={s.panelSignIn}
+                onClick={handleSignIn}
+                disabled={signingIn}
+              >
+                <Icona nome="google" size={18} />
+                {signingIn ? t('nav.attendi') : t('nav.accediGoogle')}
+              </button>
+            )}
+          </div>
+
+          {/* In fondo e non in cima: chi apre il panino cerca una pagina,
+              non la lingua. Con l'etichetta scritta, perche' "IT EN" da solo
+              in mezzo a un elenco di pagine non si capisce cosa sia. */}
           <div className={s.panelLang}>
             <p className={s.panelLangLabel}>{t('lingua.etichetta')}</p>
             <LangSwitch />

@@ -1,0 +1,516 @@
+/* =========================================================================
+   YET, i pezzi comuni dell'interfaccia
+   -------------------------------------------------------------------------
+   Gli stessi componenti della pagina "Componenti" del file Figma: bottone,
+   etichetta, filtro, casella, campo, opzione, scheda. Stanno qui una volta
+   sola, come classi globali col prefisso `ui-`, e i moduli li riprendono con
+   `composes ... from global`:
+
+     .invia {
+       composes: ui-bottone ui-primario from global;
+     }
+
+   oppure, dove serve combinarli al volo, direttamente nel JSX:
+
+     <a className="ui-bottone ui-secondario ui-piccolo">…</a>
+
+   PERCHE' GLOBALI E NON UN MODULO. Prima erano un modulo, e i moduli li
+   prendevano con `composes: bottone from '../styles/ui.module.css'`. Vite
+   pero' copia il file intero dentro OGNI modulo che lo compone: dieci copie
+   delle stesse regole, e quella del modulo caricato per ultimo vinceva su
+   tutto. Una regola come `display: none` scritta nel modulo di un componente
+   veniva annullata dalla copia di `.bottone` arrivata dopo, e sul telefono
+   ricomparivano bottoni che dovevano stare nascosti. `from global` aggiunge
+   solo il nome della classe: il file esiste una volta, e main.jsx lo carica
+   prima di tutti i componenti, cosi' le loro regole vincono sempre.
+
+   PERCHE' IL PREFISSO. Nel globale non c'e' l'hash a separare i nomi: senza
+   `ui-`, una `.scheda` qui e una `.scheda` scritta un giorno in global.css
+   si pesterebbero i piedi.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   BOTTONE
+
+   Una forma sola, la pillola, in quattro tipi e due misure, come in Figma.
+   Il coral e' per l'azione principale della schermata, una sola: tutto il
+   resto e' scuro, contornato o testo.
+   ---------------------------------------------------------------------- */
+
+.ui-bottone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 52px;
+  padding-inline: var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.ui-bottone svg {
+  flex: none;
+  inline-size: 1.125em;
+  block-size: 1.125em;
+}
+
+.ui-bottone:disabled,
+.ui-bottone[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-piccolo {
+  min-block-size: 40px;
+  padding-inline: var(--space-4);
+  font-size: var(--text-ui-s);
+}
+
+/* La misura del bersaglio resta 44px anche quando il bottone si vede da 40:
+   e' la soglia sotto cui su un telefono si sbaglia tocco. */
+@media (pointer: coarse) {
+  .ui-piccolo {
+    min-block-size: 44px;
+  }
+}
+
+.ui-primario {
+  background-color: var(--coral-fill);
+  color: var(--on-coral);
+}
+
+/* `color` va ripetuto nell'hover: global.css colora di coral ogni link in
+   hover, e su un bottone coral il testo sparirebbe. */
+.ui-primario:hover:not(:disabled) {
+  background-color: var(--coral-fill-hover);
+  color: var(--on-coral);
+}
+
+.ui-scuro {
+  background-color: var(--ink);
+  color: var(--on-dark);
+}
+
+.ui-scuro:hover:not(:disabled) {
+  background-color: var(--dark-hover);
+  color: var(--on-dark);
+}
+
+.ui-secondario {
+  border-color: var(--line-strong);
+  background-color: transparent;
+  color: var(--ink);
+}
+
+.ui-secondario:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Il tipo testo: niente fondo e niente bordo, solo la parola e la freccia.
+   Il padding sparisce perche' sta allineato al testo intorno. */
+.ui-testo {
+  min-block-size: 44px;
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.ui-testo:hover:not(:disabled) {
+  color: var(--coral-ink);
+}
+
+.ui-testo.ui-piccolo {
+  min-block-size: 40px;
+}
+
+/* Sul fondo scuro: il secondario diventa un contorno chiaro. */
+.ui-su-scuro.ui-secondario {
+  border-color: var(--on-dark-line);
+  color: var(--on-dark);
+}
+
+.ui-su-scuro.ui-secondario:hover:not(:disabled) {
+  border-color: var(--on-dark);
+  color: var(--on-dark);
+}
+
+.ui-su-scuro.ui-testo {
+  color: var(--on-dark);
+}
+
+.ui-su-scuro:focus-visible {
+  outline: var(--focus-ring-invert);
+}
+
+/* A tutta larghezza, per le colonne strette e i telefoni. */
+.ui-pieno {
+  inline-size: 100%;
+}
+
+/* -------------------------------------------------------------------------
+   ETICHETTA
+
+   Lo stato di una candidatura, di una notizia, il ruolo di un membro. Un
+   punto e una parola su un fondo tenue: il colore aiuta, ma la parola c'e'
+   sempre, perche' il colore da solo non lo legge tutti.
+   ---------------------------------------------------------------------- */
+
+.ui-etichetta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 24px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--sunken);
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1.33;
+  white-space: nowrap;
+}
+
+.ui-etichetta::before {
+  content: '';
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.ui-senza-punto::before {
+  display: none;
+}
+
+.ui-tono-ok {
+  background-color: var(--ok-soft);
+  color: var(--ok);
+}
+
+.ui-tono-todo {
+  background-color: var(--todo-soft);
+  color: var(--todo);
+}
+
+.ui-tono-coral {
+  background-color: var(--coral-soft);
+  color: var(--coral-ink);
+}
+
+.ui-tono-spento {
+  background-color: var(--muted-soft);
+  color: var(--muted);
+}
+
+.ui-tono-u16 {
+  background-color: var(--u16-soft);
+  color: var(--u16);
+}
+
+/* -------------------------------------------------------------------------
+   FILTRO
+
+   Una pillola che e' insieme un filtro e un numero: "Da scrivere 12".
+   Lo stato acceso lo dice aria-pressed, non una classe.
+   ---------------------------------------------------------------------- */
+
+.ui-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+@media (pointer: coarse) {
+  .ui-filtro {
+    min-block-size: 44px;
+  }
+}
+
+.ui-filtro:hover {
+  border-color: var(--ink);
+}
+
+.ui-filtro[aria-pressed='true'],
+.ui-filtro[aria-current='true'],
+.ui-filtro-attivo {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--on-dark);
+}
+
+.ui-conta {
+  color: var(--ink-3);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-filtro[aria-pressed='true'] .ui-conta,
+.ui-filtro[aria-current='true'] .ui-conta,
+.ui-filtro-attivo .ui-conta {
+  color: var(--on-dark-2);
+}
+
+/* -------------------------------------------------------------------------
+   CAMPO
+
+   Etichetta sopra, campo, riga d'aiuto sotto. Il campo e' a 16px anche su
+   telefono: sotto quella misura iOS ingrandisce la pagina al tocco.
+   ---------------------------------------------------------------------- */
+
+.ui-campo {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ui-campo-etichetta {
+  color: var(--ink);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.ui-input {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 12px 14px;
+  border: var(--border-field);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-ui-m);
+  line-height: 1.4;
+  transition: border-color var(--transition-fast);
+}
+
+textarea.input {
+  min-block-size: 120px;
+  line-height: var(--lh-base);
+}
+
+.ui-input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.ui-input:hover:not(:disabled) {
+  border-color: var(--ink-2);
+}
+
+.ui-input:focus-visible {
+  border-color: var(--ink);
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.ui-input[aria-invalid='true'] {
+  border-color: var(--coral);
+}
+
+.ui-input:disabled {
+  background-color: var(--sunken);
+  color: var(--ink-2);
+}
+
+.ui-aiuto {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
+}
+
+.ui-errore {
+  color: var(--coral-ink);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
+}
+
+/* -------------------------------------------------------------------------
+   CASELLA
+
+   Un <input type="checkbox"> vero, ridisegnato: resta raggiungibile da
+   tastiera e lo legge uno screen reader senza aiuti.
+   ---------------------------------------------------------------------- */
+
+.ui-casella {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  border: 1.5px solid var(--line-field);
+  border-radius: 5px;
+  background-color: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.ui-casella::after {
+  content: '';
+  inline-size: 10px;
+  block-size: 6px;
+  border-inline-start: 2px solid var(--on-dark);
+  border-block-end: 2px solid var(--on-dark);
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+
+.ui-casella:checked {
+  border-color: var(--ink);
+  background-color: var(--ink);
+}
+
+.ui-casella:checked::after {
+  opacity: 1;
+}
+
+.ui-casella:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   OPZIONE
+
+   Le risposte a scelta della candidatura: pillole da toccare invece di un
+   menu a tendina, perche' le scelte sono poche e devono vedersi tutte.
+   ---------------------------------------------------------------------- */
+
+.ui-opzione {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-body-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.ui-opzione:hover {
+  border-color: var(--ink);
+}
+
+.ui-opzione[aria-pressed='true'],
+.ui-opzione[aria-checked='true'],
+.ui-opzione-scelta {
+  border-color: var(--coral);
+  background-color: var(--coral-soft);
+  color: var(--coral-ink);
+}
+
+/* -------------------------------------------------------------------------
+   SCHEDA E SEZIONE
+   ---------------------------------------------------------------------- */
+
+.ui-scheda {
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+/* Lo spazio fra due sezioni di una pagina: 64 sul telefono, 120 a 1440. */
+.ui-sezione {
+  padding-block-start: var(--section-gap);
+}
+
+/* Titolo di sezione a sinistra, azione a destra, allineati sulla base. */
+.ui-testata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-block-end: var(--space-6);
+}
+
+.ui-titolo-sezione {
+  font-size: var(--text-heading-l);
+  font-weight: var(--weight-bold);
+  line-height: 1.125;
+  letter-spacing: var(--ls-heading);
+}
+
+.ui-lead-sezione {
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+/* Il titolo di una pagina: Display/L, con la riga d'introduzione sotto. */
+.ui-titolo-pagina {
+  font-size: var(--text-display-l);
+  font-weight: var(--weight-black);
+  line-height: 1;
+  letter-spacing: var(--ls-display);
+}
+
+.ui-lead-pagina {
+  max-inline-size: 36rem;
+  margin-block-start: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+}
+
+/* L'occhiello: Label, 12px, sopra un gruppo di voci. */
+.ui-occhiello {
+  color: var(--ink-3);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1.33;
+}
+
+/* Un segnaposto dove manca una foto: il fondo incavato e una parola. */
+.ui-senza-foto {
+  display: grid;
+  place-content: center;
+  gap: var(--space-1);
+  background-color: var(--sunken);
+  color: var(--ink-2);
+  text-align: center;
+}

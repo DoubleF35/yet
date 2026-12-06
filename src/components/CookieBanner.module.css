@@ -1,0 +1,49 @@
+/* Il riquadro dei cookie: in basso a sinistra sul computer, a tutta
+   larghezza sul telefono. Una scheda bianca che galleggia, l'unica cosa del
+   sito con un'ombra vera, perche' e' l'unica che sta SOPRA la pagina. */
+
+.banner {
+  position: fixed;
+  inset-inline: calc(var(--space-4) + var(--safe-l)) calc(var(--space-4) + var(--safe-r));
+  inset-block-end: calc(var(--space-4) + var(--safe-b));
+  /* Sotto la barra: il pannello del panino, che sta nella barra, lo deve
+     coprire quando si apre. */
+  z-index: calc(var(--z-nav) - 1);
+  display: grid;
+  gap: 14px;
+  padding: var(--space-5) 20px 20px;
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.testo {
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+}
+
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ok {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
+}
+
+.info {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+}
+
+@media (min-width: 40rem) {
+  .banner {
+    inset-inline: calc(var(--space-5) + var(--safe-l)) auto;
+    inset-block-end: calc(var(--space-5) + var(--safe-b));
+    inline-size: 25rem;
+    padding: 19px 20px 18px;
+  }
+}

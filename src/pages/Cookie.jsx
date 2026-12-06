@@ -9,19 +9,21 @@ import s from './Legal.module.css'
 /**
  * Informativa cookie.
  *
- * Il punto di questa pagina è che qui NON c'è un banner, e va spiegato perché
- * invece di lasciar pensare che ce lo siamo dimenticato.
+ * Il punto di questa pagina è che qui NON si chiede un consenso, e va
+ * spiegato perché invece di lasciar pensare che ce lo siamo dimenticati.
  *
  * In breve: le linee guida del Garante (giugno 2021) impongono il consenso
  * preventivo solo per i cookie di profilazione e per gli strumenti di
  * tracciamento non necessari. Per quelli tecnici basta l'informativa. Qui non
  * esiste nulla della prima categoria: niente analytics, niente pubblicità,
- * niente widget di terzi, e i font sono serviti dal nostro dominio. Quindi
- * informativa sì, banner no.
+ * niente widget di terzi, e i font sono serviti dal nostro dominio. Il
+ * riquadro in basso (components/CookieBanner.jsx) quindi informa e basta: un
+ * "Va bene" e il link a questa pagina.
  *
  * ATTENZIONE PER IL FUTURO: se aggiungi Google Analytics, un pixel, una mappa
- * incorporata o un player YouTube, questo ragionamento cade e il banner con
- * consenso preventivo diventa obbligatorio.
+ * incorporata o un player YouTube, questo ragionamento cade e serve il banner
+ * con consenso preventivo (Rifiuta e Accetta, la versione "Con consenso" del
+ * file Figma).
  *
  * DUE VERSIONI INTERE, NON UN CATALOGO DI STRINGHE. Le altre pagine del sito
  * prendono il testo da src/i18n; queste due no, ed è una decisione:
@@ -63,15 +65,15 @@ function CookieIt() {
         <h1 className={s.title}>Cookie</h1>
         <p className={s.updated}>Ultimo aggiornamento: {legalUpdatedAt(lang)}</p>
         <p className={s.lead}>
-          Non ti abbiamo mostrato nessun banner. Non è una dimenticanza: non ci sono cookie per cui
-          chiederti il permesso. Qui c’è l’elenco completo di quello che questo sito salva sul tuo
-          dispositivo.
+          Il riquadro in basso ti avvisa e basta: non ti chiediamo un permesso, perché non ci sono
+          cookie per cui chiederlo. Qui c’è l’elenco completo di quello che questo sito salva sul
+          tuo dispositivo.
         </p>
       </header>
 
       <div className={s.body}>
         <section className={s.section}>
-          <h2 className={s.h2}>Perché non c’è il banner</h2>
+          <h2 className={s.h2}>Perché non ti chiediamo il consenso</h2>
           <p className={s.p}>
             Il consenso preventivo serve per i cookie di <strong>profilazione</strong> e per gli
             strumenti di tracciamento non necessari al funzionamento del sito. Per quelli{' '}
@@ -90,9 +92,9 @@ function CookieIt() {
             </li>
           </ul>
           <p className={s.p}>
-            Se non fai il login, questo sito salva sul tuo dispositivo solo le due preferenze
-            descritte qui sotto: la lingua che hai scelto e il promemoria dell’animazione
-            iniziale. Nient’altro.
+            Se non fai il login, questo sito salva sul tuo dispositivo solo i tre promemoria
+            descritti qui sotto: la lingua che hai scelto, l’animazione iniziale già vista e
+            l’avviso sui cookie già letto. Nient’altro.
           </p>
         </section>
 
@@ -142,6 +144,18 @@ function CookieIt() {
                 </tr>
                 <tr>
                   <th scope="row">
+                    <code className={s.code}>yet_cookie_ok</code>
+                  </th>
+                  <td>Questo sito</td>
+                  <td>
+                    Ricordare che hai già letto l’avviso sui cookie e premuto «Va bene», per non
+                    mostrartelo a ogni pagina. Contiene il valore <code className={s.code}>1</code>{' '}
+                    e nient’altro: non identifica nessuno.
+                  </td>
+                  <td>Finché non svuoti i dati del browser</td>
+                </tr>
+                <tr>
+                  <th scope="row">
                     <code className={s.code}>firebase:authUser:…</code>
                   </th>
                   <td>Google Firebase</td>
@@ -178,7 +192,7 @@ function CookieIt() {
             cancellare i dati dei siti web (di solito: Impostazioni → Privacy → Cancella dati di
             navigazione), scegliendo questo dominio. Puoi anche bloccare del tutto i cookie dalle
             impostazioni del browser: il sito continua a funzionare, ma non potrai fare il login e
-            rivedrai l’animazione di apertura a ogni visita.
+            rivedrai l’animazione di apertura e l’avviso sui cookie a ogni visita.
           </p>
           <p className={s.p}>
             Piccola curiosità utile: se vuoi <em>rivedere</em> l’animazione iniziale, ti basta
@@ -229,14 +243,15 @@ function CookieEn() {
         </p>
 
         <p className={s.lead}>
-          We did not show you a banner. That is not an oversight: there are no cookies we need your
-          permission for. Below is the complete list of what this site stores on your device.
+          The box at the bottom of the page only informs you: we do not ask for your permission,
+          because there are no cookies that need it. Below is the complete list of what this site
+          stores on your device.
         </p>
       </header>
 
       <div className={s.body}>
         <section className={s.section}>
-          <h2 className={s.h2}>Why there is no banner</h2>
+          <h2 className={s.h2}>Why we do not ask for consent</h2>
           <p className={s.p}>
             Prior consent is required for <strong>profiling</strong> cookies and for tracking tools
             that are not necessary to run the site. For <strong>technical</strong> ones, informing
@@ -254,8 +269,9 @@ function CookieEn() {
             </li>
           </ul>
           <p className={s.p}>
-            If you do not sign in, this site stores only the two preferences described below: the
-            language you chose and the reminder about the opening animation. Nothing else.
+            If you do not sign in, this site stores only the three reminders described below: the
+            language you chose, the opening animation you have already seen and the cookie notice
+            you have already read. Nothing else.
           </p>
         </section>
 
@@ -306,6 +322,18 @@ function CookieEn() {
                 </tr>
                 <tr>
                   <th scope="row">
+                    <code className={s.code}>yet_cookie_ok</code>
+                  </th>
+                  <td>This site</td>
+                  <td>
+                    Remembering that you have already read the cookie notice and pressed “Got it”,
+                    so we do not show it on every page. It contains the value{' '}
+                    <code className={s.code}>1</code> and nothing else: it identifies nobody.
+                  </td>
+                  <td>Until you clear your browser data</td>
+                </tr>
+                <tr>
+                  <th scope="row">
                     <code className={s.code}>firebase:authUser:…</code>
                   </th>
                   <td>Google Firebase</td>
@@ -341,8 +369,8 @@ function CookieEn() {
             To remove everything, site preferences included, use your browser’s function for
             clearing website data (usually: Settings → Privacy → Clear browsing data) and pick this
             domain. You can also block cookies entirely from your browser settings: the site keeps
-            working, but you will not be able to sign in and you will see the opening animation on
-            every visit.
+            working, but you will not be able to sign in and you will see the opening animation and
+            the cookie notice on every visit.
           </p>
           <p className={s.p}>
             One useful detail: if you want to <em>watch the opening animation again</em>, all you

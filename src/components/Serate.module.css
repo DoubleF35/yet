@@ -1,204 +1,266 @@
-/* =========================================================================
-   Le serate gia' fatte, sulla home.
+/* "Dove ci siamo visti". Sul telefono le serate sono righe con la foto
+   piccola a sinistra; dal tablet in su diventano tre schede con la foto
+   grande, e il riquadro del prossimo incontro sale sopra. */
 
-   Due schede affiancate da tablet in su, una sotto l'altra sul telefono. La
-   striscia degli ospiti chiude il blocco con una banda a tutta larghezza su
-   superficie: serve a staccarla dalle schede, perche' e' informazione di un
-   altro tipo (loro, non noi).
-   ========================================================================= */
-
-.wrap {
-  padding-block: var(--space-11) 0;
+.sezione {
+  padding-block-start: var(--section-gap);
 }
 
-/* ---- intestazione ------------------------------------------------------ */
-
-.testa {
+.testata {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-6);
-  flex-wrap: wrap;
-  margin-block-end: var(--space-8);
-}
-
-.testaTesto {
-  max-inline-size: 38rem;
-}
-
-.occhiello {
-  margin: 0 0 var(--space-3) 0;
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
+  gap: var(--space-5);
+  margin-block-end: var(--space-5);
 }
 
 .titolo {
-  margin: 0 0 var(--space-3) 0;
-  font-size: var(--step-4);
-  font-weight: var(--weight-black);
-  letter-spacing: var(--ls-display);
-  line-height: var(--lh-heading);
+  composes: ui-titolo-sezione from global;
 }
 
-.sottotitolo {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step-0);
-  line-height: var(--lh-base);
+.lead {
+  composes: ui-lead-sezione from global;
+  font-size: var(--text-body-s);
 }
 
-.tutte {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--space-6);
-  border: var(--border);
-  border-radius: var(--radius);
-  color: var(--ink);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-wide);
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--transition), border-color var(--transition);
-}
-
-.tutte:hover {
-  background-color: var(--surface);
-  border-color: var(--ink);
-}
-
-.tutte:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-/* ---- le schede --------------------------------------------------------- */
-
-.lista {
-  list-style: none;
-  margin: 0;
-  padding-inline: var(--container-pad);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: var(--space-5);
-}
-
-.voce {
-  min-inline-size: 0;
-}
-
-.scheda {
-  display: flex;
-  flex-direction: column;
-  block-size: 100%;
-  border: var(--border-soft);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  box-shadow: var(--shadow-2);
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  transition: transform var(--transition), border-color var(--transition),
-    box-shadow var(--transition);
-}
-
-/* L'ingrandimento al passaggio del mouse vale SOLO per le schede che sono
-   davvero un link: `a.scheda` e non `.scheda`. Una serata senza pagina di
-   resoconto usa la stessa veste ma e' un div, e una scheda che si solleva
-   sotto il dito promettendo un clic che non c'e' e' peggio che ferma. */
-a.scheda:hover {
-  transform: translateY(-2px);
-  border-color: var(--line);
-  box-shadow: var(--shadow-3);
-}
-
-.scheda:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.copertina {
-  /* Rapporto fisso: due schede affiancate devono avere le foto della stessa
-     altezza anche se gli scatti sono uno verticale e uno orizzontale. */
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background-color: var(--surface-sunken);
-}
-
-.copertinaImg {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  aspect-ratio: auto;
+.tutteSopra {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  display: none;
 }
 
 .corpo {
-  padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  flex-grow: 1;
+  gap: var(--space-5);
 }
 
-.etichette {
-  list-style: none;
+/* --- il prossimo incontro ------------------------------------------------ */
+
+.prossimo {
+  order: 2;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+}
+
+.inArrivo {
+  order: 0;
+}
+
+.prossimoIcona {
+  inline-size: 20px;
+  block-size: 20px;
+  color: var(--ink);
+}
+
+.prossimoRiga {
+  color: var(--ink);
+  font-size: var(--text-body-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.prossimoSotto {
+  margin-block-start: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.3;
+}
+
+.prossimoLink {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.prossimoAzione {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
+  grid-column: 2;
+  justify-self: start;
+  margin-block-start: var(--space-2);
+}
+
+.prossimoInstagram {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  display: none;
+}
+
+/* --- le serate ----------------------------------------------------------- */
+
+.lista {
+  order: 1;
+  display: grid;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  list-style: none;
 }
 
-.etichetta {
-  border: var(--border-soft);
-  border-radius: var(--radius-pill);
-  /* --surface-sunken e non --bg: la scheda e' bianca e il foglio e' quasi
-     bianco, quindi un'etichetta col colore del foglio sparirebbe dentro la
-     scheda. Serve il beige, che e' l'unico dei tre che si stacca da entrambi. */
-  background-color: var(--surface-sunken);
-  color: var(--muted);
-  font-size: var(--step--1);
-  font-weight: var(--weight-semibold);
-  padding: var(--space-1) var(--space-3);
+.scheda {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 14px;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.schedaLink:hover {
+  color: var(--ink);
+}
+
+.schedaLink:hover .nome {
+  color: var(--coral-ink);
+}
+
+.copertina {
+  overflow: hidden;
+  block-size: 84px;
+  border-radius: var(--radius-md);
+  background-color: var(--sunken);
+}
+
+.copertinaImg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.senzaFoto {
+  composes: ui-senza-foto from global;
+  block-size: 100%;
+}
+
+.senzaFotoCitta {
+  color: var(--ink-3);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-black);
+  line-height: 1.2;
+  letter-spacing: var(--ls-heading);
+}
+
+.senzaFotoTesto {
+  display: none;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+}
+
+.meta {
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.3;
 }
 
 .nome {
-  margin: 0;
-  font-size: var(--step-2);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--ls-heading);
-  line-height: var(--lh-heading);
+  margin-block-start: 3px;
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.37;
+  letter-spacing: var(--ls-tight);
+  transition: color var(--transition-fast);
 }
 
-.riga {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--step--1);
+.luogo {
+  margin-block-start: 3px;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.3;
 }
 
-/* margin-block-start auto: il link resta incollato in fondo anche quando le
-   due schede hanno testi di lunghezza diversa. */
-.vai {
-  margin-block-start: auto;
-  padding-block-start: var(--space-3);
-  border-block-start: var(--border-soft);
-  color: var(--coral-text);
-  font-size: var(--step--1);
-  font-weight: var(--weight-bold);
+.freccia {
+  color: var(--ink-3);
 }
 
-a.scheda:hover .vai {
-  text-decoration: underline;
+.tutteSotto {
+  composes: ui-bottone ui-secondario ui-piccolo ui-pieno from global;
+  margin-block-start: var(--space-5);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  a.scheda:hover {
-    transform: none;
+/* --- dal tablet in su: tre schede ---------------------------------------- */
+
+@media (min-width: 48rem) {
+  .testata {
+    margin-block-end: var(--space-6);
+  }
+
+  .lead {
+    font-size: var(--text-body-m);
+  }
+
+  .tutteSopra {
+    display: inline-flex;
+  }
+
+  .corpo {
+    gap: var(--space-6);
+  }
+
+  .prossimo {
+    order: 0;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .prossimoIcona {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+
+  .prossimoRiga {
+    font-size: var(--text-ui-m);
+  }
+
+  .prossimoAzione {
+    grid-column: auto;
+    margin-block-start: 0;
+  }
+
+  .prossimoInstagram {
+    display: inline-flex;
+  }
+
+  .lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .scheda {
+    display: block;
+    border-radius: var(--radius-lg);
+  }
+
+  .copertina {
+    block-size: auto;
+    aspect-ratio: 384 / 260;
+    border-radius: var(--radius-lg);
+  }
+
+  .senzaFotoCitta {
+    font-size: var(--text-display-m);
+  }
+
+  .senzaFotoTesto {
+    display: block;
+  }
+
+  .testo {
+    margin-block-start: var(--space-3);
+  }
+
+  .nome,
+  .luogo {
+    margin-block-start: var(--space-3);
+  }
+
+  .freccia,
+  .tutteSotto {
+    display: none;
   }
 }
