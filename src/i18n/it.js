@@ -546,7 +546,6 @@ export default {
     nota:
       'Una mail a info arriva, quando qualcuno si candida: la manda uno script su Google Apps Script, perché una chiave di posta messa nel sito la leggerebbe chiunque apra il codice. Dentro però c’è solo il nome e l’indirizzo: le risposte si leggono qui, dietro l’accesso.',
     spento: 'Firebase non è configurato, quindi non c’è niente da leggere.',
-    tornaAlPannello: 'Torna al pannello',
     soloRichieste: 'Apri solo le richieste',
     senzaCandidatura: 'Profili in attesa senza candidatura',
   },
@@ -558,8 +557,9 @@ export default {
      sola candidatura (schedaCandidatura).
      --------------------------------------------------------------------- */
   candidaturePagina: {
-    titolo: 'Candidature',
-    intro: 'Chi si è candidato, a chi avete già scritto e com’è finita.',
+    titolo: 'Candidature YET',
+    intro:
+      'Tutte le candidature mandate, non solo quelle in attesa: a chi hai già scritto, chi ti manca e come è finita. La coda delle richieste si svuota, questo elenco resta.',
     nienteEmail:
       'Qui non ci sono le email, e non è una dimenticanza: i profili non la contengono perché l’informativa promette che non finisca in vetrina, e senza un server non si può leggere quella di un altro. Si scrive su WhatsApp, che è il canale che la persona ha autorizzato mandando la candidatura.',
     spento: 'Firebase non è configurato, quindi non c’è niente da leggere.',
@@ -572,35 +572,43 @@ export default {
     vuotoTitolo: 'Ancora nessuna candidatura',
     vuotoTesto: 'Quando qualcuno risponde alle domande di selezione, compare qui.',
 
-    gruppoBottone: 'Numeri del gruppo WhatsApp',
-    esportaBottone: 'Esporta CSV',
-
-    viste: {
-      aria: 'Quali candidature vedere',
+    numeriAria: 'I numeri delle candidature',
+    conteggi: {
+      totale: 'Totale',
       daScrivere: 'Da scrivere',
-      daDecidere: 'Da decidere',
       nelSito: 'Nel sito',
       esclusi: 'Esclusi',
-      tutte: 'Tutte',
+      u16: 'U16',
+      senzaLinkedin: 'Senza LinkedIn',
     },
+
     cerca: 'Cerca nome, telefono, città',
-    altriFiltri: 'Età e LinkedIn',
+    scrittoFiltro: {
+      aria: 'Filtra per scritto o no',
+      tutti: 'Scritto e non',
+      daScrivere: 'Da scrivere',
+      scritto: 'Scritto su WA',
+    },
     esito: {
+      aria: 'Filtra per esito',
+      tutti: 'Tutti gli esiti',
+      nonDeciso: 'Non ancora deciso',
       accettato: 'Nel sito',
       escluso: 'Esclusi',
     },
     fascia: {
       aria: 'Filtra per fascia d’età',
-      tutte: 'Tutte le età',
+      tutte: 'Tutte le fasce',
       u16: 'Sotto i 16',
       dentro: 'Dai 16 ai 23',
       over: 'Sopra i 23',
       ignota: 'Età non chiara',
     },
-    soloSenzaLinkedin: 'Solo chi non ha LinkedIn',
+    soloSenzaLinkedin: 'Senza LinkedIn',
+    filtra: 'Filtra',
     azzera: 'Azzera',
 
-    esporta: 'I contatti di chi è',
+    esporta: 'Esporta contatti CSV per esito finale:',
     scarica: 'Scarica CSV',
     csv: {
       nome: 'Nome',
@@ -610,39 +618,20 @@ export default {
       linkedin: 'LinkedIn',
     },
 
-    risultati: '{n} candidature',
-    unRisultato: '1 candidatura',
-    nessunRisultato: 'Nessuna candidatura qui.',
-    cercaInTutte: 'Cerca in tutte',
+    risultati: '{n} risultati',
+    unRisultato: '1 risultato',
+    nessunRisultato: 'Nessuna candidatura con questi filtri.',
 
-    colonne: {
-      persona: 'Persona',
-      progetto: 'Progetto',
-      arrivata: 'Arrivata',
-      whatsapp: 'WhatsApp',
-      esito: 'Esito',
-    },
     senzaNome: 'Senza nome',
-    anni: '{n} anni',
-    oggi: 'oggi',
-    ieri: 'ieri',
-    scrivi: 'Scrivi',
-    segnaScritto: 'Ho scritto a {nome}',
     daScrivere: 'Da scrivere',
-    scritto: 'Scritto su WhatsApp',
-    daDecidere: 'Da decidere',
+    scritto: 'Scritto su WA',
     senzaLinkedin: 'Senza LinkedIn',
     badge: {
       accettato: 'Nel sito',
       escluso: 'Escluso',
     },
     whatsapp: 'WhatsApp',
-
-    piede:
-      'Quando hai scritto a qualcuno spunta la casella: esce da «Da scrivere» e lo ritrovi in «Tutte».',
-    segnatoScritto: '{nome} segnato come scritto',
-    segnatoDaScrivere: '{nome} di nuovo da scrivere',
-    annulla: 'Annulla',
+    apri: 'Apri la scheda',
 
     scritturaRifiutata: 'Il database ha rifiutato la modifica.',
     operazioneFallita: 'Non è andata. Riprova.',
@@ -663,42 +652,31 @@ export default {
   },
 
   schedaCandidatura: {
+    tutte: 'Tutte le candidature',
     nonTrovata: 'Questa candidatura non c’è.',
     navigazione: 'Le candidature',
-    posizione: '{n} di {tot}',
-    precedente: 'Candidatura precedente',
-    successiva: 'Candidatura successiva',
 
     fascia: {
       u16: 'sotto i {min}',
       dentro: 'fascia {min}-{max}',
       over: 'sopra i {max}',
     },
-    candidata: 'candidata {quando}',
-    oggi: 'oggi',
-    ieri: 'ieri',
-    il: 'il {data}',
-
-    profiloPubblico: 'Profilo pubblico',
-    profiloNota: 'quello che compare in vetrina, se entra nel sito',
-    senzaBio: 'Non ha ancora scritto niente di sé.',
-    risposteNota: 'le leggete solo voi',
+    candidataIl: 'candidatura del {data}',
 
     decisione: 'Decisione',
-    statoNonDecisa: 'Non ancora decisa',
-    statoNelSito: 'Nel sito',
-    statoEsclusa: 'Esclusa',
+    nelSito: 'Nel sito:',
+    si: 'sì',
+    noEscluso: 'no, escluso',
+    nonDeciso: 'non ancora deciso',
     ultimoContatto: 'Ultimo contatto:',
-    mai: 'mai',
+    mai: '—',
     conferma: {
-      accettato: 'Metti nel sito',
+      accettato: 'Conferma Community Plus',
       escluso: 'Escludi',
     },
     salvo: 'Salvo…',
     cosaFannoITasti:
-      '«Metti nel sito» pubblica il profilo in vetrina e manda la mail di conferma. «Escludi» lo toglie. Puoi cambiare idea quando vuoi.',
-    scriviWa: 'Scrivi su WhatsApp',
-    senzaNumero: 'Nessun numero',
+      'Conferma mette il profilo nel sito e manda la mail di conferma. Escludi lo toglie. Puoi cambiare idea quando vuoi.',
     mail: {
       'in-corso': 'Mando la mail di conferma…',
       mandata: 'Mail di conferma mandata.',
@@ -738,7 +716,7 @@ export default {
       motivazione: 'Cosa cerca in YET',
       chiE: 'Chi è',
     },
-    risposte: 'Risposte alle domande',
+    risposte: 'Risposte',
     consensi: 'Consensi — Privacy {privacy} · WhatsApp {whatsapp} · il {data}',
 
     scritturaRifiutata: 'Il database ha rifiutato la modifica.',

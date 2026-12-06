@@ -499,14 +499,14 @@ export default {
     nota:
       'An email does reach info when someone applies: it is sent by a Google Apps Script, because a mail key put inside the site could be read by anyone who opens the code. It carries only the name and the address, though: the answers are read here, behind the sign-in.',
     spento: 'Firebase is not configured, so there is nothing to read.',
-    tornaAlPannello: 'Back to the panel',
     soloRichieste: 'Open just the requests',
     senzaCandidatura: 'Pending profiles without an application',
   },
 
   candidaturePagina: {
-    titolo: 'Applications',
-    intro: 'Who applied, who you have already written to, and how it ended.',
+    titolo: 'YET applications',
+    intro:
+      'Every application sent, not just the ones waiting: who you have already written to, who is left, and how it ended. The requests queue empties itself, this list stays.',
     nienteEmail:
       'There are no email addresses here, and that is on purpose: profiles do not store one, because the privacy notice promises it never goes public, and without a server you cannot read someone else’s. You write on WhatsApp, the channel the person agreed to when they applied.',
     spento: 'Firebase is not configured, so there is nothing to read.',
@@ -519,35 +519,43 @@ export default {
     vuotoTitolo: 'No applications yet',
     vuotoTesto: 'When someone answers the selection questions, they show up here.',
 
-    gruppoBottone: 'WhatsApp group numbers',
-    esportaBottone: 'Export CSV',
-
-    viste: {
-      aria: 'Which applications to show',
+    numeriAria: 'Application numbers',
+    conteggi: {
+      totale: 'Total',
       daScrivere: 'To write',
-      daDecidere: 'To decide',
       nelSito: 'On the site',
       esclusi: 'Turned down',
-      tutte: 'All',
+      u16: 'U16',
+      senzaLinkedin: 'No LinkedIn',
     },
+
     cerca: 'Search name, phone, city',
-    altriFiltri: 'Age and LinkedIn',
+    scrittoFiltro: {
+      aria: 'Filter by written or not',
+      tutti: 'Written or not',
+      daScrivere: 'To write',
+      scritto: 'Written on WA',
+    },
     esito: {
+      aria: 'Filter by outcome',
+      tutti: 'All outcomes',
+      nonDeciso: 'Not decided yet',
       accettato: 'On the site',
       escluso: 'Turned down',
     },
     fascia: {
       aria: 'Filter by age band',
-      tutte: 'All ages',
+      tutte: 'All age bands',
       u16: 'Under 16',
       dentro: '16 to 23',
       over: 'Over 23',
       ignota: 'Age unclear',
     },
-    soloSenzaLinkedin: 'Only people without LinkedIn',
+    soloSenzaLinkedin: 'No LinkedIn',
+    filtra: 'Filter',
     azzera: 'Reset',
 
-    esporta: 'Contacts of people who are',
+    esporta: 'Export contacts as CSV by final outcome:',
     scarica: 'Download CSV',
     csv: {
       nome: 'Name',
@@ -557,39 +565,20 @@ export default {
       linkedin: 'LinkedIn',
     },
 
-    risultati: '{n} applications',
-    unRisultato: '1 application',
-    nessunRisultato: 'No applications here.',
-    cercaInTutte: 'Search all of them',
+    risultati: '{n} results',
+    unRisultato: '1 result',
+    nessunRisultato: 'No application matches these filters.',
 
-    colonne: {
-      persona: 'Person',
-      progetto: 'Project',
-      arrivata: 'Arrived',
-      whatsapp: 'WhatsApp',
-      esito: 'Outcome',
-    },
     senzaNome: 'No name',
-    anni: '{n} years old',
-    oggi: 'today',
-    ieri: 'yesterday',
-    scrivi: 'Write',
-    segnaScritto: 'I wrote to {nome}',
     daScrivere: 'To write',
-    scritto: 'Written on WhatsApp',
-    daDecidere: 'To decide',
+    scritto: 'Written on WA',
     senzaLinkedin: 'No LinkedIn',
     badge: {
       accettato: 'On the site',
       escluso: 'Turned down',
     },
     whatsapp: 'WhatsApp',
-
-    piede:
-      'When you have written to someone, tick the box: they leave «To write» and you find them in «All».',
-    segnatoScritto: '{nome} marked as written',
-    segnatoDaScrivere: '{nome} back to write',
-    annulla: 'Undo',
+    apri: 'Open the file',
 
     scritturaRifiutata: 'The database refused the change.',
     operazioneFallita: 'That did not work. Try again.',
@@ -610,42 +599,31 @@ export default {
   },
 
   schedaCandidatura: {
+    tutte: 'All applications',
     nonTrovata: 'This application does not exist.',
     navigazione: 'Applications',
-    posizione: '{n} of {tot}',
-    precedente: 'Previous application',
-    successiva: 'Next application',
 
     fascia: {
       u16: 'under {min}',
       dentro: 'band {min}-{max}',
       over: 'over {max}',
     },
-    candidata: 'applied {quando}',
-    oggi: 'today',
-    ieri: 'yesterday',
-    il: 'on {data}',
-
-    profiloPubblico: 'Public profile',
-    profiloNota: 'what shows in the showcase, if they get on the site',
-    senzaBio: 'They have not written anything about themselves yet.',
-    risposteNota: 'only you can read these',
+    candidataIl: 'applied on {data}',
 
     decisione: 'Decision',
-    statoNonDecisa: 'Not decided yet',
-    statoNelSito: 'On the site',
-    statoEsclusa: 'Turned down',
+    nelSito: 'On the site:',
+    si: 'yes',
+    noEscluso: 'no, turned down',
+    nonDeciso: 'not decided yet',
     ultimoContatto: 'Last contact:',
-    mai: 'never',
+    mai: '—',
     conferma: {
-      accettato: 'Put on the site',
+      accettato: 'Confirm Community Plus',
       escluso: 'Turn down',
     },
     salvo: 'Saving…',
     cosaFannoITasti:
-      '«Put on the site» publishes the profile in the showcase and sends the confirmation email. «Turn down» takes it off. You can change your mind whenever you like.',
-    scriviWa: 'Write on WhatsApp',
-    senzaNumero: 'No number',
+      'Confirm puts the profile on the site and sends the confirmation email. Turn down takes it off. You can change your mind whenever you like.',
     mail: {
       'in-corso': 'Sending the confirmation email…',
       mandata: 'Confirmation email sent.',
@@ -680,7 +658,7 @@ export default {
       motivazione: 'What they want from YET',
       chiE: 'About them',
     },
-    risposte: 'Answers to the questions',
+    risposte: 'Answers',
     consensi: 'Consents — Privacy {privacy} · WhatsApp {whatsapp} · on {data}',
 
     scritturaRifiutata: 'The database refused the change.',

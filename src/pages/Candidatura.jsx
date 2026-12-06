@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 
-import Avatar from '../components/Avatar.jsx'
 import ErrorState from '../components/ErrorState.jsx'
-import Icona from '../components/Icona.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import { ETA_MASSIMA, ETA_MINIMA, chiaveOpzione } from '../config/candidatura.js'
 import { ESITI, componiDossier, linkInstagram, linkLinkedin } from '../lib/candidature.js'
@@ -57,37 +55,6 @@ function quando(valore, lang) {
   }).format(d)
 }
 
-/** "oggi", "ieri" o "il 2 dicembre": quando e' arrivata, detto come lo si
-    direbbe. L'anno solo se non e' quello in corso. */
-function arrivata(valore, lang, t) {
-  const d = toDate(valore)
-  if (!d) return null
-  const adesso = new Date()
-  const inizio = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
-  const giorni = Math.round((inizio(adesso) - inizio(d)) / 86400000)
-  if (giorni === 0) return t('schedaCandidatura.oggi')
-  if (giorni === 1) return t('schedaCandidatura.ieri')
-  return t('schedaCandidatura.il', {
-    data: new Intl.DateTimeFormat(tagLingua(lang), {
-      day: 'numeric',
-      month: 'long',
-      ...(d.getFullYear() === adesso.getFullYear() ? {} : { year: 'numeric' }),
-    }).format(d),
-  })
-}
-
-/** "+393001234567" diventa "+39 300 123 4567": come lo si detta a voce. Il
-    numero e' salvato tutto attaccato, che e' la forma giusta per cercarlo e
-    confrontarlo, ma non per leggerlo. */
-function numeroLeggibile(numero) {
-  const m = /^\+39(\d{3})(\d{3})(\d{3,4})$/.exec(String(numero ?? '').replace(/\s/g, ''))
-  return m ? `+39 ${m[1]} ${m[2]} ${m[3]}` : numero
-}
-
-function cx(...parti) {
-  return parti.filter(Boolean).join(' ')
-}
-
 /**
  * La data di nascita, da "2007-10-18" a "18/10/2007".
  *
@@ -138,16 +105,6 @@ function Riga({ etichetta, valore, href }) {
 export default function Candidatura() {
   const { uid } = useParams()
   const { lang, t } = useI18n()
-
-  /* LA CODA: l'elenco passa, con il link, gli identificativi della vista da
-     cui si arriva («Da scrivere», per dire). Con quelli le frecce in alto
-     portano alla candidatura dopo senza tornare all'elenco. Aperta da un
-     link mandato da un altro admin la coda non c'e', e le frecce nemmeno. */
-  const { state } = useLocation()
-  const coda = Array.isArray(state?.coda) ? state.coda : null
-  const posizione = coda ? coda.indexOf(uid) : -1
-  const precedente = posizione > 0 ? coda[posizione - 1] : null
-  const successiva = posizione >= 0 && posizione < coda.length - 1 ? coda[posizione + 1] : null
 
   const [dossier, setDossier] = useState(null)
   const [stato, setStato] = useState('loading') // loading | ready | assente | error | spento
@@ -266,78 +223,27 @@ export default function Candidatura() {
     if (andata) setNoteSalvate(true)
   }
 
-  const nome = dossier?.nome ?? t('candidaturePagina.senzaNome')
-  const instagram = dossier ? linkInstagram(dossier.instagram) : null
-  const linkedin = dossier ? linkLinkedin(dossier.linkedin) : null
-
-  /* I due tasti della decisione. Stanno nella scheda «Decisione» dal
-     computer e nella barra ferma in basso sul telefono: stessi tasti, stesso
-     effetto, due posti. Sul telefono «Escludi» va a sinistra e «Metti nel
-     sito» a destra, sotto il pollice. */
-  const bottoni = (ordine) =>
-    ordine.map((e) => (
-      <button
-        className={e === 'accettato' ? s.mettiNelSito : s.escludi}
-        key={e}
-        type="button"
-        disabled={occupato !== null || dossier.esito === e}
-        onClick={() => decidi(e)}
-      >
-        {occupato === e ? t('schedaCandidatura.salvo') : t(`schedaCandidatura.conferma.${e}`)}
-      </button>
-    ))
+  /* Un <div> e non un <main>: il <main> e' quello del guscio del pannello,
+     che sta intorno a questa pagina come a tutte le altre. */
+  if (stato === 'spento') {
+    return (
+      <div className={s.pagina}>
+        <p className={s.nota}>{t('candidaturePagina.spento')}</p>
+      </div>
+    )
+  }
 
   return (
     <div className={s.pagina}>
-      <nav className={s.navigazione} aria-label={t('schedaCandidatura.navigazione')}>
-        <Link className={s.indietro} to="/admin/candidature">
-          <Icona nome="freccia-sx" size={18} />
-          {t('pannello.voci.candidature')}
+      <p className={s.ritorno}>
+        <Link className={s.link} to="/admin/candidature">
+          {t('schedaCandidatura.tutte')}
         </Link>
-
-        {posizione >= 0 && coda.length > 1 && (
-          <div className={s.coda}>
-            <span className={s.codaTesto}>
-              {t('schedaCandidatura.posizione', { n: posizione + 1, tot: coda.length })}
-            </span>
-            {precedente ? (
-              <Link
-                className={s.tondo}
-                to={`/admin/candidature/${precedente}`}
-                state={state}
-                aria-label={t('schedaCandidatura.precedente')}
-              >
-                <Icona nome="indietro" size={18} />
-              </Link>
-            ) : (
-              <span className={cx(s.tondo, s.tondoSpento)} aria-hidden="true">
-                <Icona nome="indietro" size={18} />
-              </span>
-            )}
-            {successiva ? (
-              <Link
-                className={s.tondo}
-                to={`/admin/candidature/${successiva}`}
-                state={state}
-                aria-label={t('schedaCandidatura.successiva')}
-              >
-                <Icona nome="avanti" size={18} />
-              </Link>
-            ) : (
-              <span className={cx(s.tondo, s.tondoSpento)} aria-hidden="true">
-                <Icona nome="avanti" size={18} />
-              </span>
-            )}
-          </div>
-        )}
-      </nav>
-
-      {stato === 'spento' && <p className={s.nota}>{t('candidaturePagina.spento')}</p>}
+      </p>
 
       {stato === 'loading' && (
-        <div className={s.scheletro} aria-hidden="true">
-          <Skeleton height="4rem" width="50%" />
-          <Skeleton height="10rem" count={2} />
+        <div aria-hidden="true">
+          <Skeleton height="3rem" count={4} />
         </div>
       )}
 
@@ -357,285 +263,267 @@ export default function Candidatura() {
 
       {stato === 'ready' && dossier && (
         <>
-          <header className={s.testata}>
-            <Avatar src={dossier.foto} name={nome} size={64} className={s.avatar} />
-            <div className={s.testataTesto}>
-              <div className={s.nomeRiga}>
-                <h1 className={s.titolo}>{nome}</h1>
-                <span className={dossier.scritto ? s.badgeOk : s.badgeTodo}>
-                  {dossier.scritto
-                    ? t('candidaturePagina.scritto')
-                    : t('candidaturePagina.daScrivere')}
+          <header className={s.testa}>
+            <h1 className={s.titolo}>
+              {dossier.nome ?? t('candidaturePagina.senzaNome')}
+            </h1>
+
+            <p className={s.etichette}>
+              {dossier.esito && (
+                <span className={`${s.badge} ${s[`esito_${dossier.esito}`]}`}>
+                  {t(`candidaturePagina.badge.${dossier.esito}`)}
                 </span>
-                {(dossier.fascia === 'u16' || dossier.stato === 'minorenne') && (
-                  <span className={s.badgeU16}>U16</span>
-                )}
-                {dossier.fascia === 'over' && (
-                  <span className={s.badge}>
-                    {t('schedaCandidatura.fascia.over', { min: ETA_MINIMA, max: ETA_MASSIMA })}
-                  </span>
-                )}
-              </div>
-              <p className={s.meta}>
-                {[
-                  dossier.anni !== null && t('candidaturePagina.anni', { n: dossier.anni }),
-                  dossier.citta,
-                  arrivata(dossier.creataIl, lang, t) &&
-                    t('schedaCandidatura.candidata', {
-                      quando: arrivata(dossier.creataIl, lang, t),
-                    }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            </div>
+              )}
+              <span className={`${s.badge} ${dossier.scritto ? s.esito_accettato : s.badge_stato}`}>
+                {dossier.scritto
+                  ? t('candidaturePagina.scritto')
+                  : t('candidaturePagina.daScrivere')}
+              </span>
+            </p>
+
+            <p className={s.meta}>
+              {dossier.anni !== null && (
+                <>
+                  {t('candidatura.eta', { anni: dossier.anni })}
+                  {' · '}
+                </>
+              )}
+              {dossier.fascia && (
+                <>
+                  {t(`schedaCandidatura.fascia.${dossier.fascia}`, {
+                    min: ETA_MINIMA,
+                    max: ETA_MASSIMA,
+                  })}
+                  {' · '}
+                </>
+              )}
+              {t('schedaCandidatura.candidataIl', {
+                data: quando(dossier.creataIl, lang) ?? '—',
+              })}
+            </p>
+
+            <p className={s.contatti}>
+              {dossier.numeroWa && (
+                <a
+                  className={s.whatsapp}
+                  href={`https://wa.me/${dossier.numeroWa}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('candidaturePagina.whatsapp')} {dossier.whatsapp}
+                </a>
+              )}
+              {linkInstagram(dossier.instagram) && (
+                <a
+                  className={s.contatto}
+                  href={linkInstagram(dossier.instagram)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Instagram
+                </a>
+              )}
+              {linkLinkedin(dossier.linkedin) && (
+                <a
+                  className={s.contatto}
+                  href={linkLinkedin(dossier.linkedin)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn
+                </a>
+              )}
+            </p>
           </header>
 
-          <div className={s.colonne}>
-            {/* A SINISTRA quello che ha scritto la persona, A DESTRA quello
-                che decidete voi: due cose che non si devono confondere. Sul
-                telefono le schede vanno in colonna, con WhatsApp in cima
-                perche' e' il primo gesto, e la decisione nella barra in
-                basso. */}
-            <div className={s.sinistra}>
-              <section className={cx(s.scheda, s.profilo)} aria-labelledby="profilo-titolo">
-                <div className={s.schedaTesta}>
-                  <h2 className={s.occhiello} id="profilo-titolo">
-                    {t('schedaCandidatura.profiloPubblico')}
-                  </h2>
-                  <p className={s.occhielloNota}>{t('schedaCandidatura.profiloNota')}</p>
-                </div>
+          {/* --- la decisione ------------------------------------------- */}
+          <section className={s.scheda} aria-labelledby="decisione">
+            <h2 className={s.schedaTitolo} id="decisione">
+              {t('schedaCandidatura.decisione')}
+            </h2>
 
-                {dossier.bio ? (
-                  <p className={s.bio}>{dossier.bio}</p>
-                ) : (
-                  <p className={s.vuoto}>{t('schedaCandidatura.senzaBio')}</p>
-                )}
+            <p className={s.schedaRiga}>
+              {t('schedaCandidatura.nelSito')}{' '}
+              <strong>
+                {dossier.esito === 'accettato'
+                  ? t('schedaCandidatura.si')
+                  : dossier.esito === 'escluso'
+                    ? t('schedaCandidatura.noEscluso')
+                    : t('schedaCandidatura.nonDeciso')}
+              </strong>
+              {' · '}
+              {t('schedaCandidatura.ultimoContatto')}{' '}
+              <strong>
+                {quando(dossier.contattatoIl, lang) ?? t('schedaCandidatura.mai')}
+              </strong>
+            </p>
 
-                <ul className={s.social}>
-                  <li>
-                    {linkedin ? (
-                      <a className={s.socialLink} href={linkedin} target="_blank" rel="noopener noreferrer">
-                        <Icona nome="linkedin" size={18} />
-                        LinkedIn
-                        <span className="sr-only">{t('footer.nuovaScheda')}</span>
-                      </a>
-                    ) : (
-                      <span className={s.socialAssente}>
-                        <Icona nome="linkedin" size={18} />
-                        {t('candidaturePagina.senzaLinkedin')}
-                      </span>
-                    )}
-                  </li>
-                  {instagram && (
-                    <li>
-                      <a className={s.socialLink} href={instagram} target="_blank" rel="noopener noreferrer">
-                        <Icona nome="instagram" size={18} />
-                        Instagram
-                        <span className="sr-only">{t('footer.nuovaScheda')}</span>
-                      </a>
-                    </li>
-                  )}
-                </ul>
-              </section>
+            <div className={s.bottoni}>
+              {ESITI.map((e) => (
+                <button
+                  className={`${s.decide} ${s[`decide_${e}`]}`}
+                  key={e}
+                  type="button"
+                  disabled={occupato !== null || dossier.esito === e}
+                  onClick={() => decidi(e)}
+                >
+                  {occupato === e
+                    ? t('schedaCandidatura.salvo')
+                    : t(`schedaCandidatura.conferma.${e}`)}
+                </button>
+              ))}
+            </div>
+            <p className={s.spiega}>{t('schedaCandidatura.cosaFannoITasti')}</p>
 
-              {/* Il riquadro del punteggio non c'e' piu': chi decide non lo
-                  usava, e le quattro spunte erano gia' tutte nelle risposte
-                  qui sotto, dette con le parole della persona invece che come
-                  una somma. */}
-              <section className={cx(s.scheda, s.risposte)} aria-labelledby="risposte-titolo">
-                <div className={s.schedaTesta}>
-                  <h2 className={s.occhiello} id="risposte-titolo">
-                    {t('schedaCandidatura.risposte')}
-                  </h2>
-                  <p className={s.occhielloNota}>{t('schedaCandidatura.risposteNota')}</p>
-                </div>
-
-                <dl className={s.elenco}>
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.dataNascita')}
-                    valore={dataNascita(dossier.candidatura.dataNascita, lang)}
-                  />
-                  <Riga etichetta={t('schedaCandidatura.domanda.citta')} valore={dossier.citta} />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.occupazione')}
-                    valore={etichetta(t, 'occupazione', dossier.candidatura.occupazione)}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.ruolo')}
-                    valore={etichetta(t, 'ruolo', dossier.candidatura.ruolo)}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.stadioProgetto')}
-                    valore={etichetta(t, 'stadio', dossier.candidatura.stadioProgetto)}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.progettoLink')}
-                    valore={dossier.candidatura.progettoLink}
-                    href={dossier.candidatura.progettoLink}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.nPitch')}
-                    valore={etichetta(t, 'nPitch', dossier.candidatura.nPitch)}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.nEventi')}
-                    valore={etichetta(t, 'nEventi', dossier.candidatura.nEventi)}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.eventiQuali')}
-                    valore={dossier.candidatura.eventiQuali}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.fonte')}
-                    valore={etichetta(t, 'fonte', dossier.candidatura.fonte)}
-                  />
-                  <Riga
-                    etichetta={t('schedaCandidatura.domanda.motivazione')}
-                    valore={dossier.candidatura.motivazione}
-                  />
-                  <Riga
-                    etichetta="Instagram"
-                    valore={dossier.instagram}
-                    href={instagram}
-                  />
-                  <Riga etichetta="LinkedIn" valore={dossier.linkedin} href={linkedin} />
-                </dl>
-              </section>
-
-              <p className={s.consensi}>
-                {t('schedaCandidatura.consensi', {
-                  privacy: dossier.candidatura.consensoPrivacy ? '✓' : '✗',
-                  whatsapp: dossier.candidatura.consensoWhatsapp ? '✓' : '✗',
-                  data: quando(dossier.creataIl, lang) ?? '—',
-                })}
+            {mailConferma && (
+              <p
+                className={mailConferma === 'mandata' ? s.mailOk : s.spiega}
+                role="status"
+              >
+                {t(`schedaCandidatura.mail.${mailConferma}`)}
               </p>
+            )}
+
+            {/* UNA spunta sola per "le ho scritto": scrive insieme il
+                promemoria e la data, cosi' non possono piu' dire due cose
+                diverse come facevano la spunta e il vecchio tasto
+                "segna come contattato". */}
+            <div className={s.bottoni}>
+              <label className={s.spunta}>
+                <input
+                  type="checkbox"
+                  checked={dossier.scritto}
+                  disabled={occupato !== null}
+                  onChange={(e) => {
+                    const scritto = e.target.checked
+                    scrivi(
+                      'scritto',
+                      () =>
+                        aggiornaValutazione(uid, {
+                          daScrivere: !scritto,
+                          contattatoIl: scritto,
+                        }),
+                      { scritto, contattatoIl: scritto ? new Date() : null },
+                    )
+                  }}
+                />
+                {t('candidaturePagina.scritto')}
+              </label>
             </div>
 
-            <div className={s.destra}>
-              <section className={cx(s.scheda, s.decisione)} aria-labelledby="decisione-titolo">
-                <h2 className={s.occhiello} id="decisione-titolo">
-                  {t('schedaCandidatura.decisione')}
-                </h2>
-                <p className={s.statoDecisione}>
-                  {dossier.esito === 'accettato'
-                    ? t('schedaCandidatura.statoNelSito')
-                    : dossier.esito === 'escluso'
-                      ? t('schedaCandidatura.statoEsclusa')
-                      : t('schedaCandidatura.statoNonDecisa')}
-                </p>
-                <p className={s.spiega}>{t('schedaCandidatura.cosaFannoITasti')}</p>
-                <div className={s.bottoniScheda}>{bottoni(['accettato', 'escluso'])}</div>
+            {erroreAzione && (
+              <p className={s.errore} role="alert">
+                {erroreAzione}
+              </p>
+            )}
+          </section>
 
-                {mailConferma && (
-                  <p className={mailConferma === 'mandata' ? s.mailOk : s.mail} role="status">
-                    {t(`schedaCandidatura.mail.${mailConferma}`)}
-                  </p>
-                )}
-                {erroreAzione && (
-                  <p className={s.errore} role="alert">
-                    {erroreAzione}
-                  </p>
-                )}
-              </section>
+          {/* --- gli appunti ------------------------------------------- */}
+          <section className={s.scheda} aria-labelledby="note">
+            <h2 className={s.schedaTitolo} id="note">
+              {t('schedaCandidatura.note')}
+            </h2>
 
-              <section className={cx(s.scheda, s.contatto)} aria-labelledby="contatto-titolo">
-                <h2 className={s.occhiello} id="contatto-titolo">
-                  {t('candidaturePagina.whatsapp')}
-                </h2>
-                <p className={s.numero}>{dossier.whatsapp
-                    ? numeroLeggibile(dossier.whatsapp)
-                    : t('schedaCandidatura.senzaNumero')}</p>
-                {dossier.numeroWa && (
-                  <a
-                    className={s.scriviWa}
-                    href={`https://wa.me/${dossier.numeroWa}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Icona nome="messaggio" size={18} />
-                    {t('schedaCandidatura.scriviWa')}
-                    <span className="sr-only">{t('footer.nuovaScheda')}</span>
-                  </a>
-                )}
-                {/* UNA spunta sola per "ho scritto": scrive insieme il
-                    promemoria e la data, cosi' non possono piu' dire due cose
-                    diverse come facevano la spunta e il vecchio tasto
-                    "segna come contattato". */}
-                <label className={s.spunta}>
-                  <input
-                    className={s.casella}
-                    type="checkbox"
-                    checked={dossier.scritto}
-                    disabled={occupato !== null}
-                    onChange={(e) => {
-                      const scritto = e.target.checked
-                      scrivi(
-                        'scritto',
-                        () =>
-                          aggiornaValutazione(uid, {
-                            daScrivere: !scritto,
-                            contattatoIl: scritto,
-                          }),
-                        { scritto, contattatoIl: scritto ? new Date() : null },
-                      )
-                    }}
-                  />
-                  {t('candidaturePagina.scritto')}
-                </label>
-                <p className={s.ultimo}>
-                  {t('schedaCandidatura.ultimoContatto')}{' '}
-                  {quando(dossier.contattatoIl, lang) ?? t('schedaCandidatura.mai')}
-                </p>
-              </section>
+            <textarea
+              className={s.textarea}
+              value={note}
+              maxLength={NOTA_CANDIDATURA_MAX}
+              rows={4}
+              placeholder={t('schedaCandidatura.notePlaceholder')}
+              onChange={(e) => {
+                setNote(e.target.value)
+                setNoteSalvate(false)
+              }}
+            />
 
-              <section className={cx(s.scheda, s.note)}>
-                <div className={s.campo}>
-                  <label className={s.occhiello} htmlFor="note-campo">
-                    {t('schedaCandidatura.note')}
-                  </label>
-                  <textarea
-                    className={s.area}
-                    id="note-campo"
-                    value={note}
-                    maxLength={NOTA_CANDIDATURA_MAX}
-                    rows={4}
-                    placeholder={t('schedaCandidatura.notePlaceholder')}
-                    aria-describedby="note-aiuto"
-                    onChange={(e) => {
-                      setNote(e.target.value)
-                      setNoteSalvate(false)
-                    }}
-                  />
-                  {/* L'avviso sotto al campo e non nel README: queste note
-                      stanno dentro un documento che la persona puo' leggere. */}
-                  <p className={s.aiuto} id="note-aiuto">
-                    {t('schedaCandidatura.noteAvviso')}
-                  </p>
-                </div>
-                <div className={s.azioniNote}>
-                  <button
-                    className={s.salvaNote}
-                    type="button"
-                    disabled={occupato !== null}
-                    onClick={salvaNote}
-                  >
-                    {occupato === 'note'
-                      ? t('schedaCandidatura.salvo')
-                      : t('schedaCandidatura.salvaNote')}
-                  </button>
-                  <span className={s.salvate} role="status">
-                    {noteSalvate && t('schedaCandidatura.salvate')}
-                  </span>
-                </div>
-              </section>
-            </div>
-          </div>
+            {/* L'avviso sotto al campo e non nel README: queste note stanno
+                dentro un documento che la persona puo' leggere. */}
+            <p className={s.avviso}>{t('schedaCandidatura.noteAvviso')}</p>
 
-          {/* La barra ferma in basso, solo dove le colonne non ci stanno: la
-              decisione a portata di pollice, qualunque punto si stia
-              leggendo. */}
-          <div className={s.barraFissa}>{bottoni(['escluso', 'accettato'])}</div>
+            <button
+              className={s.salva}
+              type="button"
+              disabled={occupato !== null}
+              onClick={salvaNote}
+            >
+              {occupato === 'note' ? t('schedaCandidatura.salvo') : t('schedaCandidatura.salvaNote')}
+            </button>
+            {noteSalvate && <span className={s.salvate}>{t('schedaCandidatura.salvate')}</span>}
+          </section>
+
+          {/* Il riquadro del punteggio non c'e' piu': chi decide non lo usava, e
+              le quattro spunte erano gia' tutte nelle risposte qui sotto, dette
+              con le parole della persona invece che come una somma. */}
+          {/* --- le risposte ------------------------------------------- */}
+          <section className={s.scheda} aria-labelledby="risposte">
+            <h2 className={s.schedaTitolo} id="risposte">
+              {t('schedaCandidatura.risposte')}
+            </h2>
+
+            <dl className={s.elenco}>
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.dataNascita')}
+                valore={dataNascita(dossier.candidatura.dataNascita, lang)}
+              />
+              <Riga etichetta={t('schedaCandidatura.domanda.citta')} valore={dossier.citta} />
+              <Riga
+                etichetta="Instagram"
+                valore={dossier.instagram}
+                href={linkInstagram(dossier.instagram)}
+              />
+              <Riga
+                etichetta="LinkedIn"
+                valore={dossier.linkedin}
+                href={linkLinkedin(dossier.linkedin)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.occupazione')}
+                valore={etichetta(t, 'occupazione', dossier.candidatura.occupazione)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.ruolo')}
+                valore={etichetta(t, 'ruolo', dossier.candidatura.ruolo)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.stadioProgetto')}
+                valore={etichetta(t, 'stadio', dossier.candidatura.stadioProgetto)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.progettoLink')}
+                valore={dossier.candidatura.progettoLink}
+                href={dossier.candidatura.progettoLink}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.nPitch')}
+                valore={etichetta(t, 'nPitch', dossier.candidatura.nPitch)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.nEventi')}
+                valore={etichetta(t, 'nEventi', dossier.candidatura.nEventi)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.eventiQuali')}
+                valore={dossier.candidatura.eventiQuali}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.fonte')}
+                valore={etichetta(t, 'fonte', dossier.candidatura.fonte)}
+              />
+              <Riga
+                etichetta={t('schedaCandidatura.domanda.motivazione')}
+                valore={dossier.candidatura.motivazione}
+              />
+              <Riga etichetta={t('schedaCandidatura.domanda.chiE')} valore={dossier.bio} />
+            </dl>
+
+            <p className={s.consensi}>
+              {t('schedaCandidatura.consensi', {
+                privacy: dossier.candidatura.consensoPrivacy ? '✓' : '✗',
+                whatsapp: dossier.candidatura.consensoWhatsapp ? '✓' : '✗',
+                data: quando(dossier.creataIl, lang) ?? '—',
+              })}
+            </p>
+          </section>
         </>
       )}
     </div>

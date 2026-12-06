@@ -1,122 +1,101 @@
-/* Il gruppo WhatsApp, aperto dalla testata dell'elenco delle candidature:
-   una scheda bianca come le altre del pannello. */
-
+/* Il gruppo WhatsApp nel pannello: chiuso di partenza, perche' si apre di
+   rado (quando cambia il gruppo) e non deve allungare la pagina. */
 .gruppo {
-  composes: ui-scheda from global;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-}
-
-.testa {
-  display: grid;
-  gap: 2px;
+  margin-block-end: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background-color: var(--surface);
 }
 
 .titolo {
-  font-size: var(--text-heading-s);
+  cursor: pointer;
   font-weight: var(--weight-bold);
-  line-height: 1.3;
+  min-block-size: 2.75rem;
 }
 
 .riassunto {
-  color: var(--ink-2);
-  font-size: var(--text-ui-s);
-  font-variant-numeric: tabular-nums;
+  display: block;
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: var(--weight-regular);
 }
 
 .spiega {
-  max-inline-size: 40rem;
-  color: var(--ink-2);
-  font-size: var(--text-body-s);
-  line-height: 1.5;
-}
-
-.campo {
-  composes: ui-campo from global;
-  max-inline-size: 32rem;
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: var(--lh-base);
 }
 
 .etichetta {
-  composes: ui-campo-etichetta from global;
+  display: block;
+  margin-block: var(--space-3) var(--space-1);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
 }
 
-.area {
-  composes: ui-input from global;
-}
-
-.aiuto {
-  composes: ui-aiuto from global;
-  font-variant-numeric: tabular-nums;
-}
-
-.azioni {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
+.campo {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
 }
 
 .salva {
-  composes: ui-bottone ui-scuro ui-piccolo from global;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-5);
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
 }
 
 .ok {
+  margin-inline-start: var(--space-3);
   color: var(--ok);
-  font-size: var(--text-ui-s);
+  font-size: var(--step--1);
   font-weight: var(--weight-semibold);
-}
-
-.ok:empty {
-  display: none;
 }
 
 .errore {
-  composes: ui-errore from global;
-}
-
-.mancanti {
-  display: grid;
-  gap: var(--space-2);
-  padding-block-start: var(--space-4);
-  border-block-start: var(--border);
+  color: var(--danger);
+  font-size: var(--step--1);
 }
 
 .sottotitolo {
-  font-size: var(--text-ui-m);
-  font-weight: var(--weight-semibold);
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--step-0);
 }
 
-/* I numeri in pillole che vanno a capo: sono da toccare, uno per uno. */
 .lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-1) var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: var(--step--1);
 }
 
-.numero {
+.link {
   display: inline-flex;
+  min-block-size: 2.25rem;
   align-items: center;
-  min-block-size: 36px;
-  padding-inline: var(--space-3);
-  border: var(--border-strong);
-  border-radius: var(--radius-pill);
-  color: var(--ink);
-  font-size: var(--text-ui-s);
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
+  color: var(--whatsapp);
 }
 
-.numero:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-@media (pointer: coarse) {
-  .numero {
-    min-block-size: 44px;
-  }
+.titolo:focus-visible,
+.campo:focus-visible,
+.salva:focus-visible,
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }

@@ -1,700 +1,447 @@
 /* =========================================================================
-   L'ELENCO DELLE CANDIDATURE, come "Candidature — computer" e "Candidature
-   — telefono" nel file Figma.
+   L'ELENCO DELLE CANDIDATURE
 
-   Dal computer e' una tabella: persona, progetto, quando e' arrivata,
-   WhatsApp, esito. Sul telefono (e in ogni spazio stretto, anche dentro il
-   pannello a 1024px) diventa un elenco: chi e', da dove, quando, e i due
-   gesti che servono davvero col telefono in mano, scrivere e spuntare.
+   Pensata per il telefono per primo, e non e' un modo di dire: il giro vero
+   e' scorrere questa pagina con WhatsApp aperto nell'altra mano. Quindi una
+   colonna sola, bersagli grandi, e i numeri in cima leggibili senza zoom.
 
-   Lo decide la larghezza della tabella e non quella dello schermo
-   (container query): la stessa finestra e' larga o stretta a seconda di
-   quanto spazio lascia la barra del pannello.
+   I COLORI DEGLI ESITI stanno qui e non fra i token del tema perche' valgono
+   solo per questa pagina: il verde dice "dentro", il blu "solo agli eventi",
+   il viola "minorenne, da sentire". Sono gli stessi tre significati che gia'
+   portano i nomi degli stati, scritti anche in colore per chi scorre.
    ========================================================================= */
 
-/* L'ancora di scorrimento spenta: quando i dati arrivano la pagina passa da
-   uno scheletro corto a venti righe, e il browser, vedendo comparire roba
-   sopra, sposterebbe lo scorrimento per tenere fermo quello che credeva
-   stessi guardando. Li' sopra pero' non c'era niente: stava caricando.
+/* L'ancora di scorrimento spenta: quando i dati arrivano questa pagina
+   passa da uno scheletro corto a venti schede, e il browser, vedendo
+   comparire roba sopra, sposterebbe lo scorrimento per tenere fermo quello
+   che credeva stessi guardando. Li' sopra pero' non c'era niente da tenere
+   fermo: stava caricando.
 
-   Lo spazio in fondo e' per l'avviso "segnato come scritto", che sta fermo
-   in basso e non deve coprire l'ultima riga. */
+   Lo spazio intorno lo mette il guscio del pannello (AdminLayout), come per
+   le altre sezioni: qui resta solo la larghezza massima, da colonna. */
 .pagina {
   overflow-anchor: none;
-  padding-block-end: var(--space-9);
+  max-inline-size: 52rem;
 }
 
-.pagina > * + * {
-  margin-block-start: var(--space-5);
+.nome:focus-visible,
+.apri:focus-visible,
+.whatsapp:focus-visible,
+.cerca:focus-visible,
+.select:focus-visible,
+.filtra:focus-visible,
+.azzera:focus-visible,
+.scarica:focus-visible,
+.risultati:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.testa {
+  margin-block-end: var(--space-6);
+}
+
+.titolo {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-4);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-heading);
+}
+
+.intro {
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+  font-size: var(--step-0);
+  line-height: var(--lh-relaxed);
+  text-wrap: pretty;
 }
 
 .nota {
-  max-inline-size: 40rem;
-  padding: var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--coral);
   border-radius: var(--radius);
-  background-color: var(--todo-soft);
+  background-color: var(--coral-soft);
   color: var(--ink);
-  font-size: var(--text-ui-s);
-  line-height: 1.5;
+  font-size: var(--step--1);
+  line-height: var(--lh-base);
+  text-wrap: pretty;
 }
 
-.scheletro {
+/* --- i numeri in cima --------------------------------------------------
+   auto-fit e non due colonne fisse: a 375px ne stanno due, su un portatile
+   sei, e in mezzo il browser decide da solo senza un breakpoint da
+   mantenere. */
+.numeri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-3);
+  margin-block-end: var(--space-6);
+}
+
+.numero {
+  padding: var(--space-4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+}
+
+.numeroEtichetta {
+  display: block;
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: var(--lh-base);
+}
+
+.numeroValore {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-size: var(--step-3);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-heading);
+}
+
+.plus .numeroValore {
+  color: var(--esito-plus);
+}
+
+.attesa .numeroValore {
+  color: var(--esito-attesa);
+}
+
+.event .numeroValore {
+  color: var(--esito-event);
+}
+
+.u16 .numeroValore {
+  color: var(--esito-u16);
+}
+
+/* --- i filtri --------------------------------------------------------- */
+.filtri {
   display: grid;
   gap: var(--space-3);
+  margin-block-end: var(--space-5);
 }
 
-/* --- bottoni ------------------------------------------------------------- */
+@media (min-width: 40rem) {
+  .filtri {
+    grid-template-columns: 1fr 1fr;
+  }
 
-.bottoneTesto {
-  composes: ui-bottone ui-testo ui-piccolo from global;
-}
-
-.bottoneSecondario {
-  composes: ui-bottone ui-secondario ui-piccolo from global;
-}
-
-.bottoneScuro {
-  composes: ui-bottone ui-scuro ui-piccolo from global;
-}
-
-/* --- gli strumenti della testata: il gruppo e il CSV ---------------------- */
-
-.strumento {
-  max-inline-size: 48rem;
-}
-
-.csv {
-  composes: ui-scheda from global;
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5);
-}
-
-.etichetta {
-  composes: ui-campo-etichetta from global;
-}
-
-.csvRiga {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-/* Le tendine: pillole come la ricerca, con la freccia disegnata. Quella del
-   browser cambia da un sistema all'altro e non si allinea a niente. */
-.select {
-  appearance: none;
-  min-block-size: 40px;
-  padding: 0 40px 0 14px;
-  border: var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f574e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 14px center / 18px;
-  color: var(--ink);
-  font-size: var(--text-ui-s);
-  cursor: pointer;
-}
-
-.select:hover {
-  border-color: var(--ink);
-}
-
-@media (pointer: coarse) {
-  .select {
-    min-block-size: 44px;
-    font-size: var(--text-ui-m); /* sotto i 16px iOS ingrandisce la pagina */
+  .cerca,
+  .bottoniFiltri {
+    grid-column: 1 / -1;
   }
 }
 
-/* --- i filtri ------------------------------------------------------------ */
-
-/* Le viste a sinistra, la ricerca a destra. Quando non ci stanno in una
-   riga, le viste prendono la loro e la ricerca va sotto, a tutta larghezza. */
-.barraFiltri {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
-}
-
-/* Sul telefono le viste non vanno a capo: scorrono col dito, come le
-   sezioni del pannello. Cinque pillole su due righe spingono l'elenco giu'
-   di mezzo schermo. */
-.viste {
-  display: flex;
-  flex: 1 1 auto;
-  gap: var(--space-2);
-  min-inline-size: 0;
-  margin-inline: calc(-1 * var(--pannello-pad-x, var(--container-pad)));
-  padding-inline: var(--pannello-pad-x, var(--container-pad));
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.viste::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 60rem) {
-  .viste {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-  }
-}
-
-.vista {
-  composes: ui-filtro from global;
-  flex: none;
-}
-
-.conta {
-  composes: ui-conta from global;
-}
-
-.strumenti {
-  display: flex;
-  flex: 1 1 22rem;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-/* La ricerca prende lo spazio che resta: accanto alle viste e' larga sui
-   300px della tavola, quando va a capo riempie la sua riga. */
-.cerca {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-}
-
-@media (max-width: 40rem) {
-  /* Sul telefono il bottone dei filtri e' solo l'icona (e il numero dei
-     filtri accesi): la parola resta per chi legge con lo screen reader. */
-  .altriFiltriTesto {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-.cercaIcona {
-  position: absolute;
-  inset-inline-start: 14px;
-  color: var(--ink-3);
-  pointer-events: none;
-}
-
-.cercaCampo {
+.cerca,
+.select,
+.textarea {
   inline-size: 100%;
-  min-block-size: 40px;
-  padding: 0 14px 0 40px;
-  border: var(--border-strong);
-  border-radius: var(--radius-pill);
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background-color: var(--surface);
   color: var(--ink);
-  font-size: var(--text-ui-s);
-  transition: border-color var(--transition-fast);
-}
-
-.cercaCampo::placeholder {
-  color: var(--ink-3);
-  opacity: 1;
-}
-
-.cercaCampo:hover {
-  border-color: var(--ink-2);
-}
-
-.cercaCampo:focus-visible {
-  border-color: var(--ink);
-  outline-offset: 1px;
-}
-
-@media (pointer: coarse) {
-  .cercaCampo {
-    min-block-size: 44px;
-    font-size: var(--text-ui-m);
-  }
-}
-
-.contaFiltri {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 20px;
-  block-size: 20px;
-  padding-inline: 5px;
-  border-radius: var(--radius-pill);
-  background-color: var(--ink);
-  color: var(--on-dark);
-  font-size: var(--text-label);
-  font-variant-numeric: tabular-nums;
-}
-
-.barraFiltri + .altriFiltri {
-  margin-block-start: var(--space-3);
-}
-
-.altriFiltri {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background-color: var(--sunken);
+  font: inherit;
+  font-size: var(--step-0);
 }
 
 .spunta {
-  display: inline-flex;
+  display: flex;
+  gap: var(--space-2);
   align-items: center;
-  gap: 10px;
-  min-block-size: 44px;
-  color: var(--ink);
-  font-size: var(--text-ui-s);
+  min-block-size: 2.75rem;
+  font-size: var(--step--1);
+  line-height: var(--lh-base);
+}
+
+.spunta input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--coral);
+}
+
+.bottoniFiltri {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filtra {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-5);
+  border: 0;
+  border-radius: var(--radius);
+  background-color: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
-.casella {
-  composes: ui-casella from global;
+.azzera {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
-.nessuno {
-  display: grid;
-  justify-items: start;
+/* --- l'esportazione --------------------------------------------------- */
+.esporta {
+  margin-block-end: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background-color: var(--surface-sunken);
+}
+
+.esportaEtichetta {
+  display: block;
+  margin-block-end: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+}
+
+.esportaRiga {
+  display: flex;
   gap: var(--space-3);
-  padding: var(--space-6) var(--space-5);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-lg);
-  color: var(--ink-2);
-  font-size: var(--text-body-s);
+  align-items: center;
+  flex-wrap: wrap;
 }
 
-/* --- la tabella ---------------------------------------------------------- */
-
-.tabella {
-  composes: ui-scheda from global;
-  container: tabella / inline-size;
-  overflow: hidden; /* gli angoli tondi tagliano anche il fondo delle righe */
+.esportaRiga .select {
+  inline-size: auto;
+  flex: 1 1 12rem;
 }
 
-.intestazione {
-  display: none;
+.scarica {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* --- i risultati ------------------------------------------------------ */
+.risultati {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--step--1);
 }
 
 .elenco {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.elenco > li + li {
-  border-block-start: var(--border);
-}
-
-/* LA RIGA, STRETTA: avatar, chi e', e i due gesti a destra. Tutta la riga
-   apre la scheda (il nome si allarga a coprirla, vedi .nome::after); i due
-   controlli stanno sopra e restano cliccabili da soli. */
 .riga {
-  position: relative;
+  padding: var(--space-4);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+}
+
+.rigaTesta {
   display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: 14px 2px 14px 16px; /* a destra ci pensa il bersaglio della casella */
-  transition: background-color var(--transition-fast);
-}
-
-.riga:hover {
-  background-color: var(--paper);
-}
-
-.persona {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  gap: 14px;
-  min-inline-size: 0;
-}
-
-.personaTesto {
-  display: grid;
-  gap: 3px;
-  min-inline-size: 0;
-}
-
-/* Il nome e le etichette vanno a capo invece di tagliarsi: un'etichetta
-   tagliata a meta' non dice niente. */
-.personaRiga {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px var(--space-2);
 }
 
 .nome {
   color: var(--ink);
-  font-size: var(--text-ui-m);
-  font-weight: var(--weight-semibold);
-  line-height: 1.3;
+  font-size: var(--step-1);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--ls-heading);
   text-decoration: none;
-}
-
-.nome::after {
-  content: '';
-  position: absolute;
-  inset: 0;
 }
 
 .nome:hover {
-  color: var(--ink);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.2em;
 }
 
-/* Il fuoco da tastiera disegna l'anello intorno a tutta la riga, che e'
-   quello che si apre: intorno al solo nome sembrerebbe un link fra tanti. */
-@supports selector(:has(*)) {
-  .nome:focus-visible {
-    outline: none;
-  }
-
-  .riga:has(.nome:focus-visible) {
-    box-shadow: inset 0 0 0 3px var(--coral-ink);
-  }
-}
-
-.tag {
-  composes: ui-etichetta from global;
-}
-
-.tagU16 {
-  composes: ui-etichetta ui-tono-u16 from global;
-}
-
-.meta {
-  color: var(--ink-2);
-  font-size: var(--text-ui-s);
-  line-height: 1.4;
-}
-
-.info,
-.esito,
-.freccia {
-  display: none;
-}
-
-.contatto {
-  position: relative;
-  z-index: 1;
+.rigaSpunta {
   display: flex;
-  flex: none;
+  gap: var(--space-2);
   align-items: center;
-  gap: 2px;
+  min-block-size: 2.75rem;
+  color: var(--muted);
+  font-size: var(--step--1);
 }
 
-/* Sul telefono «Scrivi» e' il fumetto tondo da 40px della tavola Figma; la
-   parola resta per lo screen reader. */
-.scrivi {
-  display: inline-grid;
-  grid-auto-flow: column;
-  place-items: center;
-  gap: 6px;
-  inline-size: 40px;
-  block-size: 40px;
-  border: var(--border-strong);
-  border-radius: var(--radius-pill);
-  background-color: var(--surface);
-  color: var(--ink);
-  font-size: var(--text-ui-s);
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color var(--transition-fast);
+.rigaSpunta input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--coral);
 }
 
-.scrivi:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.scriviTesto {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.senzaNumero {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 40px;
-  color: var(--ink-3);
-}
-
-.spuntaRiga {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  cursor: pointer;
+.etichette {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  margin: var(--space-2) 0 0;
 }
 
 .badge {
-  composes: ui-etichetta from global;
+  padding: 0.15rem var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  line-height: 1.6;
 }
 
-.badgeOk {
-  composes: ui-tono-ok from global;
+.badge_accettato {
+  background-color: var(--esito-plus-soft);
+  color: var(--esito-plus);
 }
 
-.badgeSpento {
-  composes: ui-tono-spento from global;
+.badge_eventi {
+  background-color: var(--esito-event-soft);
+  color: var(--esito-event);
 }
 
-.esitoBreve {
-  composes: ui-etichetta from global;
+.badge_escluso {
+  background-color: var(--line-soft);
+  color: var(--muted);
 }
 
-.daDecidere {
-  color: var(--ink-3);
-  font-size: var(--text-ui-s);
+.badge_contattata {
+  background-color: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge_attenzione {
+  background-color: var(--esito-attesa-soft);
+  color: var(--esito-attesa);
+}
+
+.punti,
+.citta {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.azioni {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+  margin: var(--space-3) 0 0;
+}
+
+/* Il verde di WhatsApp e' il verde di WhatsApp: qui non e' decorazione, e'
+   il modo in cui si riconosce il bottone senza leggerlo. */
+.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--whatsapp);
+  color: #ffffff;
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.apri {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--coral-text);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .erroreRiga {
-  flex-basis: 100%;
-  padding-inline-start: 54px; /* sotto il nome, non sotto l'avatar */
-  color: var(--coral-ink);
-  font-size: var(--text-ui-s);
-  line-height: 1.4;
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+  font-size: var(--step--1);
 }
 
-/* LE RIGHE GIA' SCRITTE restano dove sono ma si spengono: il fondo incavato
-   e il testo un gradino piu' chiaro. La casella invece resta piena, perche'
-   e' quella che si tocca per tornare indietro. */
-.rigaFatta {
-  background-color: color-mix(in srgb, var(--sunken) 50%, var(--surface));
-}
+/* --- aggiunte per ricalcare il pannello delle foto --------------------- */
 
-.rigaFatta .nome {
-  color: var(--ink-2);
-  font-weight: var(--weight-medium);
-}
-
-.rigaFatta .meta,
-.rigaFatta .progetto,
-.rigaFatta .arrivata {
-  color: var(--ink-3);
-}
-
-.rigaFatta .persona > :first-child,
-.rigaFatta .tag,
-.rigaFatta .tagU16,
-.rigaFatta .badge,
-.rigaFatta .esitoBreve,
-.rigaFatta .scrivi {
-  opacity: 0.6;
-}
-
-/* Abbastanza spazio per la parola: il fumetto torna una pillola. */
-@container tabella (min-width: 30rem) {
-  .scrivi {
-    inline-size: auto;
-    block-size: 36px;
-    padding-inline: var(--space-3);
-  }
-
-  .scriviTesto {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-}
-
-/* LA RIGA, LARGA: le colonne della tavola Figma (372, 210, 104, 172, 140 e
-   la freccia su 1088px), in proporzione. */
-@container tabella (min-width: 50rem) {
-  .intestazione,
-  .riga {
-    display: grid;
-    grid-template-columns:
-      minmax(0, 23fr) minmax(0, 13fr) minmax(0, 6.5fr) minmax(0, 10.5fr)
-      minmax(0, 8.5fr) 20px;
-    column-gap: var(--space-4);
-    align-items: center;
-    padding-inline: 20px;
-  }
-
-  .intestazione {
-    min-block-size: 44px;
-    border-block-end: var(--border);
-    color: var(--ink-2);
-    font-size: var(--text-label);
-    font-weight: var(--weight-semibold);
-    line-height: 1.33;
-  }
-
-  .riga {
-    min-block-size: 76px;
-    padding-block: var(--space-3);
-  }
-
-  .info {
-    display: contents;
-  }
-
-  .progetto {
-    color: var(--ink);
-    font-size: var(--text-ui-s);
-    line-height: 1.4;
-  }
-
-  .arrivata {
-    color: var(--ink-2);
-    font-size: var(--text-ui-s);
-    white-space: nowrap;
-  }
-
-  .contatto {
-    gap: 4px;
-    justify-self: start;
-  }
-
-  .scrivi {
-    block-size: 32px;
-  }
-
-  .esito {
-    display: block;
-  }
-
-  .freccia {
-    display: block;
-    justify-self: end;
-    color: var(--ink-3);
-  }
-
-  .metaQuando,
-  .esitoBreve {
-    display: none;
-  }
-
-  .erroreRiga {
-    grid-column: 1 / -1;
-    padding-block-start: var(--space-1);
-  }
-}
-
-/* --- in fondo ------------------------------------------------------------ */
-
-.piede {
-  color: var(--ink-3);
-  font-size: var(--text-ui-s);
-  line-height: 1.5;
-}
-
-.pagina > .piede {
-  margin-block-start: var(--space-4);
-}
-
-.note {
-  display: grid;
-  gap: var(--space-2);
-  max-inline-size: 44rem;
-  padding-block-start: var(--space-5);
-  border-block-start: var(--border);
-  color: var(--ink-2);
-  font-size: var(--text-ui-s);
-  line-height: 1.5;
-}
-
-.linkNota {
-  color: var(--ink);
-  font-weight: var(--weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* --- l'avviso con Annulla ------------------------------------------------- */
-
-/* Fermo in basso al centro della colonna del contenuto, scuro, con un
-   Annulla: e' il modo di rimediare a una spunta sbagliata senza cercare la
-   riga. Il nodo c'e' sempre e non e' mai nascosto allo screen reader, che
-   cosi' annuncia il testo quando arriva; a vista c'e' solo quando ha
-   qualcosa da dire, e da vuoto non ha niente da leggere. */
-.avviso {
-  position: fixed;
-  inset-block-end: max(var(--space-5), env(safe-area-inset-bottom));
-  inset-inline-start: 50%;
-  z-index: var(--z-toast);
+/* La spunta quando e' gia' stato scritto: verde, perche' nell'elenco la si
+   cerca con l'occhio e non leggendola. */
+.rigaSpuntaFatta {
   display: flex;
+  gap: var(--space-2);
   align-items: center;
-  gap: var(--space-5);
-  max-inline-size: calc(100vw - 2 * var(--container-pad));
-  padding: 12px 18px;
-  border-radius: var(--radius-md);
-  background-color: var(--ink);
-  box-shadow: var(--shadow-pop);
-  color: var(--on-dark);
-  font-size: var(--text-ui-s);
-  line-height: 1.4;
-  opacity: 0;
-  transform: translate(-50%, 8px);
-  pointer-events: none;
-}
-
-/* Dal computer il centro e' quello della colonna, non dello schermo: la
-   barra laterale e' larga 256px. */
-@media (min-width: 60rem) {
-  .avviso {
-    inset-inline-start: calc(50% + 128px);
-  }
-}
-
-/* Entra con una dissolvenza; esce di colpo, perche' il testo se ne va
-   nello stesso istante e una pillola scura vuota che sfuma non dice niente. */
-.avvisoVisibile {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  pointer-events: auto;
-  transition:
-    opacity var(--transition),
-    transform var(--transition);
-}
-
-.avvisoAnnulla {
-  flex: none;
-  min-block-size: 44px;
-  margin-block: -12px;
-  color: var(--on-dark);
+  min-block-size: 2.75rem;
+  color: var(--esito-plus);
+  font-size: var(--step--1);
   font-weight: var(--weight-semibold);
+}
+
+.rigaSpuntaFatta input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  accent-color: var(--esito-plus);
+}
+
+/* La proposta del punteggio, quando un esito ancora non c'e'. Gli stessi tre
+   toni della scheda: le due pagine devono dire la stessa cosa con lo stesso
+   colore. */
+.proposta_accettato {
+  background-color: var(--esito-plus-soft);
+  color: var(--esito-plus);
+}
+
+.proposta_valutare {
+  background-color: var(--esito-attesa-soft);
+  color: var(--esito-attesa);
+}
+
+.proposta_eventi {
+  background-color: var(--esito-event-soft);
+  color: var(--esito-event);
+}
+
+.statoRiga {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--esito-event);
+  font-size: var(--step--1);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.social:hover {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.2em;
 }
 
-.avvisoAnnulla:hover {
-  color: var(--on-dark);
-}
-
-.avvisoAnnulla:focus-visible {
-  outline: var(--focus-ring-invert);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avviso,
-  .avvisoVisibile {
-    transform: translateX(-50%);
-  }
+.social:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
