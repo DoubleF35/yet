@@ -196,5 +196,44 @@
         "alt": "La foto di gruppo a fine serata: quattro ragazzi in primo piano davanti alla sala, e dietro di loro tutti gli altri seduti sulle sedie, girati verso l’obiettivo."
       }
     ]
+  },
+  "torino-aperitivo-natale": {
+    "copertina": "01-copertina-tutti-al-tavolo",
+    "scatti": [
+      {
+        "id": "torino-aperitivo-natale/01-copertina-tutti-al-tavolo",
+        "base": "01-copertina-tutti-al-tavolo",
+        "w": 2576,
+        "h": 1932,
+        "misure": [
+          800,
+          1600,
+          2400
+        ],
+        "alt": "Una lunga tavolata al Bar Biffi: ragazzi seduti uno di fronte all’altro che parlano, spritz e acqua sul tavolo."
+      },
+      {
+        "id": "torino-aperitivo-natale/02-si-racconta-in-piedi",
+        "base": "02-si-racconta-in-piedi",
+        "w": 1932,
+        "h": 2576,
+        "misure": [
+          800,
+          1600
+        ],
+        "alt": "Un gruppo in piedi tra i tavoli: un ragazzo racconta a braccia aperte, gli altri ascoltano e ridono."
+      },
+      {
+        "id": "torino-aperitivo-natale/03-chiacchiere-a-fine-tavolo",
+        "base": "03-chiacchiere-a-fine-tavolo",
+        "w": 1932,
+        "h": 2576,
+        "misure": [
+          800,
+          1600
+        ],
+        "alt": "A fine tavolo due ragazzi si parlano da vicino, dietro altri in piedi che chiacchierano."
+      }
+    ]
   }
 }

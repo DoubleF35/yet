@@ -119,6 +119,26 @@ export const EVENTI = [
       'Il 18 settembre il primo incontro YET a Roma: un aperitivo per conoscersi di persona, confrontarsi sui progetti e incontrare altri della stessa età che stanno costruendo qualcosa.',
     ],
   },
+  {
+    slug: 'torino-aperitivo-natale',
+    /* L'identificativo su Firestore non lo sappiamo: il resoconto resta
+       raggiungibile dal suo indirizzo e dalle serate gia' fatte. */
+    meetupId: null,
+    titolo: 'YET Vol. 4: Aperitivo di Natale',
+    citta: 'Torino',
+    data: '2026-12-12T16:30:00+01:00',
+    luogo: 'Bar Biffi',
+    indirizzo: 'Corso Vittorio Emanuele II 199',
+    ospiti: [],
+    /* Erano 15 posti, ma quanti sono venuti davvero non lo sappiamo. */
+    presenti: null,
+    /* Gli scatti arrivano dal gruppo. */
+    fotografo: null,
+    racconto: [
+      'Il 12 dicembre l’evento di fine anno di YET: ci siamo trovati al Bar Biffi e ci siamo raccontati com’è andato il 2026. Cosa abbiamo costruito, cosa ha funzionato, cosa no, cosa vogliamo fare nel 2027. Niente palco, niente slide, niente scaletta.',
+      'Si arrivava, si ordinava e ci si sedeva. Chi voleva raccontava cosa sta costruendo, chi voleva ascoltava, e ognuno ha conosciuto qualcuno con cui valeva la pena parlare. Per chi era già dei nostri è stato un modo per festeggiare, per chi non era mai venuto il modo più semplice per iniziare.',
+    ],
+  },
 ]
 
 const PER_SLUG = new Map(EVENTI.map((e) => [e.slug, e]))
