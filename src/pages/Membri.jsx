@@ -5,7 +5,7 @@ import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import MappaItalia, { REGIONI_IN_TUTTO, useLuoghi } from '../components/MappaItalia.jsx'
 import SchedaMembro from '../components/SchedaMembro.jsx'
-import { PERSONE_SOLO_NEL_GRUPPO } from '../config/gruppo.js'
+import { PERSONE_SOLO_NEL_GRUPPO, conChiStaSoloSullaMappa } from '../config/gruppo.js'
 import { useAuth } from '../lib/auth.jsx'
 import {
   cittaValida,
@@ -133,7 +133,10 @@ export default function Membri() {
   /* Tutte le citta', anche quelle di una persona sola: la mappa ne ha un
      puntino per ciascuna, e toccare Gela deve mostrare chi c'e' a Gela. */
   const citta = useMemo(() => tutteLeCitta(members), [members])
-  const luoghi = useLuoghi(members, status === 'ready', citta)
+  /* Sulla mappa anche chi un profilo non ce l'ha (config/gruppo.js): accende
+     il suo puntino, ma qui sotto non ha una scheda. */
+  const perMappa = useMemo(() => conChiStaSoloSullaMappa(members), [members])
+  const luoghi = useLuoghi(perMappa, status === 'ready', citta)
 
   /* La citta' scelta vive nell'INDIRIZZO e non in uno useState, cosi'
      /vetrina?citta=roma e' un link che si puo' mandare a qualcuno. `replace`

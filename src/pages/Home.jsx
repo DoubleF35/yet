@@ -9,6 +9,7 @@ import Ospiti from '../components/Ospiti.jsx'
 import Persone from '../components/Persone.jsx'
 import Serate from '../components/Serate.jsx'
 import { EVENTI, eventoDiSlug } from '../config/eventi.js'
+import { conChiStaSoloSullaMappa } from '../config/gruppo.js'
 import { conProfiliDelCodice } from '../config/profili.js'
 import gallerie from '../data/gallerie.json'
 import { tutteLeCitta } from '../lib/citta.js'
@@ -409,7 +410,9 @@ function useMappaDeiMembri(attiva) {
 
   const elenco = membri ?? NESSUNO
   const citta = useMemo(() => tutteLeCitta(elenco), [elenco])
-  const luoghi = useLuoghi(elenco, letti, citta, attiva)
+  /* Piu' chi sta sulla mappa senza un profilo: vedi config/gruppo.js. */
+  const perMappa = useMemo(() => conChiStaSoloSullaMappa(elenco), [elenco])
+  const luoghi = useLuoghi(perMappa, letti, citta, attiva)
 
   return { luoghi, errore: fallita || !isFirebaseConfigured }
 }
