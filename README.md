@@ -1444,6 +1444,35 @@ niente ripristino a un istante preciso (sono funzioni del piano Blaze). Quindi:
 
 Per questo c'è l'export.
 
+### Quante visite regge il piano gratuito
+
+Firestore gratis da' **50.000 letture al giorno**, e il conto riparte alle 9 di
+mattina ora italiana (mezzanotte in California). Una lettura e' un documento:
+chi apre la home e scorre fino alla mappa ne costa un centinaio abbondante,
+quasi tutte per l'elenco dei membri, che serve a sapere chi vive dove.
+
+| Cosa apre                     | Letture, con 90 profili |
+| ----------------------------- | ----------------------- |
+| la home fino in fondo         | circa 115               |
+| la vetrina, o una citta'      | circa 100               |
+| un profilo da un link         | 91                      |
+| le pagine dopo, stessa visita | quasi niente            |
+
+Sono **quattro o cinquecento visite al giorno**, e il numero scende quando i
+membri salgono. Finita la quota Firestore risponde `429 Quota exceeded`: resta
+in piedi quello che sta nel codice (la home, il Cantiere, i Volumi, i
+resoconti), mentre la vetrina, i profili, le iscrizioni e il pannello possono
+dare errore finche' il conto non riparte. Quante ne restano si vede nella
+console di Firebase, in **Firestore Database > Usage**.
+
+Due regole che vengono da qui:
+
+- **Le prove automatiche non si fanno sul database vero.** Un giro di tutte le
+  pagine in quattro formati costa migliaia di letture, e a finire la quota ci
+  rimettono i visitatori veri. E' gia' successo.
+- **Con la quota finita non si pubblica.** Il build legge i profili per farne
+  una pagina ciascuno: se Firestore rifiuta, il sito esce senza.
+
 ### Fare un backup
 
 ```bash
