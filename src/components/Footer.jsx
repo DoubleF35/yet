@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import Icona from './Icona.jsx'
 import { CONTACT_EMAIL } from '../config/socials.js'
+import { PROVA, SITO_VERO } from '../lib/base.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { LOGO_SU_FOTO } from '../lib/marchio.js'
 import { useSocials } from '../lib/socials.jsx'
@@ -105,6 +106,12 @@ export default function Footer() {
             </nav>
           </div>
         </div>
+
+        {PROVA && (
+          <p className={s.prova}>
+            {t('versione.riga')} <a href={SITO_VERO}>{t('versione.vero')}</a>.
+          </p>
+        )}
 
         <div className={s.sotto}>
           <p>{t('footer.copyright', { anno })}</p>

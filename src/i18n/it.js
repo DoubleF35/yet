@@ -51,6 +51,16 @@ export default {
     accediGoogle: 'Accedi con Google',
   },
 
+  /* --- la versione di prova ----------------------------------------------
+     Si vedono solo su yetcommunity.it/prova (vedi lib/base.js): un segno
+     accanto al logo, una riga in fondo, un avviso dove i dati sono veri. */
+  versione: {
+    etichetta: 'prova',
+    riga: 'Questa è la versione di prova del sito.',
+    vero: 'Quello vero è yetcommunity.it',
+    dati: 'Sei sulla versione di prova del sito, ma i dati sono veri: quello che mandi da qui ci arriva davvero.',
+  },
+
   /* --- fondo pagina ----------------------------------------------------- */
   footer: {
     doveTrovarci: 'Dove trovarci',

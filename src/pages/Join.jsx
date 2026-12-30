@@ -12,6 +12,7 @@ import { anniCompiuti } from '../config/candidatura.js'
 import { eventoDiSlug } from '../config/eventi.js'
 import gallerie from '../data/gallerie.json'
 import { authErrorText, isInAppBrowser, useAuth } from '../lib/auth.jsx'
+import { PROVA } from '../lib/base.js'
 import {
   BIO_MAX,
   LOCATION_MAX,
@@ -279,6 +280,7 @@ function Ingresso({ firebaseMissing }) {
         <p className={s.lead}>{t('join.lead')}</p>
 
         {firebaseMissing && <ConfigNotice />}
+        {PROVA && <p className={s.config}>{t('versione.dati')}</p>}
 
         <div className={s.google}>
           <button
@@ -1067,6 +1069,7 @@ function Modulo({ firebaseMissing }) {
         </p>
 
         {firebaseMissing && <ConfigNotice />}
+        {PROVA && <p className={s.config}>{t('versione.dati')}</p>}
 
         {modifica && !appenaMandata ? (
           <StatoCandidatura stato={profile.status} />

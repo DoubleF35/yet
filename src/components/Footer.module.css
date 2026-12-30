@@ -111,6 +111,18 @@
   display: none;
 }
 
+/* Solo sulla versione di prova. */
+.prova {
+  margin-block-start: var(--space-7);
+  color: var(--on-dark-2);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
+}
+
+.prova a:hover {
+  color: var(--on-dark);
+}
+
 /* --- sotto --------------------------------------------------------------- */
 
 .sotto {

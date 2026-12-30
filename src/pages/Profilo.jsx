@@ -5,6 +5,7 @@ import Avatar from '../components/Avatar.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Icona from '../components/Icona.jsx'
 import { useAuth } from '../lib/auth.jsx'
+import { indirizzoIntero } from '../lib/base.js'
 import { conProfiliDelCodice } from '../config/profili.js'
 import { etichettaRuolo } from '../lib/citta.js'
 import { formatDate, getMemberProfile, listUsers } from '../lib/db.js'
@@ -275,9 +276,8 @@ export default function Profilo() {
 
   /* Si condivide sempre l'indirizzo CON IL NOME, anche se questa pagina e'
      stata aperta con l'identificativo interno: chi riceve il link deve
-     ricevere quello leggibile. `origin` e non un dominio scritto a mano, cosi'
-     in prova locale si condivide l'indirizzo locale. */
-  const indirizzo = `${window.location.origin}${memberPath(membro)}`
+     ricevere quello leggibile. */
+  const indirizzo = indirizzoIntero(memberPath(membro))
 
   async function condividiProfilo() {
     /* condividi() va chiamata subito, senza await prima: il foglio di sistema

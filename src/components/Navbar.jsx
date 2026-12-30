@@ -6,6 +6,7 @@ import Icona from './Icona.jsx'
 import LangSwitch from './LangSwitch.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { useI18n } from '../lib/i18n.jsx'
+import { PROVA } from '../lib/base.js'
 import { LOGO } from '../lib/marchio.js'
 
 import s from './Navbar.module.css'
@@ -181,6 +182,7 @@ export default function Navbar() {
         <Link to="/home" className={s.brand} aria-label={t('nav.vaiAllaHome')}>
           <img className={s.logo} src={LOGO} alt="YET" width="486" height="291" />
         </Link>
+        {PROVA && <span className={s.prova}>{t('versione.etichetta')}</span>}
 
         <ul className={s.links}>
           {LINKS.map((link) => (

@@ -22,7 +22,7 @@
  * cambiare l'intera architettura del progetto per un sito di otto pagine.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -32,7 +32,23 @@ import { conProfiliDelCodice } from '../src/config/profili.js'
 
 const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(RADICE, 'dist')
-const SITO = 'https://yetcommunity.it'
+
+/* La stessa base che ha usato Vite: '/' per il sito vero, '/prova/' per la
+   versione di prova su yetcommunity.it/prova. Diversa da '/' vuol dire prova,
+   come in src/lib/base.js, e per la prova cambiano tre cose:
+
+     - ogni pagina porta noindex e perde il canonico: e' una copia del sito
+       con dentro del lavoro a meta', e Google non la deve ne' trovare ne'
+       confondere con quello vero;
+     - non c'e' la sitemap;
+     - spariscono i file che contano solo in radice (robots.txt, 404.html, la
+       verifica di Google): in una sottocartella non li legge nessuno. */
+const BASE = process.env.VITE_BASE || '/'
+const PROVA = BASE !== '/'
+const SITO = `https://yetcommunity.it${BASE.replace(/\/$/, '')}`
+
+const NOINDEX = '<meta name="robots" content="noindex, nofollow" />'
+const CANONICO = /\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/
 
 /**
  * Le rotte pubbliche, con il testo che le distingue.
@@ -202,6 +218,10 @@ function scriviPagina(rotta) {
   html = sostituisci(html, /(<link\s+rel="canonical"\s+href=")[^"]*(")/, `$1${url}$2`)
   html = sostituisci(html, /(<meta\s+property="og:url"\s+content=")[^"]*(")/, `$1${url}$2`)
 
+  if (PROVA) {
+    html = html.replace(CANONICO, '').replace('</title>', `</title>\n    ${NOINDEX}`)
+  }
+
   /* Il poster dell'intro si precarica SOLO sull'intro, che sta su "/".
      Altrove non lo usa nessuno: e' quello che il tag <video> mostra mentre il
      filmato arriva, e non c'e' nessun <video> in /privacy.
@@ -304,13 +324,13 @@ function scriviGuscioPannello(percorso) {
   html = sostituisci(
     html,
     /<title>[\s\S]*?<\/title>/,
-    '<title>Pannello · YET</title>\n    <meta name="robots" content="noindex, nofollow" />',
+    `<title>Pannello · YET</title>\n    ${NOINDEX}`,
   )
 
   /* Via il canonico: quello di partenza punta alla home, e dire a un motore
      di ricerca "questa pagina e' la home" e' peggio che non dirgli niente.
      Con il noindex non cambia l'esito, ma lascia il file onesto. */
-  html = html.replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, '')
+  html = html.replace(CANONICO, '')
   html = html.replace(PRELOAD_POSTER, '')
 
   html = html.replace(
@@ -567,6 +587,17 @@ const sitemap =
     .join('\n') +
   '\n</urlset>\n'
 
-writeFileSync(join(DIST, 'sitemap.xml'), sitemap)
-console.log(`\n  sitemap.xml                    ${ROTTE.length - 1 + paginaEventi.length + paginaMembri.length} indirizzi`)
+if (PROVA) {
+  /* `force`: sitemap.xml arriva da public/ con la copia di Vite, ma se un
+     giorno non ci fosse piu' non e' un motivo per fermare il build. */
+  for (const nome of readdirSync(DIST)) {
+    if (/^(sitemap\.xml|robots\.txt|404\.html|google[0-9a-f]+\.html)$/.test(nome)) {
+      rmSync(join(DIST, nome), { force: true })
+    }
+  }
+  console.log(`\n  versione di prova su ${BASE}: noindex ovunque, niente sitemap`)
+} else {
+  writeFileSync(join(DIST, 'sitemap.xml'), sitemap)
+  console.log(`\n  sitemap.xml                    ${ROTTE.length - 1 + paginaEventi.length + paginaMembri.length} indirizzi`)
+}
 console.log('\nFatto.')

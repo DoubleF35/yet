@@ -73,6 +73,19 @@
   }
 }
 
+/* Solo sulla versione di prova: dice dove si e', senza una fascia in cima che
+   sposterebbe tutto il resto. */
+.prova {
+  margin-inline-start: calc(var(--space-3) * -1);
+  padding: 2px 8px;
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: 1.33;
+}
+
 /* --- le pagine ----------------------------------------------------------- */
 
 .links {

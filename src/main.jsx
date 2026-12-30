@@ -30,6 +30,7 @@ import './styles/ui.css'
 
 import App from './App.jsx'
 import { AuthProvider } from './lib/auth.jsx'
+import { BASE, conBase } from './lib/base.js'
 import { I18nProvider } from './lib/i18n.jsx'
 
 // BrowserRouter, quindi indirizzi veri: /eventi e non /#/eventi.
@@ -89,7 +90,7 @@ function ripristinaIndirizzo() {
      Le due voci sono le sole pagine che esistono come file e che hanno sotto
      di se' un segmento variabile: la vetrina, con il nome di un membro, e
      l'elenco delle candidature, con l'identificativo di una. */
-  const BASI = ['/vetrina/', '/admin/candidature/']
+  const BASI = ['/vetrina/', '/admin/candidature/'].map(conBase)
   const base = BASI.find((b) => window.location.pathname === b)
   if (!base) return
 
@@ -101,7 +102,7 @@ ripristinaIndirizzo()
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <I18nProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={BASE}>
         <AuthProvider>
           <App />
         </AuthProvider>

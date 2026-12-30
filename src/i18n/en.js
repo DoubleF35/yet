@@ -53,6 +53,13 @@ export default {
   },
 
   /* --- footer ----------------------------------------------------------- */
+  versione: {
+    etichetta: 'preview',
+    riga: 'This is the preview version of the site.',
+    vero: 'The real one is yetcommunity.it',
+    dati: 'You are on the preview version of the site, but the data is real: whatever you send from here reaches us.',
+  },
+
   footer: {
     doveTrovarci: 'Where to find us',
     ilSito: 'The site',

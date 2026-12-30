@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Per dominio custom (yetcommunity.it) la base dev'essere '/'
-const REPO_NAME = ''
+// La base: '/' per yetcommunity.it, '/prova/' per la versione di prova. La
+// decide VITE_BASE, che il workflow imposta; in locale resta '/'.
+const BASE = process.env.VITE_BASE || '/'
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   plugins: [react()],
-  base: '/',
+  base: BASE,
   build: {
     outDir: 'dist',
     assetsInlineLimit: 4096,
@@ -15,4 +16,4 @@ export default defineConfig(({ command }) => ({
     port: 5173,
     host: true,
   },
-}))
+})
