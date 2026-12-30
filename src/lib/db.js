@@ -30,6 +30,7 @@ import {
 import { auth, db, isFirebaseConfigured } from './firebase.js'
 import { isAdminEmail } from '../config/admins.js'
 import { PERSONE_SOLO_NEL_GRUPPO } from '../config/gruppo.js'
+import { conProfiliDelCodice } from '../config/profili.js'
 import {
   FONTI,
   N_EVENTI,
@@ -1856,26 +1857,21 @@ export async function setOspiti(nomi) {
 const GRUPPO = 'gruppo'
 
 /**
- * Il numero della home: i profili approvati, piu' le persone che sono nel
- * gruppo WhatsApp ma sul sito no. Quella seconda cifra sta in
- * config/gruppo.js, con la data in cui e' stata fissata e quando riguardarla.
- */
-export async function contaMembri() {
-  return (await contaMembriEProfili()).membri
-}
-
-/**
- * I due numeri insieme, con una query sola: quante persone ci sono (lo
- * stesso numero di contaMembri) e quante di loro hanno un profilo sul sito.
+ * I tre numeri della home, con una query sola. Non sono intercambiabili:
  *
- * La home li usa tutti e due, e non sono intercambiabili: "145 persone" e'
- * la community, ma "Vedi tutti i 45 profili" deve contare solo chi in vetrina
- * c'e' davvero. Chi e' soltanto nel gruppo WhatsApp un profilo da aprire non
- * ce l'ha.
+ *   iscritti  chi ha un account: chi entra adesso e' quello dopo, ed e' il
+ *             numero sulla tessera;
+ *   profili   chi si vede in vetrina, quindi anche chi sta in
+ *             config/profili.js: "Vedi tutti i 91 profili";
+ *   membri    la community, quindi anche chi e' nel gruppo WhatsApp e un
+ *             profilo da aprire non ce l'ha. Quella cifra sta in
+ *             config/gruppo.js, con la data in cui e' stata fissata e quando
+ *             riguardarla.
  */
 export async function contaMembriEProfili() {
-  const profili = await countApprovedUsers()
-  return { profili, membri: profili + PERSONE_SOLO_NEL_GRUPPO }
+  const iscritti = await countApprovedUsers()
+  const profili = iscritti + conProfiliDelCodice([]).length
+  return { iscritti, profili, membri: profili + PERSONE_SOLO_NEL_GRUPPO }
 }
 
 /** Per il pannello: i numeri di telefono di chi e' nel gruppo. */

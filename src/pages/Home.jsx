@@ -45,7 +45,7 @@ const OSPITI_DAI_RESOCONTI = [
 ].sort((a, b) => a.localeCompare(b, 'it'))
 
 export default function Home() {
-  const { membri, profili } = useConti()
+  const { membri, profili, iscritti } = useConti()
   const conFoto = useProfiliConFoto()
 
   return (
@@ -60,16 +60,17 @@ export default function Home() {
 
       <FasciaCitta persone={membri} />
 
-      <ToccaATe profili={profili} />
+      <ToccaATe iscritti={iscritti} />
 
       <Ospiti predefiniti={OSPITI_DAI_RESOCONTI} />
     </>
   )
 }
 
-/** Quante persone ci sono e quanti profili. Null finche' non si sa. */
+/** Quante persone ci sono, quanti profili, quanti iscritti. Null finche' non
+    si sa. */
 function useConti() {
-  const [conti, setConti] = useState({ membri: null, profili: null })
+  const [conti, setConti] = useState({ membri: null, profili: null, iscritti: null })
 
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined

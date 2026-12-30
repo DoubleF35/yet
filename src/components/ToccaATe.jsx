@@ -33,8 +33,8 @@ import s from './ToccaATe.module.css'
  * (`yet_tessera`, dichiarata nella pagina Cookie) e non va da nessun'altra
  * parte. Ci sta perche' il bello e' tornare dopo tre mesi e mettere la spunta.
  *
- * @param {number|null} profili quanti profili ci sono, per il numero in alto:
- *   a chi non e' dentro tocca il prossimo. Null finche' non si sa.
+ * @param {number|null} iscritti quanti sono, per il numero in alto: a chi non
+ *   e' dentro tocca il prossimo. Null finche' non si sa.
  */
 
 const CHIAVE = 'yet_tessera'
@@ -80,7 +80,7 @@ function salva(d) {
   }
 }
 
-export default function ToccaATe({ profili = null }) {
+export default function ToccaATe({ iscritti = null }) {
   const { t } = useI18n()
   const { profile } = useAuth()
   const dentro = profile?.status === 'approved' ? profile : null
@@ -111,7 +111,7 @@ export default function ToccaATe({ profili = null }) {
       return nuovi
     })
 
-  const numero = useNumero(dentro, profili, vicino)
+  const numero = useNumero(dentro, iscritti, vicino)
 
   return (
     <section
@@ -391,9 +391,9 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
  * Il numero in alto. A chi e' fuori tocca il prossimo; chi e' dentro ha il suo
  * posto nella fila, contando chi si e' iscritto prima.
  */
-function useNumero(dentro, profili, vicino) {
+function useNumero(dentro, iscritti, vicino) {
   const { membri } = useMembri(vicino && dentro !== null)
-  if (!dentro) return profili > 0 ? profili + 1 : null
+  if (!dentro) return iscritti > 0 ? iscritti + 1 : null
   const mio = toDate(dentro.createdAt)
   if (!mio || !membri) return null
   const prima = membri.filter((m) => m.uid !== dentro.uid && m.createdAt && new Date(m.createdAt) < mio)

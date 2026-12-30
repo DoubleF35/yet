@@ -248,8 +248,9 @@ export default function Membri() {
     status === 'ready' && count > 0
       ? {
           persone: inTutto,
-          /* "Calabria" e' un filtro come le citta', ma una citta' non e'. */
-          citta: citta.filter((c) => !eUnaRegione(c.chiave)).length,
+          /* Con chi sta solo sulla mappa, come nella home: Pescara un puntino
+             ce l'ha. "Calabria" invece non e' una citta'. */
+          citta: tutteLeCitta(perMappa).filter((c) => !eUnaRegione(c.chiave)).length,
           regioni: luoghi?.regioni ?? null,
         }
       : null
