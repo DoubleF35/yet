@@ -1,4 +1,4 @@
-import { eventoDiSlug } from './eventi.js'
+import { EVENTI, eventoDiSlug } from './eventi.js'
 
 /**
  * I VOLUMI: ogni incontro di YET ha un numero, come i numeri di una rivista.
@@ -11,13 +11,14 @@ import { eventoDiSlug } from './eventi.js'
  * mettere davanti al nome invece che dentro.
  *
  * QUANDO SERVE TOCCARE QUESTO FILE. Quasi mai: un incontro creato dal
- * pannello prende il numero dal suo titolo ("YET Vol. 5: ..."). Una voce qui
- * serve in due casi:
+ * pannello, o un resoconto in config/eventi.js, prende il numero dal suo
+ * titolo ("YET Vol. 5: ..."). Una voce qui serve in due casi:
  *
- *   - l'incontro ha un resoconto in config/eventi.js: basta lo `slug`, il
- *     posto e la data li legge da la';
- *   - il numero nel titolo non c'e' o e' sbagliato (YET x Wave), oppure
- *     l'incontro nel pannello non e' mai stato creato (Pescara, Genova).
+ *   - il numero nel titolo non c'e' o e' sbagliato (YET x Wave, "Contact
+ *     Vol.1"). Se la serata ha un resoconto basta lo `slug`: il posto e la
+ *     data li legge da la';
+ *   - l'incontro nel pannello non e' mai stato creato, e una pagina sua non
+ *     ce l'ha (Pescara, Genova).
  *
  * `formato` e' il nome corto, quello che sta bene sotto un numero grande.
  */
@@ -76,11 +77,20 @@ function posto(numero) {
   return Number(intero) + Number(decimale) / 1000
 }
 
+/* I resoconti che qui sopra non sono nominati: il numero e il nome li dice il
+   loro titolo. Cosi' chi aggiunge una serata scrive il resoconto e basta. */
+const DAI_RESOCONTI = EVENTI.filter((e) => !VOLUMI.some((v) => v.slug === e.slug)).map((e) => ({
+  numero: numeroDalTitolo(e.titolo),
+  formato: formatoDalTitolo(e.titolo),
+  slug: e.slug,
+}))
+const SCRITTI = [...VOLUMI, ...DAI_RESOCONTI]
+
 function dalConfig(voce) {
   const resoconto = voce.slug ? eventoDiSlug(voce.slug) : null
   const data = resoconto?.data ?? voce.data
   return {
-    chiave: `vol-${voce.numero}`,
+    chiave: `vol-${voce.numero ?? voce.slug}`,
     numero: voce.numero,
     formato: voce.formato,
     citta: resoconto?.citta ?? voce.citta ?? '',
@@ -144,7 +154,7 @@ function ordina(volumi) {
  *   sito quando Firestore non risponde.
  */
 export function volumiFatti(passati = [], adesso = new Date()) {
-  const scritti = VOLUMI.map(dalConfig).filter((v) => v.quando && v.quando <= adesso)
+  const scritti = SCRITTI.map(dalConfig).filter((v) => v.quando && v.quando <= adesso)
   const nuovi = passati
     .filter((m) => String(m.title ?? '').trim() && !scritti.some((v) => stesso(v, m)))
     .map(dalPannello)
@@ -153,7 +163,7 @@ export function volumiFatti(passati = [], adesso = new Date()) {
 
 /** Il volume di una serata che ha una pagina sua, o null. */
 export function volumeDiSlug(slug) {
-  const voce = VOLUMI.find((v) => v.slug === slug)
+  const voce = SCRITTI.find((v) => v.slug === slug)
   return voce ? dalConfig(voce) : null
 }
 

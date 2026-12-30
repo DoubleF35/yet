@@ -474,13 +474,14 @@ export async function listUsers({ massimo } = {}) {
 export async function listLuoghiMembri() {
   if (!isFirebaseConfigured) throw notConfigured()
 
-  const progetto = import.meta.env.VITE_FIREBASE_PROJECT_ID
-  const chiave = import.meta.env.VITE_FIREBASE_API_KEY
+  /* Senza Content-Type, che non e' una dimenticanza: con
+     "application/json" il browser chiede prima il permesso con una richiesta
+     a parte (CORS), e l'elenco arriva dopo un giro in piu'. Il corpo e' JSON
+     lo stesso, e Firestore lo legge. */
   const risposta = await fetch(
-    `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(progetto)}/databases/(default)/documents:runQuery?key=${encodeURIComponent(chiave)}`,
+    indirizzoRest(':runQuery'),
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         structuredQuery: {
           /* Il nome serve solo a conProfiliDelCodice, per non contare due
@@ -539,10 +540,19 @@ export async function getUserProfile(uid) {
  * Gli altri errori risalgono invece al chiamante: una rete assente o le regole
  * non pubblicate non sono un profilo mancante, e mostrarli come tale
  * manderebbe a caccia del bug sbagliato.
+ *
+ * PRIMA LA PORTA PUBBLICA, POI L'SDK. Quasi sempre il profilo e' approvato e
+ * chi guarda e' un visitatore: basta una richiesta, mentre l'SDK prima di
+ * rispondere apre il suo canale, che ne costa tre o quattro. Se di li' non
+ * esce niente si chiede all'SDK, che sa chi e' collegato: il proprietario e
+ * gli admin vedono anche i profili in attesa.
  */
 export async function getMemberProfile(uid) {
   if (!isFirebaseConfigured) throw notConfigured()
   if (!uid) return null
+
+  const pubblico = await leggiPubblico(uid)
+  if (pubblico) return pubblico
 
   try {
     /* esigiRisposta prima di leggere `exists()`: un documento assente perche'
@@ -556,6 +566,40 @@ export async function getMemberProfile(uid) {
     if (err?.code === 'permission-denied') return null
     throw err
   }
+}
+
+/* L'API REST di Firestore: la stessa base dati e le stesse regole, viste da un
+   visitatore qualunque. */
+function indirizzoRest(percorso) {
+  const progetto = encodeURIComponent(import.meta.env.VITE_FIREBASE_PROJECT_ID)
+  const chiave = encodeURIComponent(import.meta.env.VITE_FIREBASE_API_KEY)
+  return `https://firestore.googleapis.com/v1/projects/${progetto}/databases/(default)/documents${percorso}?key=${chiave}`
+}
+
+/* Un profilo dalla porta pubblica, o null se di li' non si vede: non e'
+   approvato, non c'e', o la rete non risponde. Il perche' lo dira' l'SDK. */
+async function leggiPubblico(uid) {
+  try {
+    const risposta = await fetch(indirizzoRest(`/${USERS}/${encodeURIComponent(uid)}`))
+    if (!risposta.ok) return null
+    const { fields } = await risposta.json()
+    return { uid, ...campiRest(fields) }
+  } catch {
+    return null
+  }
+}
+
+/* { displayName: { stringValue: 'Ada' } } -> { displayName: 'Ada' }. Le date
+   restano testo ISO: toDate() le legge come legge un Timestamp. */
+function campiRest(campi = {}) {
+  return Object.fromEntries(Object.entries(campi).map(([nome, v]) => [nome, valoreRest(v)]))
+}
+
+function valoreRest(v) {
+  if ('mapValue' in v) return campiRest(v.mapValue.fields)
+  if ('arrayValue' in v) return (v.arrayValue.values ?? []).map(valoreRest)
+  if ('integerValue' in v) return Number(v.integerValue)
+  return Object.values(v)[0]
 }
 
 /**

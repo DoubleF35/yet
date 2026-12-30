@@ -25,8 +25,10 @@ import s from './SchedaProgetto.module.css'
  * @param {object} progetto un progetto di config/cantiere.js: `persone` e' null
  *   finche' i profili non sono arrivati, e la riga delle persone tiene il
  *   posto vuoto invece di far saltare la scheda quando arriva.
+ * @param {'h2'|'h3'} titolo il livello del nome: h3 sotto il titolo di una
+ *   sezione, h2 dove sopra c'e' gia' quello della pagina.
  */
-export default function SchedaProgetto({ progetto }) {
+export default function SchedaProgetto({ progetto, titolo: Titolo = 'h3' }) {
   const { lang, t } = useI18n()
   const nome = nellaLingua(progetto.nome, lang)
   const fatto = nellaLingua(progetto.fatto, lang)
@@ -36,7 +38,7 @@ export default function SchedaProgetto({ progetto }) {
   return (
     <article className={`${s.scheda} ${uno ? s.intera : ''}`.trim()} id={progetto.id}>
       <div className={s.testata}>
-        <h3 className={s.nome}>{nome}</h3>
+        <Titolo className={s.nome}>{nome}</Titolo>
         {sito && (
           <a
             className={s.sito}
@@ -114,13 +116,14 @@ function Chi({ persone, stesa }) {
  * prende quando sta per vedersi. Una faccia pesa venti kilobyte, e i progetti
  * sono decine.
  */
-export function VoceProgetto({ progetto }) {
+export function VoceProgetto({ progetto, titolo }) {
   const [ref, vicina] = useVicino('300px')
   const profili = useProfili(progetto.persone?.map((p) => p.uid) ?? [], vicina)
 
   return (
     <li ref={ref}>
       <SchedaProgetto
+        titolo={titolo}
         progetto={{
           ...progetto,
           persone: progetto.persone?.map((p) => profili.get(p.uid) ?? p) ?? null,
@@ -131,12 +134,12 @@ export function VoceProgetto({ progetto }) {
 }
 
 /** L'ultima scheda della fila: tratteggiata, vuota, di chi legge. */
-export function SchedaTua() {
+export function SchedaTua({ titolo: Titolo = 'h3' }) {
   const { t } = useI18n()
 
   return (
     <article className={`${s.scheda} ${s.tua}`}>
-      <h3 className={s.nome}>{t('cantiere.tuo')}</h3>
+      <Titolo className={s.nome}>{t('cantiere.tuo')}</Titolo>
       <Yet className={s.manca}>{t('cantiere.tuoManca')}</Yet>
       <p className={s.cosa}>{t('cantiere.tuoTesto')}</p>
       <div className={s.chi}>

@@ -19,18 +19,19 @@ sta nel piano gratuito Spark di Firebase.
 6. [Pubblicare le regole di sicurezza](#pubblicare-le-regole-di-sicurezza)
 7. [Deploy su GitHub Pages](#deploy-su-github-pages)
 8. [Il tema scuro, e la regola di contrasto che sorprende](#il-tema-scuro-e-la-regola-di-contrasto-che-sorprende)
-9. [Gli incontri, e perche' non sono notizie](#gli-incontri-e-perche-non-sono-notizie)
-10. [Le foto degli eventi](#le-foto-degli-eventi)
-11. [Il movimento, e le due regole che non si toccano](#il-movimento-e-le-due-regole-che-non-si-toccano)
-12. [Allegati alle notizie](#allegati-alle-notizie)
-13. [Iscrizione con approvazione](#iscrizione-con-approvazione)
-14. [Le domande di selezione, e il punteggio](#le-domande-di-selezione-e-il-punteggio)
-15. [Privacy, cookie e cosa devi compilare](#privacy-cookie-e-cosa-devi-compilare)
-16. [Dove stanno i dati, e come non perderli](#dove-stanno-i-dati-e-come-non-perderli)
-17. [Le due lingue](#le-due-lingue)
-18. [Struttura delle cartelle](#struttura-delle-cartelle)
-19. [Scelte fatte al posto tuo](#scelte-fatte-al-posto-tuo)
-20. [Problemi comuni](#problemi-comuni)
+9. [Le frasi, il Cantiere, i Volumi, le città](#le-frasi-il-cantiere-i-volumi-le-città)
+10. [Gli incontri, e perche' non sono notizie](#gli-incontri-e-perche-non-sono-notizie)
+11. [Le foto degli eventi](#le-foto-degli-eventi)
+12. [Il movimento, e le due regole che non si toccano](#il-movimento-e-le-due-regole-che-non-si-toccano)
+13. [Allegati alle notizie](#allegati-alle-notizie)
+14. [Iscrizione con approvazione](#iscrizione-con-approvazione)
+15. [Le domande di selezione, e il punteggio](#le-domande-di-selezione-e-il-punteggio)
+16. [Privacy, cookie e cosa devi compilare](#privacy-cookie-e-cosa-devi-compilare)
+17. [Dove stanno i dati, e come non perderli](#dove-stanno-i-dati-e-come-non-perderli)
+18. [Le due lingue](#le-due-lingue)
+19. [Struttura delle cartelle](#struttura-delle-cartelle)
+20. [Scelte fatte al posto tuo](#scelte-fatte-al-posto-tuo)
+21. [Problemi comuni](#problemi-comuni)
 
 ---
 
@@ -39,9 +40,11 @@ sta nel piano gratuito Spark di Firebase.
 | Rotta       | Pagina   | Cosa fa                                                                 | Serve il login? |
 | ----------- | -------- | ----------------------------------------------------------------------- | --------------- |
 | `/`         | Intro    | Video a schermo intero, poi passa alla home. Solo alla prima visita.     | no              |
-| `/home`     | Home     | Apertura fotografica, contatore dei membri, ultime notizie.             | no              |
+| `/home`     | Home     | La frase che si barra, il Cantiere, i Volumi, le persone, le città, la tessera. | no       |
 | `/vetrina`  | Vetrina  | Le persone di YET, a tessere con foto grande. (Si chiamava «Membri».)   | no              |
-| `/eventi`   | Eventi   | Gli incontri con data e luogo, poi le notizie.                          | no              |
+| `/cantiere` | Cantiere | Tutti i progetti di chi sta in YET, con una ricerca.                    | no              |
+| `/citta/<nome>` | Città | Cosa ci abbiamo fatto, chi ci vive, cosa ci si costruisce.              | no              |
+| `/eventi`   | Eventi   | Gli incontri in arrivo, i Volumi già fatti, poi le notizie.             | no              |
 | `/eventi/<slug>` | Evento | Il resoconto di una serata gia' fatta, con le sue foto.            | no              |
 | `/join`     | Join     | Cos'e' YET; dopo il login, il form del proprio profilo.                 | per il form     |
 | `/contatti` | Contatti | Canali ufficiali e mail, presi da `src/config/socials.js`.              | no              |
@@ -56,7 +59,8 @@ sta nel piano gratuito Spark di Firebase.
 | `/vetrina/<nome>` | Profilo | La pagina di una persona, con il suo nome nell'indirizzo.        | no              |
 
 `/membri` reindirizza a `/vetrina`: i link condivisi in giro prima della
-rinomina continuano a funzionare.
+rinomina continuano a funzionare. `/citta` da solo porta alla fascia delle città
+sulla home.
 
 Gli URL sono veri, senza cancelletto: `https://yetcommunity.it/vetrina`. Come
 sia possibile su GitHub Pages è spiegato in [Deploy](#deploy-su-github-pages).
@@ -454,17 +458,13 @@ che non possa diventare pubblico.
 
 ### 1. La base in `vite.config.js`
 
-```js
-const REPO_NAME = 'yet'   // <-- il nome ESATTO del repository
-```
+È `/`, perché il sito sta in cima a un dominio suo. La cambia solo la variabile
+`VITE_BASE`, che oggi usa la versione di prova (`VITE_BASE=/prova/`, qui sotto).
 
-Se il repo è `https://github.com/tizio/yet-site`, qui va `'yet-site'`.
-Se pubblichi su `tizio.github.io` (repo "root") o su un dominio tuo, metti
-`base: '/'`.
-
-In CI questo valore viene comunque sovrascritto da `VITE_BASE`, che l'action
-calcola dal nome del repository: se rinomini il repo, il deploy resta giusto
-senza toccare niente.
+Per questo gli indirizzi non si scrivono mai a mano con la barra davanti. Nei
+componenti: `import.meta.env.BASE_URL` per i file di `public/`, `<Link>` per le
+pagine, `indirizzoIntero()` di `src/lib/base.js` per un link da mandare a
+qualcuno.
 
 ### 2. I sei secret
 
@@ -518,8 +518,10 @@ rotto, `/prova` quel giorno non c'è e il resto si pubblica come sempre.
   Pages** → **Run workflow** da `main`. Il push sul branch da solo non pubblica.
 - **I dati sono quelli veri.** La prova legge e scrive lo stesso Firestore: chi
   si candida o modifica il profilo da `/prova` lo fa davvero.
-- **Per toglierla**: si cancellano i due passi «Prova» da
-  `.github/workflows/deploy.yml`.
+- **Per metterla al posto del sito vero**: si unisce il branch in `main` e si
+  cancellano i due passi «Prova» da `.github/workflows/deploy.yml`. Le scritte
+  «prova» spariscono da sole: ci sono solo quando la base non è `/`.
+- **Per toglierla e basta**: si cancellano i due passi e il branch resta lì.
 
 ### 5. Perché gli indirizzi veri funzionano (e cosa succede a un membro nuovo)
 
@@ -537,7 +539,9 @@ Qui il problema è risolto a monte. Dopo il build, `scripts/prerender.mjs`:
    pagina anche per ognuno di loro (`dist/vetrina/federicofassio/index.html`);
 3. scrive un guscio vuoto per `/admin`, `/admin/richieste` e
    `/admin/candidature`, con `noindex` e fuori dalla sitemap;
-4. rigenera `sitemap.xml` con tutti gli altri indirizzi.
+4. scrive il Cantiere e una pagina per ogni città (`dist/citta/torino/…`), con
+   gli stessi numeri che si leggono sulla pagina vera;
+5. rigenera `sitemap.xml` con tutti gli altri indirizzi.
 
 Il punto 2 usa la **chiave pubblica**, la stessa che sta nel bundle: quella
 lettura ha esattamente i permessi di un visitatore qualunque e vede solo ciò che
@@ -556,13 +560,13 @@ sviluppo serve l'app per qualunque percorso) e non si vede nel build. Si vede
 solo in produzione, e solo se si prova a mano. Per questo c'è
 `serve-pages.mjs`, qui sotto.
 
-Restano due casi che un file non possono averlo, perché sarebbe uno per
-persona: **chi viene approvato dopo l'ultima pubblicazione** e **la scheda di
-una singola candidatura**. Per loro `public/404.html` contiene un recupero,
-ristretto alle due sole forme `/vetrina/<un-segmento>` e
-`/admin/candidature/<un-segmento>`: rimbalza su `…/?p=<nome>`, e
-`src/main.jsx` rimette l'indirizzo a posto prima che l'applicazione parta,
-accettando solo quelle due basi. Tutto il resto continua a ricevere un 404
+Restano tre casi che un file non possono averlo: **chi viene approvato dopo
+l'ultima pubblicazione**, **una città che prima non aveva scritto nessuno** e
+**la scheda di una singola candidatura**. Per loro `public/404.html` contiene un
+recupero, ristretto alle sole forme `/vetrina/<un-segmento>`,
+`/citta/<un-segmento>` e `/admin/candidature/<un-segmento>`: rimbalza su
+`…/?p=<nome>`, e `src/main.jsx` rimette l'indirizzo a posto prima che
+l'applicazione parta, accettando solo quelle basi. Tutto il resto continua a ricevere un 404
 onesto, perché una pagina buona a qualunque indirizzo inventato è un "soft
 404" e a lungo andare danneggia l'indicizzazione di quelle vere.
 
@@ -622,6 +626,65 @@ lasciando intatto il coral: e' lo stesso segno, non un logo diverso.
 
 ---
 
+## Le frasi, il Cantiere, i Volumi, le città
+
+YET vuol dire «ancora», e il sito ci gioca in due modi: una cosa che non avevi
+**ancora** fatto e poi hai fatto si barra (l'apertura, la tessera); una cosa che
+manca si dice con «Yet.» in fondo («Non c'è una data. Yet.»).
+
+Quello che cambia sta in tre file di `src/config/`. Si apre il file, si
+aggiunge una voce uguale alle altre, push.
+
+### Le frasi dell'apertura: `src/config/frasi.js`
+
+Quattro frasi vere di persone vere, e una vuota per chi legge. Fra `~` c'è
+quello che la barra cancella: `~Non~ ho ~ancora~ vinto…` diventa «ho vinto…». In
+alto nel file c'è scritto come si aggiunge una frase.
+
+**Prima di mettere una persona nell'apertura le si chiede.** È la prima cosa che
+si vede del sito, col suo nome sotto.
+
+### Il Cantiere: `src/config/cantiere.js`
+
+I progetti dei membri: come si chiama, cosa fa in una riga, un risultato se c'è,
+un link se c'è, e gli **uid** di chi ci lavora. I nomi, le città e le facce
+arrivano dal profilo: qui non si scrivono, così non restano vecchi.
+
+- **Un progetto non compare da solo.** Lo aggiunge uno di voi, leggendo il
+  profilo. È una scelta: quello che c'è scritto lo ha letto qualcuno.
+- **Se chi ci lavora esce da YET**, il progetto sparisce da solo.
+- Sulla home ci sono i primi cinque del file, su `/cantiere` tutti. L'ordine non
+  è una classifica e non deve sembrarlo: niente voti, niente punteggi.
+- `/cantiere#iceroute` porta a un progetto preciso: è un link che si può mandare.
+
+### I Volumi: `src/config/volumi.js`
+
+Ogni serata ha un numero, come una rivista, e **lo prende dal suo titolo**: un
+incontro creato dal pannello come «YET Vol. 5: Pitch Night» è il Volume 5. Lo
+stesso format in un'altra città è il 5.1.
+
+Il file dice solo le eccezioni: le serate col numero che nel titolo non c'è (YET
+x Wave) e quelle che nel pannello non sono mai state create (Pescara, Genova).
+
+La prossima serata compare da sola quando il pannello ha un incontro con una
+data futura. Fino a quel momento al suo posto c'è il numero che verrà, e «Non
+c'è una data. Yet.».
+
+### Le città: nessun file
+
+Una città ha la sua pagina da quando qualcuno la scrive nel profilo, o da quando
+ci si fa una serata. «Turin» e «Torino» sono la stessa, e chi scrive una regione
+(«Calabria») ha la pagina della regione. Le regole stanno in `src/lib/citta.js`.
+
+### La tessera
+
+«Tocca a te», in fondo alla home: chi legge scrive cosa non ha ancora fatto e
+scarica un'immagine per le storie. **Non passa da nessun server**: si disegna
+nel browser (`src/lib/tessera.js`) e resta lì, nella chiave `yet_tessera` che la
+pagina Cookie dichiara.
+
+---
+
 ## Gli incontri, e perche' non sono notizie
 
 `/eventi` mostra due cose diverse: in cima gli **incontri**, sotto le
@@ -652,24 +715,22 @@ Se non ci sono incontri, il blocco **non renderizza niente**. Uno stato vuoto ha
 senso quando si cerca qualcosa che manca, non in cima a una pagina che ha
 comunque altro da mostrare.
 
-### «Dove ci siamo visti» legge due fonti
+### I Volumi leggono due fonti
 
-Il blocco sulla home mette insieme due elenchi e li ordina per data, dalla
-serata piu' recente alla piu' vecchia:
+L'elenco dei Volumi, sulla home, su `/eventi` e nelle pagine delle città, mette
+insieme:
 
 - i **resoconti** di `src/config/eventi.js`, che hanno una pagina loro;
 - gli **incontri passati** su Firestore, anche quelli che un resoconto non ce
   l'hanno.
 
-Prima leggeva solo i primi, e una serata vera come «YET x Wave» non compariva
-perche' nessuno le aveva scritto una pagina. Il legame fra le due fonti e'
-`meetupId`: un incontro che ha gia' il suo resoconto non esce due volte. Se in
-un resoconto quel campo resta `null`, la serata puo' comparire doppia, una per
-fonte: e' il motivo per cui va compilato.
+Il legame fra le due fonti e' `meetupId`: un incontro che ha gia' il suo
+resoconto non esce due volte. Se in un resoconto quel campo resta `null`, la
+serata puo' comparire doppia, una per fonte: e' il motivo per cui va compilato.
 
 Una serata senza resoconto **non diventa un link**, perche' non c'e' una pagina
 dove portare. La scheda si vede, con la sua foto se e' stata caricata dal
-pannello, e basta.
+pannello, e se no dice «Niente foto. Yet.».
 
 ### La striscia «Ci hanno ospitato»
 
@@ -802,11 +863,10 @@ Le animazioni sono poche di proposito: sono il punto in cui un sito scivola nel
 
 ### 1. Senza JavaScript il contenuto si vede
 
-Lo stato nascosto (`.out` in `Reveal.module.css`) e' applicato **dal
-JavaScript**, non e' il default del CSS. Scrivere `opacity: 0` in un foglio di
-stile e toglierlo con gli script significa che un errore di rete lascia la
-pagina con tutto il testo presente e invisibile. Cosi' il caso peggiore e' che
-il contenuto compaia senza animazione.
+Uno stato nascosto lo applica **il JavaScript**, non e' mai il default del CSS.
+Scrivere `opacity: 0` in un foglio di stile e toglierlo con gli script significa
+che un errore di rete lascia la pagina con tutto il testo presente e invisibile.
+Cosi' il caso peggiore e' che il contenuto compaia senza animazione.
 
 ### 2. Con «riduci animazioni» non si muove niente
 
@@ -817,38 +877,25 @@ accessibilita' si scrivono due volte.
 
 ### Cosa si muove
 
-- **La navbar** e' trasparente sopra la foto d'apertura e diventa vetro
-  smerigliato dopo il 12% di schermo scorso. Solo sulla home: altrove non c'e'
-  una foto sotto e il logo resterebbe sospeso nel vuoto.
-- **L'apertura** entra scaglionata, con nessun ritardo oltre i 340ms.
-- **Il parallasse**: la foto si rimpicciolisce da 1.12 a 1, sale del 12% e
-  sfuma. Tocca **solo `transform` e `opacity`**, che il compositor gestisce
-  senza ridisegnare, ed e' limitato da `requestAnimationFrame`: al massimo un
-  aggiornamento per fotogramma.
-- **Le tessere** entrano a cascata, 70ms l'una, con un tetto alla sesta: oltre,
-  l'ultima di una lista lunga aspetterebbe piu' di un secondo.
-- **Il contatore** sale da zero, ma solo quando la sezione entra davvero nello
-  schermo.
+- **La barra** passa sulla frase dell'apertura, e poi la frase cambia. Si ferma
+  con un bottone, e si ferma da sola quando non si vede.
+- **Una scheda diventa la sua pagina**: la foto cresce fino al profilo, il nome
+  di una città fino al titolo, il numero di un Volume fino al racconto. Lo fa il
+  browser con le View Transitions, e come si aggiunge a un altro posto è
+  scritto in cima a `src/lib/passaggio.js`. Dove il browser non lo sa fare il
+  link è un link.
+- **La striscia** di chi ci ha ospitato.
 
-### Due trappole trovate a caro prezzo
+Niente contatori che salgono, niente parallasse, niente blocchi che entrano
+scorrendo: c'erano, e sono stati tolti.
+
+### Una trappola trovata a caro prezzo
 
 **Le animazioni CSS battono gli stili inline.** Un'animazione d'entrata che
 finiva con `transform: scale(1)` e `animation-fill-mode: both` teneva quel
-valore per sempre e annullava il parallasse, senza nessun errore in console: la
-foto sembrava solo non muoversi. La soluzione e' `backwards` invece di `both`,
-che applica lo stato iniziale ma non trattiene quello finale.
-
-**Un elemento superato da uno scroll veloce non si rivela piu'.**
-`IntersectionObserver` smette di notificare quando l'elemento e' sopra il bordo
-alto della finestra, e succede saltando in fondo alla pagina, con un link ad
-ancora e quando il browser ripristina la posizione di scroll. In `useReveal` c'e'
-una rete di sicurezza sia al montaggio sia dentro l'osservatore.
-
-**`useReveal` usa un ref di CALLBACK e non `useRef`**, e non e' pignoleria: con
-`useRef` l'effetto gira una volta sola dopo il primo render, quindi un blocco
-dietro una condizione (`{conteggio > 0 && ...}`, con il conteggio che arriva
-dalla rete) non aggancia mai l'osservatore e resta invisibile per sempre. E' il
-bug che mostrava «0 persone stanno costruendo con noi».
+valore per sempre e annullava un altro effetto, senza nessun errore in console.
+La soluzione e' `backwards` invece di `both`, che applica lo stato iniziale ma
+non trattiene quello finale.
 
 ---
 
@@ -1559,6 +1606,9 @@ yet/
 │   ├── config/
 │   │   ├── admins.js          allowlist admin (SOLO per la UI)
 │   │   ├── citta.js           uid -> citta dei referenti (NON da' permessi)
+│   │   ├── frasi.js           le frasi dell'apertura
+│   │   ├── cantiere.js        i progetti, e gli uid di chi ci lavora
+│   │   ├── volumi.js          i numeri delle serate, dove non si ricavano
 │   │   ├── eventi.js          i resoconti delle serate: testo e meetupId
 │   │   ├── socials.js         canali, mail e testi della community
 │   │   └── legal.js           titolare del trattamento e data delle informative
@@ -1580,6 +1630,12 @@ yet/
 │   │   ├── slug.js            nome -> indirizzo, e la normalizzazione
 │   │   │                      condivisa (la usa anche prerender.mjs)
 │   │   ├── citta.js           raggruppamento per citta e filtri della vetrina
+│   │   ├── letture.js         membri e profili letti una volta sola, e quando
+│   │   │                      servono (li chiedono in tanti)
+│   │   ├── volumi.js          i Volumi, dalle due fonti
+│   │   ├── tessera.js         disegna l'immagine della tessera
+│   │   ├── passaggio.js       da una scheda alla sua pagina, animato
+│   │   ├── base.js            dove sta il sito: / oppure /prova/
 │   │   ├── share.js           copia negli appunti e foglio di condivisione
 │   │   └── db.js              tutte le query Firestore, in un posto solo
 │   │
@@ -1587,9 +1643,9 @@ yet/
 │   │                          LangSwitch, EmptyState, ErrorState, Galleria,
 │   │                          HandsDivider, RequireAdmin, ScrollToTop
 │   │
-│   ├── pages/                 Intro, Home, Membri, Profilo, Eventi, Evento,
-│   │                          Join, Contatti, Brand, Sponsor, Admin,
-│   │                          Privacy, Cookie
+│   ├── pages/                 Intro, Home, Cantiere, Citta, Membri, Profilo,
+│   │                          Eventi, Evento, Join, Contatti, Brand, Sponsor,
+│   │                          Admin, Privacy, Cookie
 │   │
 │   └── styles/
 │       ├── theme.css          TUTTI i token: colori, scala tipografica,
@@ -1810,9 +1866,9 @@ resto del sito si adegua da solo.
 
 ### Pagina bianca dopo il deploy
 
-La `base` non corrisponde al nome del repo. Apri la console del browser: se vedi
-404 su `/assets/index-….js`, è quello. Correggi `REPO_NAME` in
-`vite.config.js` (o lascia fare a `VITE_BASE` nell'action) e ripubblica.
+La `base` non corrisponde a dove sta il sito. Apri la console del browser: se vedi
+404 su `/assets/index-….js`, è quello. Controlla `VITE_BASE` in
+`.github/workflows/deploy.yml` e ripubblica.
 
 ### Il login funziona in locale ma non in produzione
 

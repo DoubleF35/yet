@@ -84,10 +84,10 @@ export default function Cantiere() {
 
       <ul className={s.griglia}>
         {trovati.map((progetto) => (
-          <VoceProgetto progetto={progetto} key={progetto.id} />
+          <VoceProgetto progetto={progetto} titolo="h2" key={progetto.id} />
         ))}
         <li>
-          <SchedaTua />
+          <SchedaTua titolo="h2" />
         </li>
       </ul>
     </div>

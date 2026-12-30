@@ -8,10 +8,10 @@ import { useAuth } from '../lib/auth.jsx'
 import { indirizzoIntero } from '../lib/base.js'
 import { conProfiliDelCodice } from '../config/profili.js'
 import { etichettaRuolo } from '../lib/citta.js'
-import { formatDate, getMemberProfile, listUsers } from '../lib/db.js'
+import { formatDate, getMemberProfile } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { messaggioErrore, useI18n } from '../lib/i18n.jsx'
-import { profiloInMemoria } from '../lib/letture.js'
+import { leggiMembri, leggiProfilo, profiloInMemoria } from '../lib/letture.js'
 import { findMemberByKey, memberLinks, memberName, memberPath } from '../lib/members.jsx'
 import { condividi } from '../lib/share.js'
 
@@ -29,11 +29,12 @@ import s from './Profilo.module.css'
  * lenta, e l'ordine conta:
  *
  *  - se sembra un uid, una singola lettura del documento basta;
- *  - altrimenti si scarica l'elenco dei profili approvati e si cerca il nome.
- *    Costa una query in piu', ma solo per chi arriva da un indirizzo leggibile,
- *    ed e' l'unico modo senza tenere un campo `slug` nel database: Firestore
- *    non sa imporre l'unicita' di un campo fra documenti, quindi garantirla
- *    richiederebbe una seconda collection di prenotazione e una migrazione.
+ *  - altrimenti si cerca il nome nell'elenco dei membri, e poi si legge quel
+ *    profilo. L'elenco e' quello leggero, senza foto: con i profili interi
+ *    ogni link condiviso scaricava 1,7 MB per mostrare una persona sola.
+ *    Un campo `slug` nel database eviterebbe l'elenco, ma Firestore non sa
+ *    imporre l'unicita' di un campo fra documenti: servirebbero una seconda
+ *    collection di prenotazione e una migrazione.
  *
  * CHI ARRIVA DA UNA SCHEDA non aspetta ne' l'una ne' l'altra: il profilo e'
  * lo stesso che ha appena visto (lib/letture.js), quindi la pagina c'e'
@@ -85,19 +86,20 @@ async function risolviMembro(chiave, inMano) {
     if (diretto) return diretto
   }
 
-  /* Con i profili di config/profili.js, che in vetrina ci sono: senza, il
-     loro nome porterebbe a "questo profilo non c'e'". Se Firestore non
-     risponde quelle pagine si vedono lo stesso, perche' stanno nel codice. */
-  let tutti
+  /* Nell'elenco ci sono anche i profili di config/profili.js, che in vetrina
+     compaiono: senza, il loro nome porterebbe a "questo profilo non c'e'". Se
+     Firestore non risponde quelle pagine si vedono lo stesso, perche' stanno
+     nel codice. */
+  let membri
   try {
-    tutti = conProfiliDelCodice(await listUsers())
+    membri = await leggiMembri()
   } catch (errore) {
     const dalCodice = findMemberByKey(conProfiliDelCodice([]), chiave)
     if (dalCodice) return dalCodice
     throw errore
   }
-  const trovato = findMemberByKey(tutti, chiave)
-  if (trovato) return trovato
+  const trovato = findMemberByKey(membri, chiave)
+  if (trovato) return trovato.dalCodice ? trovato : leggiProfilo(trovato.uid)
 
   // Ultimo tentativo: poteva essere un uid tutto minuscolo.
   return sembraUid ? null : getMemberProfile(chiave)

@@ -26,13 +26,17 @@ const SCADE = 5 * 60 * 1000
 let elenco = null
 const profili = new Map()
 
-function leggiMembri() {
+/** Tutti i membri approvati, con nome, citta' e data d'iscrizione. */
+export function leggiMembri() {
   if (elenco && Date.now() - elenco.quando < SCADE) return elenco.promessa
   const voce = { quando: Date.now(), promessa: null, valore: null }
   voce.promessa = listLuoghiMembri()
     .then(conProfiliDelCodice)
     .then((membri) => {
       voce.valore = membri
+      /* Chi sta in config/profili.js e' gia' tutto qui: chiederlo a Firestore
+         darebbe un errore, perche' un documento non ce l'ha. */
+      ricordaProfili(membri.filter((m) => m.dalCodice))
       return membri
     })
   elenco = voce
@@ -49,7 +53,8 @@ function membriInMemoria() {
   return elenco?.valore && Date.now() - elenco.quando < SCADE ? elenco.valore : null
 }
 
-function leggiProfilo(uid) {
+/** Un profilo intero, per uid. Null se non c'e' o non e' approvato. */
+export function leggiProfilo(uid) {
   let voce = profili.get(uid)
   if (!voce) {
     voce = { promessa: null, valore: undefined }
