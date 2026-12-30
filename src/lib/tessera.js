@@ -6,7 +6,8 @@ import { LOGO, LOGO_H, LOGO_W } from './marchio.js'
  * Un disegno solo per l'anteprima nella pagina e per l'immagine che si
  * scarica: quello che si vede e' quello che si ha. Fatta con l'HTML sarebbero
  * due disegni, e l'immagine scaricata non somiglierebbe mai del tutto a
- * quella vista.
+ * quella vista. L'unica cosa in piu' dell'anteprima sono i segnaposto: "Il
+ * tuo nome" dice dove va il nome, ma stampato nell'immagine sarebbe un errore.
  *
  * Resta tutto nel browser: il testo che uno scrive non parte per nessun
  * server, e l'immagine la fa il suo computer.
@@ -86,7 +87,9 @@ export function preparaTessera() {
  *   - pezzi     la frase a pezzi, da pezziDellaFrase()
  *   - vuota     la frase non e' ancora finita: al posto della fine una riga
  *   - fatta     se la barra e' passata
- *   - nome, citta
+ *   - nome, citta quello che uno ha scritto, o ''
+ *   - segnaposto { nome, citta } da mostrare in chiaro dove non c'e' ancora
+ *               niente. Solo nell'anteprima.
  *   - numero    la scritta in alto a destra
  *   - stato     la scritta in basso a sinistra
  * @param {'storie'|'feed'} formato
@@ -140,20 +143,31 @@ export function disegnaTessera(canvas, d, formato = 'storie', passo = 1) {
   ctx.fillStyle = FILO
   ctx.fillRect(x, filo, larga, 3)
 
-  ctx.fillStyle = INCHIOSTRO_2
-  adatta(ctx, d.citta, larga, 34, (c) => `500 ${c}px ${SANS}`)
-  scrivi(ctx, d.citta, x, filo - 42, 0)
-  ctx.fillStyle = INCHIOSTRO
-  const corpoNome = adatta(ctx, d.nome, larga, 52, (c) => `800 ${c}px ${SANS}`, -0.02)
-  scrivi(ctx, d.nome, x, filo - 42 - 50, corpoNome * -0.02)
+  /* Dal basso in su: se manca la citta' il nome scende al suo posto, e se
+     mancano tutti e due la frase ha piu' spazio. */
+  let piede = filo - 42
+  const citta = d.citta || d.segnaposto?.citta
+  if (citta) {
+    ctx.fillStyle = d.citta ? INCHIOSTRO_2 : INCHIOSTRO_3
+    adatta(ctx, citta, larga, 34, (c) => `500 ${c}px ${SANS}`)
+    scrivi(ctx, citta, x, piede, 0)
+    piede -= 50
+  }
+  const nome = d.nome || d.segnaposto?.nome
+  if (nome) {
+    ctx.fillStyle = d.nome ? INCHIOSTRO : INCHIOSTRO_3
+    const corpoNome = adatta(ctx, nome, larga, 52, (c) => `800 ${c}px ${SANS}`, -0.02)
+    scrivi(ctx, nome, x, piede, corpoNome * -0.02)
+    piede -= 52
+  }
 
   /* --- in mezzo: la frase --- */
   const sopra = alto + logoH + 60
-  const sotto = filo - 42 - 50 - 52 - 70
+  const sotto = piede - 70
   const pagina = impagina(ctx, inParole(d.pezzi, d.vuota), larga, sotto - sopra)
   const altezza = pagina.righe.length * pagina.corpo * INTERLINEA
   const inizio = sopra + (sotto - sopra - altezza) / 2
-  disegnaFrase(ctx, pagina, x, inizio, d.fatta, passo)
+  disegnaFrase(ctx, pagina, x, inizio, d.fatta, passo, Boolean(d.segnaposto))
 }
 
 const SITO = 'YETCOMMUNITY.IT'
@@ -245,7 +259,7 @@ function aCapo(ctx, parole, larga, corpo) {
   return righe
 }
 
-function disegnaFrase(ctx, { corpo, righe }, x0, y0, fatta, passo) {
+function disegnaFrase(ctx, { corpo, righe }, x0, y0, fatta, passo, conCursore) {
   const spazio = STRETTO * corpo
   const barre = []
   let fine = null
@@ -257,8 +271,12 @@ function disegnaFrase(ctx, { corpo, righe }, x0, y0, fatta, passo) {
       if (parola.riga) {
         ctx.fillStyle = INCHIOSTRO
         ctx.fillRect(x, base + corpo * 0.05, parola.w, corpo * 0.07)
-        ctx.fillStyle = CORAL
-        ctx.fillRect(x + corpo * 0.03, base - corpo * 0.68, corpo * 0.06, corpo * 0.62)
+        /* Il cursore dice "scrivi qui": nell'immagine resta la riga, da
+           riempire a penna. */
+        if (conCursore) {
+          ctx.fillStyle = CORAL
+          ctx.fillRect(x + corpo * 0.03, base - corpo * 0.68, corpo * 0.06, corpo * 0.62)
+        }
         continue
       }
       ctx.font = `900 ${corpo}px ${SANS}`
@@ -389,10 +407,20 @@ function mescola(da, a, quanto) {
   return `rgb(${v.join(', ')})`
 }
 
-/** L'immagine, pronta da scaricare o da condividere. */
-export function fileDellaTessera(canvas) {
+/* Il foglio su cui si disegna l'immagine da scaricare. Uno solo per tutta la
+   pagina: se ne servisse uno nuovo a ogni lettera scritta, l'iPhone finirebbe
+   la memoria che tiene per i canvas. */
+let foglio = null
+
+/**
+ * L'immagine, pronta da scaricare o da condividere: la stessa dell'anteprima,
+ * con la barra gia' passata e senza i segnaposto.
+ */
+export function fileDellaTessera(d, formato) {
+  foglio ??= document.createElement('canvas')
+  disegnaTessera(foglio, { ...d, segnaposto: null }, formato)
   return new Promise((ok, no) => {
-    canvas.toBlob((blob) => {
+    foglio.toBlob((blob) => {
       if (!blob) {
         no(new Error('Il canvas non ha dato un’immagine.'))
         return

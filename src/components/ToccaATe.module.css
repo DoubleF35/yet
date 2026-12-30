@@ -183,6 +183,14 @@
   composes: ui-bottone ui-secondario ui-piccolo from global;
 }
 
+/* "Condividi" c'e' solo dove si usa il dito, e li' e' l'azione principale:
+   una riga sua, larga quanto la tessera. Accanto agli altri due non ci sta, e
+   andando a capo da solo sembrava avanzato. */
+.condividi {
+  composes: ui-bottone ui-scuro from global;
+  flex: 1 0 100%;
+}
+
 .nota {
   margin-block-start: var(--space-3);
   color: var(--ink-3);

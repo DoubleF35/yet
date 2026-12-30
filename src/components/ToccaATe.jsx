@@ -259,8 +259,9 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
       pezzi: pezziDellaFrase(frase),
       vuota: !resto,
       fatta,
-      nome: dati.nome.trim() || t('tessera.nomeVuoto'),
-      citta: dati.citta.trim() || t('tessera.cittaVuota'),
+      nome: dati.nome.trim(),
+      citta: dati.citta.trim(),
+      segnaposto: { nome: t('tessera.nomeVuoto'), citta: t('tessera.cittaVuota') },
       numero: numero
         ? t('tessera.numero', { n: String(numero).padStart(3, '0') })
         : t('tessera.senzaNumero'),
@@ -282,17 +283,19 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
 
     let giro = 0
     let attesa = 0
+    let vivo = true
     file.current = null
     const finito = () => {
       disegnaTessera(el, disegno, formato, 1)
       /* L'immagine si prepara prima che la si chieda: `navigator.share` vuole
          essere chiamata dentro il clic, senza aspettare niente. */
       attesa = setTimeout(() => {
-        fileDellaTessera(el)
+        fileDellaTessera(disegno, formato)
           .then((f) => {
-            file.current = f
+            /* Chi intanto ha scritto un'altra lettera vuole quella dopo. */
+            if (vivo) file.current = f
           })
-          .catch(() => setErrore(true))
+          .catch(() => vivo && setErrore(true))
       }, 250)
     }
 
@@ -315,6 +318,7 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
     }
 
     return () => {
+      vivo = false
       cancelAnimationFrame(giro)
       clearTimeout(attesa)
     }
@@ -323,7 +327,7 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
   const conFile = (cosa) => async () => {
     setErrore(false)
     try {
-      const f = file.current ?? (await fileDellaTessera(canvas.current))
+      const f = file.current ?? (await fileDellaTessera(disegno, formato))
       await cosa(f)
     } catch (e) {
       /* Chi chiude il foglio di sistema ha scelto, non e' un errore. */
@@ -341,7 +345,13 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
         height={h}
         style={{ aspectRatio: `${w} / ${h}` }}
         role="img"
-        aria-label={`${t('tessera.anteprima')}: ${disegno.frase.replaceAll('~', '')} ${disegno.nome}, ${disegno.citta}. ${disegno.stato}`}
+        aria-label={[
+          `${t('tessera.anteprima')}: ${disegno.frase.replaceAll('~', '')}`,
+          [disegno.nome, disegno.citta].filter(Boolean).join(', '),
+          disegno.stato,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       />
 
       <div className={s.comandi}>
@@ -370,7 +380,7 @@ function Tessera({ dati, formato, onFormato, numero, dentro, attiva }) {
         {condivide && (
           <button
             type="button"
-            className={s.scuro}
+            className={s.condividi}
             onClick={conFile((f) => navigator.share({ files: [f] }))}
             disabled={!pronta}
           >
