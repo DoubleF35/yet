@@ -1,7 +1,0 @@
-Caratteri della pagina di prova, serviti da qui e non da Google.
-
-- Schibsted Grotesk (variabile, 400-900): lo stesso del sito, copiato dal
-  pacchetto @fontsource-variable/schibsted-grotesk.
-- DM Mono (400 e 500): dal pacchetto @fontsource/dm-mono.
-
-Tutti e due sono sotto SIL Open Font License 1.1: https://openfontlicense.org

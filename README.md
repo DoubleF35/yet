@@ -506,6 +506,21 @@ Da lì in poi ogni push su `main` ripubblica. Puoi anche lanciarlo a mano da
 **Actions** → **Deploy su GitHub Pages** → **Run workflow**: utile dopo aver
 cambiato un secret, che da solo non fa ripartire niente.
 
+### La versione di prova, su `/prova`
+
+Il sito nuovo si costruisce in un branch (`claude/sito-yet-1n9u24`) e si guarda
+su **yetcommunity.it/prova** prima di decidere se metterlo al posto di quello
+vero. Lo pubblica lo stesso workflow: finito il sito vero, prende il branch, lo
+costruisce con `VITE_BASE=/prova/` e lo copia in `dist/prova`. Se il branch è
+rotto, `/prova` quel giorno non c'è e il resto si pubblica come sempre.
+
+- **Per aggiornarla**: push sul branch, poi **Actions** → **Deploy su GitHub
+  Pages** → **Run workflow** da `main`. Il push sul branch da solo non pubblica.
+- **I dati sono quelli veri.** La prova legge e scrive lo stesso Firestore: chi
+  si candida o modifica il profilo da `/prova` lo fa davvero.
+- **Per toglierla**: si cancellano i due passi «Prova» da
+  `.github/workflows/deploy.yml`.
+
 ### 5. Perché gli indirizzi veri funzionano (e cosa succede a un membro nuovo)
 
 GitHub Pages serve file, non ha riscritture: un percorso che non corrisponde a
@@ -1534,12 +1549,8 @@ yet/
 │   ├── hero-poster.jpg        960x720, fallback della intro
 │   ├── hands.png              162x291, le due lancette, elemento decorativo
 │   ├── icon-32/180/512.png    favicon
-│   ├── eventi/<slug>/         le foto degli eventi, gia' ridotte in WebP:
-│   │                          le genera `npm run foto`, si committano
-│   └── prova/                 pagina di lavoro, NON fa parte del sito: il
-│                              piano del rifacimento con gli schizzi. File
-│                              statici su /prova, nessun link, noindex.
-│                              Si toglie cancellando la cartella
+│   └── eventi/<slug>/         le foto degli eventi, gia' ridotte in WebP:
+│                              le genera `npm run foto`, si committano
 │
 ├── src/
 │   ├── main.jsx               entry: BrowserRouter + AuthProvider
