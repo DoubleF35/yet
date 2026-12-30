@@ -5,7 +5,10 @@
   padding-block: var(--space-11);
   background-color: var(--dark);
   color: var(--on-dark);
-  scroll-margin-block-start: var(--nav-h);
+  /* Chi ci arriva da un'ancora la trova attaccata alla barra in alto: il
+     respiro di scroll-padding (global.css) qui mostrerebbe una striscia della
+     sezione prima. */
+  scroll-margin-block-start: calc(-1 * var(--space-5));
 }
 
 .titolo {
@@ -45,6 +48,12 @@
   letter-spacing: var(--ls-display);
   text-decoration: none;
   transition: color var(--transition-fast);
+}
+
+/* Un blocco suo, perche' e' il pezzo che diventa il titolo della pagina della
+   citta' (lib/passaggio.js). */
+.parola {
+  display: inline-block;
 }
 
 .visitata,
@@ -114,15 +123,8 @@
     min-block-size: 27rem;
   }
 
-  /* La mappa e' disegnata per la carta: qui i colori si girano, e il fumetto
-     che era scuro diventa chiaro. Cambiano solo le variabili, il componente
-     resta quello. */
   .mappa {
-    --paper: var(--dark);
-    --mappa-vuota: #2d2924;
-    --mappa-abitata: #6d655b;
-    --ink: #faf8f4;
-
+    composes: ui-mappa-scura from global;
     align-self: center;
   }
 }

@@ -40,8 +40,17 @@ export function initialsFrom(name) {
  *                  della Vetrina, dove la foto e' una banda a piena larghezza
  *                  e non un bollino accanto al nome: e' l'unico modo di vedere
  *                  davvero chi c'e' nella foto.
+ * @param {boolean} [subito] per la foto che E' la pagina (il profilo): il
+ *                  browser la disegna insieme al resto invece di rimandarla.
  */
-export default function Avatar({ src, name, size = 48, fill = false, className = '' }) {
+export default function Avatar({
+  src,
+  name,
+  size = 48,
+  fill = false,
+  subito = false,
+  className = '',
+}) {
   const [failed, setFailed] = useState(false)
   const { t } = useI18n()
 
@@ -88,8 +97,8 @@ export default function Avatar({ src, name, size = 48, fill = false, className =
         alt=""
         aria-hidden="true"
         {...(fill ? {} : { width: size, height: size })}
-        loading="lazy"
-        decoding="async"
+        loading={subito ? 'eager' : 'lazy'}
+        decoding={subito ? 'sync' : 'async'}
         // Una foto Google che non carica (link scaduto, utente offline) deve
         // lasciare le iniziali, non il rettangolo con l'icona rotta.
         onError={() => setFailed(true)}

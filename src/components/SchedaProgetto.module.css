@@ -10,8 +10,6 @@
   border: var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--surface);
-  /* L'ancora (/cantiere#iceroute) si ferma sotto la barra in alto. */
-  scroll-margin-block-start: calc(var(--nav-h) + var(--space-5));
   transition: border-color var(--transition-fast);
 }
 

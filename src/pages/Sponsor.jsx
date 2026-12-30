@@ -155,7 +155,9 @@ export default function Sponsor() {
           )}
 
           {(status === 'empty' || status === 'unconfigured') && (
-            <EmptyState title={t('sponsor.vuotoTitolo')}>{t('sponsor.vuotoTesto')}</EmptyState>
+            <EmptyState title={t('sponsor.vuotoTitolo')} yet>
+              {t('sponsor.vuotoTesto')}
+            </EmptyState>
           )}
 
           {status === 'ready' &&

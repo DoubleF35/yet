@@ -14,6 +14,7 @@ import s from './Footer.module.css'
    ed e' il momento giusto per chiedergli di entrare. */
 const PAGINE = [
   { to: '/vetrina', chiave: 'nav.vetrina' },
+  { to: '/cantiere', chiave: 'nav.cantiere' },
   { to: '/eventi', chiave: 'nav.eventi' },
   { to: '/partner', chiave: 'nav.sponsor' },
   { to: '/contatti', chiave: 'nav.contatti' },

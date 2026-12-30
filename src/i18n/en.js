@@ -31,6 +31,7 @@ export default {
   nav: {
     home: 'Home',
     vetrina: 'Members',
+    cantiere: 'Workshop',
     eventi: 'Events',
     join: 'Join',
     contatti: 'Contact',
@@ -110,49 +111,18 @@ export default {
   /* --- opening ---------------------------------------------------------- */
   hero: {
     entra: 'Join YET',
-    eventi: 'See the events',
     meta: 'Ages {eta}',
   },
 
   /* --- home ------------------------------------------------------------- */
   home: {
     titolo: 'The club for young people who build things.',
-    lead:
-      'Ages 16 to 23, from all over Italy. Bring what you are building, or just the urge to build something: attitude matters, not a project that is already up and running.',
     altri: 'and {n} more people',
     didascalia: '{titolo} · {citta}, {data} · photo by {chi}',
     didascaliaSenzaFotografo: '{titolo} · {citta}, {data}',
-    numeriTitolo: 'YET in numbers',
-    numeroPersone: 'people in the community',
-    numeroPersona: 'person in the community',
-    numeroCitta: 'cities, the next one could be yours',
-    quotaValore: '€0',
-    numeroQuota: 'membership fee: just a few questions',
-    numeroCittaBreve: 'cities so far',
-    numeroQuotaBreve: 'membership fee',
-    serateTesto: 'Every evening has its own page, with the photos.',
-    fotoInArrivo: 'photos coming soon',
-    prossimoAnnuncio: 'We announce the next meetup here and on Instagram.',
-    prossimoOrganizza: 'Want to organise one in your city?',
-    scrivici: 'Write to us.',
-    seguiInstagram: 'Follow us on Instagram',
-    prossimoEtichetta: 'Next meetup',
-    iscriviti: 'Sign up',
-    dettagli: 'Details',
     personeTesto: 'Students, self-taught builders, first-time founders.',
     personeScorri: 'Swipe to see more',
-    comeTitolo: 'How to join',
-    passo1Titolo: 'Sign in with Google',
-    passo1Testo: 'No new passwords: all you need is a Google account.',
-    passo2Titolo: 'Introduce yourself',
-    passo2Testo:
-      'A photo with you in it, a couple of lines about you and a few questions about where you are. Three minutes.',
-    passo3Titolo: 'We get in touch',
-    passo3Testo: 'On WhatsApp or by email. Once we confirm you, you show up in the members page.',
     leggi: 'Read the news',
-    contatorePersona: 'person is building with us',
-    contatorePersone: 'people are building with us',
-    notizie: 'News',
     unaNotizia: 'story',
     tanteNotizie: 'stories',
     caricamento: 'Loading the news.',
@@ -188,6 +158,12 @@ export default {
     tutti: 'All {n} projects',
     paginaLead:
       '{n} projects by people in YET. Some have already won something, some have only just started: in here they stand in the same line.',
+    unProgetto: '{n} project',
+    tantiProgetti: '{n} projects',
+    cerca: 'Search for a project, a person or a town',
+    cercaEsempio: 'Books, ice, Bologna…',
+    niente: 'Nobody is building it.',
+    nienteTesto: 'If you’re thinking about it, start here.',
     fatto: 'Milestone:',
     chi: 'Built by:',
     sito: 'Open the website',
@@ -195,7 +171,6 @@ export default {
     tuoManca: 'Your project isn’t here.',
     tuoTesto: 'Write it in your profile: we’ll put it here.',
     tuoAzione: 'Add it to your profile',
-    descrizione: 'The projects of the young people in YET: what they do, how far they got, who builds them.',
   },
   numeri: {
     n2: 'two',
@@ -240,22 +215,25 @@ export default {
     a: 'in {citta}',
     ad: 'in {citta}',
     inRegione: 'in {citta}',
-    titoloPagina: 'YET {dove}',
-    descrizione: 'Who’s in YET {dove}, what we’ve done there and what’s being built.',
+    unVolume: '{n} Volume',
+    tantiVolumi: '{n} Volumes',
     nessunVolume: 'We’ve never met up {dove}.',
-    volumi: 'What we’ve done there',
-    persone: 'Who lives there',
-    soloNelGruppo: '{n} people are in the group and don’t have a profile on the site yet.',
-    cantiere: 'What’s being built there',
+    volumi: 'What we’ve done here',
+    persone: 'Who lives here',
+    nessunaPersona: 'We have nobody {dove}.',
+    tuttiInVetrina: 'All {n} in the members page',
+    soloNelGruppoUna: 'One person is in the group and has no profile on the site yet.',
+    soloNelGruppo: '{n} people are in the group and have no profile on the site yet.',
+    cantiere: 'What’s being built here',
+    unAltroProgetto: 'Show one more project',
+    altriProgetti: 'Show {n} more projects',
     portaTitolo: 'Bring a Volume to {citta}',
-    portaServe: 'What it takes: a place, a date, ten people.',
-    portaDiamo:
-      'What we put in: the page for the night, the graphics, and we connect you with people nearby.',
+    portaServe: 'It takes a place, a date and a few people. We do the rest together.',
     portaAzione: 'Write to us',
     altre: 'The other towns',
-    tutte: 'All the towns',
-    mancaTitolo: 'Nobody from this town is here.',
-    mancaTesto: 'If you live there, you’re the first. If not, it’s the right place for a night.',
+    tutte: 'All towns',
+    mancaTitolo: 'There’s nobody here.',
+    mancaTesto: 'If you live here, you’re the first. If not, it’s the right place for a night.',
     erroreTitolo: 'I can’t load this town',
     caricamento: 'Loading the town.',
   },
@@ -361,7 +339,7 @@ export default {
     spentoTesto:
       'The Firebase configuration is missing. This is not a fault of the site: it is the step left over from the first install, and it is explained in the README.',
     erroreTitolo: 'We cannot load the news',
-    vuotoTitolo: 'No news yet',
+    vuotoTitolo: 'There’s no news.',
     vuotoTesto:
       'Announcements and things that happen in the community will end up here. In the meantime you can already introduce yourself.',
     unaNotizia: 'story',
@@ -383,7 +361,6 @@ export default {
   incontri: {
     prossimi: 'Next meetups',
     titolo: 'Meetups',
-    giaFatti: 'Already happened',
     iscriviti: 'Sign up',
     dataDaDefinire: 'date to be confirmed',
   },
@@ -405,15 +382,11 @@ export default {
 
   /* --- blocchi della home che mostrano cosa e' gia' successo --------------- */
   prova: {
-    numeroIncontri: 'meetups already held',
-    numeroIncontro: 'meetup already held',
     numeroCitta: 'cities the YETs come from',
     numeroCittaUna: 'city, the first of many',
     serateOcchiello: 'Already happened',
-    serateTitolo: 'Where we have met',
     serateTesto:
       'Not a plan: this is what we have already done. Every night has its own page.',
-    serateTutte: 'All meetups',
     ospiti: 'They hosted us and spoke on stage',
   },
 
@@ -450,7 +423,6 @@ export default {
     mancanteTitolo: 'This night does not exist.',
     mancanteTesto:
       'The address does not match any night. It might be an old link, or a typo.',
-    guarda: 'See the night',
   },
 
   cancella: {
@@ -864,7 +836,6 @@ export default {
     legendaRegione: 'Region with members',
     legendaVuota: 'Nobody yet',
     toccaPerFiltrare: 'tap to filter',
-    toccaPerVedere: 'tap to see who’s there',
     suggerimento: 'Tap a dot to filter',
   },
 
@@ -905,7 +876,7 @@ export default {
     erroreGenerico: 'Something went wrong while reading the members list. It may be the connection.',
     erroreRete:
       'We cannot reach the profiles database. It may be the connection, or something in the browser blocking it: an extension that stops Google domains, or tracking protection in strict mode. If you have one of those on, turn it off for this site and try again.',
-    vuotoTitolo: 'No profiles yet',
+    vuotoTitolo: 'There are no profiles.',
     vuotoTesto:
       'Nobody has introduced themselves yet. You can be the first: join, sign in and write a couple of lines about what you are building.',
     chiOrganizza: 'Who runs it',
@@ -960,6 +931,8 @@ export default {
 
   /* --- browser tab title ------------------------------------------------- */
   titoli: {
+    cantiere: 'The Workshop · YET',
+    citta: 'YET {dove}',
     eventi: 'Events · YET',
     contatti: 'Contact · YET',
     brand: 'Brand · YET',
@@ -974,8 +947,6 @@ export default {
     titolo: 'What is happening',
     lead:
       'Meetups, announcements and things we are building. We run events all over Italy: if you want to organise one where you are, write to us.',
-    unIncontro: '{n} meetup',
-    tantiIncontri: '{n} meetups',
     organizzaTitolo: 'A YET meetup in your city?',
     organizzaTesto:
       'If you live in Palermo or in Udine you can find people from your own city and help run events right where you are.',
@@ -1093,7 +1064,7 @@ export default {
     erroreTitolo: 'We cannot load the partners',
     errorePermessi:
       'The server refused the read: the published Firestore rules are older than the site.',
-    vuotoTitolo: 'No partners yet',
+    vuotoTitolo: 'We have no partners.',
     vuotoTesto:
       'We are just starting. If you want to be the first, the spot is free and it shows.',
     apreSito: '{nome}, opens the website in a new tab',
@@ -1242,9 +1213,9 @@ export default {
       approvatoTitolo: 'You are in the showcase',
       approvatoTesto:
         'Anyone who opens the showcase sees your profile: what you change here shows as soon as you save.',
-      attesaTitolo: 'Application sent: we will write to you',
+      attesaTitolo: 'You’re not in.',
       attesaTesto:
-        'Until we reply, nobody sees your profile. Meanwhile you can change it whenever you like: the changes are kept.',
+        'Your application reached us, and we will write to you. Until then only you can see your profile, and you can change it whenever you like: the changes are kept.',
       rifiutataTitolo: 'Application not approved',
       rifiutataTesto:
         'Right now your profile is not published in the showcase. If you think it is a mistake, or you want to understand why, write to us: the decision is not final and can be revisited.',

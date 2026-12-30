@@ -101,6 +101,83 @@ export function cittaInLingua(etichetta, lang) {
 }
 
 /**
+ * L'indirizzo della pagina di una citta': "Reggio Calabria" ->
+ * /citta/reggio-calabria.
+ *
+ * Coi trattini perche' e' un indirizzo che si manda a qualcuno. Chi lo legge
+ * toglie tutto e confronta le chiavi (chiaveDaIndirizzo), quindi funziona
+ * anche scritto in un altro modo.
+ */
+export function percorsoCitta(etichetta) {
+  const pezzo = String(etichetta ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `/citta/${pezzo}`
+}
+
+/** La chiave di una citta' da com'e' scritta nell'indirizzo, in italiano o in
+    inglese: "reggio-calabria" -> "reggiocalabria", "turin" -> "torino". */
+export function chiaveDaIndirizzo(pezzo) {
+  const chiave = normalizza(pezzo)
+  return ESONIMI[chiave] ? normalizza(ESONIMI[chiave]) : chiave
+}
+
+/* Chi scrive una regione invece di una città ("Calabria", "Sicilia") sulla
+   mappa sta sul puntino del capoluogo, col nome che ha scritto lui. La regione si
+   accende e la persona conta, ma il capoluogo non diventa una città in più
+   della mappa: non è detto che abiti lì. Ci sono anche i nomi in inglese,
+   come per le città (ESONIMI), e le metà più usate da sole. */
+export const CAPOLUOGHI = {
+  piemonte: 'torino',
+  piedmont: 'torino',
+  valledaosta: 'aosta',
+  valdaosta: 'aosta',
+  aostavalley: 'aosta',
+  lombardia: 'milano',
+  lombardy: 'milano',
+  trentinoaltoadige: 'trento',
+  trentinosudtirol: 'trento',
+  trentino: 'trento',
+  altoadige: 'bolzano',
+  sudtirol: 'bolzano',
+  southtyrol: 'bolzano',
+  veneto: 'venezia',
+  friuliveneziagiulia: 'trieste',
+  friuli: 'udine',
+  liguria: 'genova',
+  emiliaromagna: 'bologna',
+  emilia: 'bologna',
+  toscana: 'firenze',
+  tuscany: 'firenze',
+  umbria: 'perugia',
+  marche: 'ancona',
+  lazio: 'roma',
+  abruzzo: 'laquila',
+  abruzzi: 'laquila',
+  molise: 'campobasso',
+  campania: 'napoli',
+  puglia: 'bari',
+  puglie: 'bari',
+  apulia: 'bari',
+  basilicata: 'potenza',
+  lucania: 'potenza',
+  calabria: 'catanzaro',
+  sicilia: 'palermo',
+  sicily: 'palermo',
+  sardegna: 'cagliari',
+  sardinia: 'cagliari',
+}
+
+/** Se un posto scritto e' il nome di una regione ("Calabria"): non e' una
+ *  citta', e il conto delle citta' della vetrina non lo conta. */
+export function eUnaRegione(testo) {
+  return normalizza(testo) in CAPOLUOGHI
+}
+
+/**
  * "a Torino", "ad Asti", "in Calabria".
  *
  * @param {string}   nome    la citta' come si mostra.

@@ -6,6 +6,8 @@ import ScrollToTop from './components/ScrollToTop.jsx'
 
 import Intro from './pages/Intro.jsx'
 import Home from './pages/Home.jsx'
+import Cantiere from './pages/Cantiere.jsx'
+import Citta from './pages/Citta.jsx'
 import Vetrina from './pages/Membri.jsx'
 import Profilo from './pages/Profilo.jsx'
 import Eventi from './pages/Eventi.jsx'
@@ -39,6 +41,11 @@ export default function App() {
               torna. Pubblica come la vetrina: chi puo' essere letto lo
               decidono le regole del database, non questa rotta. */}
           <Route path="/vetrina/:uid" element={<Profilo />} />
+          <Route path="/cantiere" element={<Cantiere />} />
+          {/* Una pagina per citta'. L'elenco di tutte sta nella fascia scura
+              della home: /citta da solo porta li'. */}
+          <Route path="/citta" element={<Navigate to="/home#citta" replace />} />
+          <Route path="/citta/:slug" element={<Citta />} />
           <Route path="/eventi" element={<Eventi />} />
           {/* Il resoconto di una serata gia' fatta, con le sue foto.
               Annidata sotto /eventi per la stessa ragione per cui il profilo

@@ -76,6 +76,11 @@
   background-color: var(--sunken);
 }
 
+/* Chi arriva da una scheda la vede crescere fin qui: lib/passaggio.js. */
+:global(:root[data-passaggio='foto']) .foto {
+  view-transition-name: foto;
+}
+
 /* L'Avatar in modalita' `fill` e' quadrato; qui la cornice ha la sua
    proporzione e la foto (o le iniziali) la riempie tutta. */
 .foto > :is(img, span, div) {

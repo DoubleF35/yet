@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { conProfiliDelCodice } from '../config/profili.js'
 import { getMemberProfile, listLuoghiMembri } from './db.js'
 import { isFirebaseConfigured } from './firebase.js'
-import { memberSlug } from './slug.js'
+import { memberSlug, primoFraOmonimi } from './slug.js'
 
 /**
  * Le letture che servono in piu' posti: chi sono i membri e un profilo alla
@@ -28,13 +28,25 @@ const profili = new Map()
 
 function leggiMembri() {
   if (elenco && Date.now() - elenco.quando < SCADE) return elenco.promessa
-  const promessa = listLuoghiMembri().then(conProfiliDelCodice)
-  const voce = { quando: Date.now(), promessa }
+  const voce = { quando: Date.now(), promessa: null, valore: null }
+  voce.promessa = listLuoghiMembri()
+    .then(conProfiliDelCodice)
+    .then((membri) => {
+      voce.valore = membri
+      return membri
+    })
   elenco = voce
-  promessa.catch(() => {
+  voce.promessa.catch(() => {
     if (elenco === voce) elenco = null
   })
-  return promessa
+  return voce.promessa
+}
+
+/* I membri gia' in mano, se ci sono e sono freschi. Chi arriva da un'altra
+   pagina del sito li ha nel primo disegno: il titolo c'e' subito, e la
+   transizione ha dove posarsi. */
+function membriInMemoria() {
+  return elenco?.valore && Date.now() - elenco.quando < SCADE ? elenco.valore : null
 }
 
 function leggiProfilo(uid) {
@@ -63,13 +75,17 @@ export function ricordaProfili(elencoProfili = []) {
   }
 }
 
-/** Il profilo che risponde a questo indirizzo, se l'abbiamo gia' in mano. */
+/** Il profilo che risponde a questo indirizzo (un nome o un uid), se l'abbiamo
+    gia' in mano. Fra omonimi vale la regola di slug.js, come dappertutto. */
 export function profiloInMemoria(chiave) {
+  const diretto = profili.get(chiave)?.valore
+  if (diretto) return diretto
   const cercato = memberSlug(chiave)
-  for (const [uid, { valore }] of profili) {
-    if (valore && (uid === chiave || memberSlug(valore.displayName) === cercato)) return valore
-  }
-  return null
+  if (!cercato) return null
+  const trovati = [...profili.values()]
+    .map((voce) => voce.valore)
+    .filter((p) => p && memberSlug(p.displayName) === cercato)
+  return primoFraOmonimi(trovati) ?? null
 }
 
 /**
@@ -80,7 +96,10 @@ export function profiloInMemoria(chiave) {
  *   finche' non arrivano, e resta null se la lettura non riesce.
  */
 export function useMembri(attivo = true) {
-  const [stato, setStato] = useState({ membri: null, errore: !isFirebaseConfigured })
+  const [stato, setStato] = useState(() => ({
+    membri: membriInMemoria(),
+    errore: !isFirebaseConfigured,
+  }))
   const letti = stato.membri !== null
 
   useEffect(() => {

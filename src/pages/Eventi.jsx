@@ -4,13 +4,14 @@ import { Link, useLocation } from 'react-router-dom'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Icona from '../components/Icona.jsx'
+import Manca from '../components/Manca.jsx'
 import {
   AltreNotizie,
   NewsCard,
   NewsSkeleton,
   useNotizieVisibili,
 } from '../components/NewsCard.jsx'
-import SchedaVolume, { Numero } from '../components/SchedaVolume.jsx'
+import SchedaVolume from '../components/SchedaVolume.jsx'
 import Yet from '../components/Yet.jsx'
 import { SOCIALS } from '../config/socials.js'
 import { mediaIdsOf, safeUrl } from '../lib/attachments.js'
@@ -170,28 +171,20 @@ function SenzaData({ numero, saputo }) {
   const { t } = useI18n()
 
   return (
-    <div className={s.senzaData}>
-      <Numero n={numero} />
-      <div className={s.senzaDataTesto}>
-        {saputo ? (
-          <Yet className={s.senzaDataTitolo}>{t('volumi.senzaData')}</Yet>
-        ) : (
-          <p className={s.senzaDataTitolo}>{t('volumi.ilProssimo')}</p>
-        )}
-        <p className={s.senzaDataSotto}>
-          {t('volumi.annuncio')}. {t('volumi.organizzalo')}{' '}
-          <Link className={s.senzaDataLink} to="/contatti">
-            {t('volumi.scrivici')}
-          </Link>
-        </p>
-      </div>
-      {INSTAGRAM && (
-        <a className={s.instagram} href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-          {t('volumi.segui')}
-          <span className="sr-only">{t('stati.nuovaScheda')}</span>
-        </a>
-      )}
-    </div>
+    <Manca
+      numero={numero}
+      titolo={saputo ? <Yet>{t('volumi.senzaData')}</Yet> : <p>{t('volumi.ilProssimo')}</p>}
+      azione={
+        INSTAGRAM && (
+          <a className={s.instagram} href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+            {t('volumi.segui')}
+            <span className="sr-only">{t('stati.nuovaScheda')}</span>
+          </a>
+        )
+      }
+    >
+      {t('volumi.annuncio')}. {t('volumi.organizzalo')} <Link to="/contatti">{t('volumi.scrivici')}</Link>
+    </Manca>
   )
 }
 
@@ -408,6 +401,7 @@ function Notizie({ sopraPronto }) {
       {stato === 'vuoto' && (
         <EmptyState
           title={t('notizie.vuotoTitolo')}
+          yet
           action={
             <Link className={s.vuotoAzione} to="/join">
               {t('hero.entra')}

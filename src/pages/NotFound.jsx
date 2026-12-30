@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
+import Yet from '../components/Yet.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 
 import s from './NotFound.module.css'
@@ -45,7 +46,9 @@ export default function NotFound() {
     <div className={`${s.page} container`}>
       <p className={s.code}>{t('notFound.codice')}</p>
 
-      <h1 className={s.title}>{t('notFound.titolo')}</h1>
+      <Yet come="h1" className={s.title}>
+        {t('notFound.titolo')}
+      </Yet>
 
       <p className={s.lead}>{t('notFound.lead')}</p>
 
@@ -65,11 +68,11 @@ export default function NotFound() {
       </div>
 
       {/* Le scorciatoie: chi e' finito qui da un link rotto molto spesso
-          cercava una di queste quattro, e offrirle costa una riga. */}
+          cercava una di queste, e offrirle costa una riga. */}
       <nav className={s.altre} aria-label={t('notFound.paginePrincipali')}>
         <p className={s.altreTitolo}>{t('notFound.oppure')}</p>
         <ul className={s.altreLista}>
-          {['vetrina', 'eventi', 'join', 'brand'].map((chiave) => (
+          {['vetrina', 'cantiere', 'eventi', 'join', 'brand'].map((chiave) => (
             <li key={chiave}>
               <Link className={s.altroLink} to={`/${chiave}`}>
                 {t(`nav.${chiave}`)}

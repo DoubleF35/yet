@@ -9,16 +9,17 @@ import { PERSONE_SOLO_NEL_GRUPPO, conChiStaSoloSullaMappa } from '../config/grup
 import { useAuth } from '../lib/auth.jsx'
 import {
   cittaValida,
+  eUnaRegione,
   filtriCitta,
   membroInCitta,
   ordinaPersone,
   tutteLeCitta,
 } from '../lib/citta.js'
 import { conProfiliDelCodice } from '../config/profili.js'
-import { eUnaRegione } from '../lib/mappa.js'
 import { listUsers } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { ricordaProfili } from '../lib/letture.js'
 import { memberName } from '../lib/members.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 
@@ -106,7 +107,9 @@ export default function Membri() {
            non e' nemmeno un profilo utile: si scarta. */
         const clean = (Array.isArray(list) ? list : []).filter((item) => item && item.uid)
         /* Piu' chi fa parte di YET senza un account: vedi config/profili.js. */
-        setMembers(sortMembers(conProfiliDelCodice(clean)))
+        const tutti = conProfiliDelCodice(clean)
+        ricordaProfili(tutti)
+        setMembers(sortMembers(tutti))
         setStatus('ready')
       })
       .catch((err) => {
@@ -333,6 +336,7 @@ export default function Membri() {
           <div className={s.stato}>
             <EmptyState
               title={t('vetrina.vuotoTitolo')}
+              yet
               action={
                 <Link className={s.cta} to="/join">
                   {t('hero.entra')}

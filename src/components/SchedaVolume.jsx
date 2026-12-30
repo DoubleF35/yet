@@ -7,6 +7,7 @@ import { safeUrl } from '../lib/attachments.js'
 import { cittaInLingua } from '../lib/citta.js'
 import { meetupDateParts } from '../lib/db.js'
 import { useI18n } from '../lib/i18n.jsx'
+import { usePassaggio } from '../lib/passaggio.js'
 import { dataDelVolume } from '../lib/volumi.js'
 
 import s from './SchedaVolume.module.css'
@@ -31,9 +32,17 @@ export default function SchedaVolume({
   sizes = '(min-width: 60rem) 18rem, 50vw',
   conFoto = false,
 }) {
-  const Contenitore = volume.slug ? Link : 'div'
-  const propsLink = volume.slug ? { to: `/eventi/${volume.slug}` } : {}
   const { lang, t } = useI18n()
+  const passa = usePassaggio()
+  const Contenitore = volume.slug ? Link : 'div'
+  const verso = `/eventi/${volume.slug}`
+  const propsLink = volume.slug
+    ? {
+        to: verso,
+        onClick: (e) =>
+          passa(e, verso, 'numero', e.currentTarget.getElementsByClassName(s.cifra)[0]),
+      }
+    : {}
   const dove = [cittaInLingua(volume.citta, lang), volume.luogo].filter(Boolean).join(' · ')
 
   return (
@@ -79,8 +88,13 @@ function Copertina({ volume, sizes }) {
   )
 }
 
-/** "VOL. 3.1", con il numero grande. Letto ad alta voce: "Vol. 3.1". */
-export function Numero({ n, className = '' }) {
+/**
+ * "VOL. 3.1", con il numero grande. Letto ad alta voce: "Vol. 3.1".
+ *
+ * @param {boolean} arrivo e' quello in cima al racconto: chi tocca una scheda
+ *   vede il suo numero crescere fino a li' (lib/passaggio.js).
+ */
+export function Numero({ n, className = '', arrivo = false }) {
   const { t } = useI18n()
   if (!n) return <span className={`${s.numero} ${className}`.trim()} aria-hidden="true" />
 
@@ -90,7 +104,7 @@ export function Numero({ n, className = '' }) {
       <span className={s.vol} aria-hidden="true">
         Vol.
       </span>
-      <span className={s.cifra} aria-hidden="true">
+      <span className={`${s.cifra} ${arrivo ? s.arrivo : ''}`.trim()} aria-hidden="true">
         {n}
       </span>
     </span>

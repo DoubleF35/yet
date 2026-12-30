@@ -8,7 +8,7 @@ import { nellaLingua } from '../config/cantiere.js'
 import { safeUrl } from '../lib/attachments.js'
 import { cittaInLingua, luoghiScritti } from '../lib/citta.js'
 import { useI18n } from '../lib/i18n.jsx'
-import { primoNome, useElencoNomi } from '../lib/letture.js'
+import { primoNome, useElencoNomi, useProfili, useVicino } from '../lib/letture.js'
 import { memberPath } from '../lib/members.jsx'
 
 import s from './SchedaProgetto.module.css'
@@ -106,6 +106,27 @@ function Chi({ persone, stesa }) {
         {citta.length === 1 && <span className={s.citta}> · {cittaInLingua(citta[0], lang)}</span>}
       </p>
     </>
+  )
+}
+
+/**
+ * La stessa scheda dentro un elenco lungo: i nomi li ha gia', le facce se le
+ * prende quando sta per vedersi. Una faccia pesa venti kilobyte, e i progetti
+ * sono decine.
+ */
+export function VoceProgetto({ progetto }) {
+  const [ref, vicina] = useVicino('300px')
+  const profili = useProfili(progetto.persone?.map((p) => p.uid) ?? [], vicina)
+
+  return (
+    <li ref={ref}>
+      <SchedaProgetto
+        progetto={{
+          ...progetto,
+          persone: progetto.persone?.map((p) => profili.get(p.uid) ?? p) ?? null,
+        }}
+      />
+    </li>
   )
 }
 

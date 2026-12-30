@@ -26,9 +26,14 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { memberSlug, primoFraOmonimi } from '../src/lib/slug.js'
+import { memberSlug, normalizza, primoFraOmonimi } from '../src/lib/slug.js'
+import { conPreposizione, eUnaRegione, membroInCitta, percorsoCitta, tutteLeCitta } from '../src/lib/citta.js'
+import { nellaLingua, progettiConPersone } from '../src/config/cantiere.js'
 import { eventiRecenti } from '../src/config/eventi.js'
+import { conChiStaSoloSullaMappa } from '../src/config/gruppo.js'
 import { conProfiliDelCodice } from '../src/config/profili.js'
+import { volumiFatti } from '../src/config/volumi.js'
+import italiano from '../src/i18n/it.js'
 
 const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(RADICE, 'dist')
@@ -487,11 +492,16 @@ function riassumi(testo, max = 155) {
 }
 
 let paginaMembri = []
+/* I membri letti, o null se la lettura non e' riuscita: servono anche alle
+   pagine del Cantiere e delle citta', qui sotto. */
+let membriLetti = null
 
 try {
   /* Piu' chi fa parte di YET senza un account (src/config/profili.js): in
      vetrina c'e', quindi la sua pagina va generata come le altre. */
-  const membri = conProfiliDelCodice(await scaricaMembri())
+  const scaricati = await scaricaMembri()
+  const membri = conProfiliDelCodice(scaricati)
+  if (scaricati.length > 0) membriLetti = membri
 
   /* Due persone con lo stesso nome darebbero lo stesso indirizzo, e la seconda
      sovrascriverebbe il file della prima senza un avviso. Vince chi c'era
@@ -563,12 +573,112 @@ try {
   paginaMembri = []
 }
 
+/* --------------------------------------------------------------------------
+   Il Cantiere e le citta'
+
+   Vengono per ultime perche' dipendono dai membri: un progetto si mostra
+   finche' c'e' qualcuno che ci lavora, e una citta' ha la sua pagina da quando
+   qualcuno la scrive nel profilo.
+
+   SENZA I MEMBRI (rete assente, chiavi mancanti) il Cantiere esce con tutti i
+   progetti, e restano le citta' dove c'e' stata una serata: quelle stanno nel
+   codice. Le altre passano dal recupero in 404.html, come i profili.
+-------------------------------------------------------------------------- */
+
+/* Le frasi sono quelle della pagina vera, prese dallo stesso catalogo: se
+   cambiano la', cambiano anche qui. */
+function frase(chiave, valori = {}) {
+  const testo = chiave.split('.').reduce((o, pezzo) => o?.[pezzo], italiano)
+  if (typeof testo !== 'string') throw new Error(`Manca la frase ${chiave}`)
+  return testo.replace(/\{(\w+)\}/g, (intero, nome) => valori[nome] ?? intero)
+}
+const maiuscola = (testo) => testo.charAt(0).toUpperCase() + testo.slice(1)
+
+const progetti = progettiConPersone(membriLetti)
+
+const paginaCantiere = {
+  path: '/cantiere',
+  title: frase('titoli.cantiere'),
+  desc: 'Cosa costruiscono i giovani di YET: i progetti, a che punto sono e chi ci lavora.',
+  h1: frase('cantiere.titolo'),
+  testo: [
+    frase('cantiere.paginaLead', { n: progetti.length }),
+    ...progetti.map((p) => `${nellaLingua(p.nome, 'it')}. ${nellaLingua(p.cosa, 'it')}`),
+  ],
+}
+
+const volumi = volumiFatti()
+const conMembri = tutteLeCitta(conChiStaSoloSullaMappa(membriLetti ?? []))
+const citta = [
+  ...(membriLetti ? conMembri : []),
+  /* Dove c'e' stata una serata ma nessuno l'ha scritto nel profilo. */
+  ...[...new Map(volumi.map((v) => [normalizza(v.citta), v.citta]))]
+    .filter(([chiave]) => !membriLetti || !conMembri.some((c) => c.chiave === chiave))
+    .map(([chiave, etichetta]) => ({ chiave, etichetta, conteggio: 0 })),
+]
+
+const paginaCitta = citta
+  /* Un nome senza nemmeno una lettera latina non ha un indirizzo suo. */
+  .filter((c) => percorsoCitta(c.etichetta) !== '/citta/')
+  .map(({ chiave, etichetta, conteggio }) => {
+    const dove = conPreposizione(etichetta, eUnaRegione(chiave), frase)
+    const qui = volumi.filter((v) => normalizza(v.citta) === chiave)
+    const suoi = membriLetti
+      ? progetti.filter((p) => p.persone.some((m) => membroInCitta(m, chiave)))
+      : []
+    const numeri = [
+      conteggio > 0 &&
+        frase(conteggio === 1 ? 'mappa.personaUna' : 'mappa.personeTante', { n: conteggio }),
+      qui.length > 0 &&
+        frase(qui.length === 1 ? 'citta.unVolume' : 'citta.tantiVolumi', { n: qui.length }),
+      suoi.length > 0 &&
+        frase(suoi.length === 1 ? 'cantiere.unProgetto' : 'cantiere.tantiProgetti', { n: suoi.length }),
+    ].filter(Boolean)
+
+    return {
+      path: percorsoCitta(etichetta),
+      title: frase('titoli.citta', { dove }),
+      desc:
+        qui.length > 0
+          ? `Chi c’è di YET ${dove}, cosa ci abbiamo fatto e cosa ci si costruisce.`
+          : `Chi c’è di YET ${dove}, cosa ci si costruisce e come portarci una serata.`,
+      h1: frase('titoli.citta', { dove }),
+      testo: [
+        `${maiuscola(dove)}: ${numeri.join(', ')}.`,
+        qui.length > 0
+          ? `${frase('citta.volumi')}: ${qui.map((v) => v.formato).join(', ')}.`
+          : frase('citta.nessunVolume', { dove, Dove: maiuscola(dove) }),
+        ...(suoi.length > 0
+          ? [`${frase('citta.cantiere')}: ${suoi.map((p) => nellaLingua(p.nome, 'it')).join(', ')}.`]
+          : []),
+      ],
+    }
+  })
+
+/* /citta da solo nell'applicazione porta alla fascia della home. Il file serve
+   lo stesso: e' da li' che 404.html fa ripartire una citta' nuova. Non sta
+   nella sitemap, perche' non e' una pagina. */
+const elencoCitta = {
+  path: '/citta',
+  title: 'Le città di YET',
+  desc: 'Da dove vengono i giovani di YET: tutte le città.',
+  h1: 'Le città di YET',
+  testo: [citta.map((c) => c.etichetta).join(', ')],
+}
+
+console.log(`\nGenero il Cantiere e una pagina per citta' (${paginaCitta.length}):\n`)
+for (const pagina of [paginaCantiere, elencoCitta, ...paginaCitta]) {
+  console.log(`  ${scriviPagina(pagina).padEnd(30)} ${pagina.title}`)
+}
+
+const altrePagine = [...paginaEventi, paginaCantiere, ...paginaCitta, ...paginaMembri]
+
 /* La sitemap elenca gli indirizzi VERI. Prima ne conteneva uno solo, ed era
    corretto: con il router a cancelletto esisteva davvero una pagina sola. */
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  [...ROTTE, ...paginaEventi, ...paginaMembri]
+  [...ROTTE, ...altrePagine]
     /* /home e' la stessa pagina di / per un lettore: elencarle entrambe
        significherebbe dichiarare a Google due pagine identiche. */
     .filter((r) => r.path !== '/home')
@@ -598,6 +708,6 @@ if (PROVA) {
   console.log(`\n  versione di prova su ${BASE}: noindex ovunque, niente sitemap`)
 } else {
   writeFileSync(join(DIST, 'sitemap.xml'), sitemap)
-  console.log(`\n  sitemap.xml                    ${ROTTE.length - 1 + paginaEventi.length + paginaMembri.length} indirizzi`)
+  console.log(`\n  sitemap.xml                    ${ROTTE.length - 1 + altrePagine.length} indirizzi`)
 }
 console.log('\nFatto.')

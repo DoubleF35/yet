@@ -87,7 +87,7 @@ export default function Evento() {
           {/* Col numero davanti il titolo e' solo il nome della serata: "Vol. 4,
               Aperitivo di Natale" e non "Vol. 4, YET Vol. 4: Aperitivo...". */}
           <h1 className={s.titolo}>
-            {volume && <Numero n={volume.numero} className={s.numero} />}
+            {volume && <Numero n={volume.numero} className={s.numero} arrivo />}
             {volume?.formato ?? evento.titolo}
           </h1>
           {meta && <p className={s.meta}>{meta}</p>}

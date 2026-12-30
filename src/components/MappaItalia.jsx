@@ -1,8 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useI18n } from '../lib/i18n.jsx'
-import { CAMPI_PUNTINO, MAPPA, caricaComuni, luoghiDeiMembri } from '../lib/mappa.js'
-import { normalizza } from '../lib/slug.js'
+import { CAMPI_PUNTINO, MAPPA, caricaComuni, luoghiDeiMembri, postoSullaMappa } from '../lib/mappa.js'
 import s from './MappaItalia.module.css'
 
 /* Il raggio dei puntini, in celle. Quelli di confine sono più piccoli: la
@@ -270,30 +269,31 @@ export default function MappaItalia({
 }
 
 /**
- * La mappa con un posto solo acceso e il suo nome accanto: quella della
- * pagina Contatti, "Nati a Torino". Stesso disegno della vetrina, ma e' una
- * figura e non uno strumento: niente bottoni, niente fumetti, e per uno
- * screen reader non c'e' (il testo accanto dice gia' tutto).
+ * La mappa con un posto solo acceso: quella della pagina Contatti, "Nati a
+ * Torino", e quella in cima alla pagina di una citta'. Stesso disegno della
+ * vetrina, ma e' una figura e non uno strumento: niente bottoni, niente
+ * fumetti, e per uno screen reader non c'e' (il testo accanto dice gia'
+ * tutto).
  *
  * Il puntino arriva col dizionario dei comuni, che si carica a parte: fino
  * ad allora si vede l'Italia senza luci. Chi e' gia' passato dalla vetrina
- * ce l'ha gia'.
+ * ce l'ha gia'. Una regione non ha un puntino: si accende tutta.
  *
- * @param citta     il comune da accendere, come si scrive in italiano
- * @param etichetta il nome da scriverci accanto, nella lingua della pagina
+ * @param citta     il posto da accendere, come si scrive in italiano
+ * @param etichetta il nome da scriverci accanto, nella lingua della pagina.
+ *                  Senza, il puntino e basta.
+ * @param soloInItalia non disegna niente se il posto sulla mappa non c'e':
+ *                  l'Italia spenta accanto a "Londra" non dice niente.
  */
-export function MappaConUnPosto({ citta, etichetta, className = '' }) {
-  const [punto, setPunto] = useState(null)
+export function MappaConUnPosto({ citta, etichetta = null, soloInItalia = false, className = '' }) {
+  /* undefined finche' il dizionario non arriva, null se il posto non c'e'. */
+  const [punto, setPunto] = useState(undefined)
 
   useEffect(() => {
     let vivo = true
+    setPunto(undefined)
     caricaComuni()
-      .then((comuni) => {
-        const indice = comuni[normalizza(citta)]
-        if (!vivo || indice === undefined) return
-        const base = indice * CAMPI_PUNTINO
-        setPunto({ c: MAPPA.puntini[base], r: MAPPA.puntini[base + 1], regione: MAPPA.puntini[base + 2] })
-      })
+      .then((comuni) => vivo && setPunto(postoSullaMappa(citta, comuni)))
       .catch(() => {})
     return () => {
       vivo = false
@@ -305,7 +305,9 @@ export function MappaConUnPosto({ citta, etichetta, className = '' }) {
     [punto],
   )
 
-  const dove = punto && {
+  if (soloInItalia && punto === null) return null
+
+  const dove = punto && !punto.intera && {
     left: `${((punto.c + 0.5) / MAPPA.colonne) * 100}%`,
     top: `${((punto.r + 0.5) / MAPPA.righe) * 100}%`,
   }
@@ -319,9 +321,11 @@ export function MappaConUnPosto({ citta, etichetta, className = '' }) {
         {dove && (
           <>
             <span className={s.posto} style={{ ...dove, '--persone': 1 }} />
-            <span className={s.etichettaFissa} style={dove}>
-              {etichetta}
-            </span>
+            {etichetta && (
+              <span className={s.etichettaFissa} style={dove}>
+                {etichetta}
+              </span>
+            )}
           </>
         )}
       </div>

@@ -11,7 +11,7 @@ import { LOGO } from '../lib/marchio.js'
 
 import s from './Navbar.module.css'
 
-/* Le quattro pagine della barra, come in Figma. La home e' il logo, la
+/* Le cinque pagine della barra. La home e' il logo, la
    candidatura e' il bottone coral, Brand e le informative stanno nel fondo
    pagina: in alto resta solo quello che si cerca davvero.
 
@@ -19,6 +19,7 @@ import s from './Navbar.module.css'
    render, cosi' cambiando lingua la barra si riscrive da sola. */
 const LINKS = [
   { to: '/vetrina', chiave: 'nav.vetrina' },
+  { to: '/cantiere', chiave: 'nav.cantiere' },
   { to: '/eventi', chiave: 'nav.eventi' },
   { to: '/partner', chiave: 'nav.sponsor' },
   { to: '/contatti', chiave: 'nav.contatti' },

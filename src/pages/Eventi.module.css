@@ -184,44 +184,8 @@
   background-color: var(--sunken);
 }
 
-/* Nessun incontro in programma: tratteggiato come il posto vuoto della home,
-   col numero che la serie gli ha gia' dato. */
-.senzaData {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-4);
-  border: 1px dashed var(--line-field);
-  border-radius: var(--radius-foto);
-}
-
-.senzaDataTesto {
-  display: grid;
-  gap: var(--space-1);
-  min-inline-size: 0;
-}
-
-.senzaDataTitolo {
-  font-size: var(--text-heading-m);
-  font-weight: var(--weight-bold);
-  line-height: 1.25;
-  letter-spacing: var(--ls-tight);
-}
-
-.senzaDataSotto {
-  color: var(--ink-2);
-  font-size: var(--text-body-s);
-  line-height: 1.5;
-}
-
-.senzaDataLink {
-  color: var(--ink);
-  font-weight: var(--weight-semibold);
-  text-underline-offset: 0.2em;
-}
-
 .instagram {
   composes: ui-bottone ui-secondario ui-piccolo from global;
-  justify-self: start;
 }
 
 /* --- i Volumi ------------------------------------------------------------ */
@@ -394,13 +358,6 @@
 
   .iscriviti {
     inline-size: auto;
-  }
-
-  .senzaData {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-6);
-    padding: var(--space-5) var(--space-6);
   }
 
   .volumi {

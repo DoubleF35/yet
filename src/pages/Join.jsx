@@ -8,6 +8,7 @@ import { Foto } from '../components/Galleria.jsx'
 import Icona from '../components/Icona.jsx'
 import SchedaMembro from '../components/SchedaMembro.jsx'
 import Skeleton from '../components/Skeleton.jsx'
+import Yet from '../components/Yet.jsx'
 import { anniCompiuti } from '../config/candidatura.js'
 import { eventoDiSlug } from '../config/eventi.js'
 import gallerie from '../data/gallerie.json'
@@ -477,7 +478,13 @@ function StatoCandidatura({ stato }) {
 
   return (
     <div className={cx(s.statoBox, tono)}>
-      <p className={s.statoBoxTitolo}>{t(`join.form.${voce}Titolo`)}</p>
+      {/* Chi aspetta una risposta non e' dentro, ancora: e' la frase del club.
+          Vale solo li': un no non e' un "non ancora". */}
+      {voce === 'attesa' ? (
+        <Yet className={s.statoBoxTitolo}>{t('join.form.attesaTitolo')}</Yet>
+      ) : (
+        <p className={s.statoBoxTitolo}>{t(`join.form.${voce}Titolo`)}</p>
+      )}
       <p className={s.statoBoxTesto}>{t(`join.form.${voce}Testo`)}</p>
     </div>
   )

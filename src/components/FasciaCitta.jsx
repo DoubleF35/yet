@@ -4,11 +4,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import MappaItalia, { useLuoghi } from './MappaItalia.jsx'
 import { conChiStaSoloSullaMappa } from '../config/gruppo.js'
 import { volumiFatti } from '../config/volumi.js'
-import { cittaInLingua, tutteLeCitta } from '../lib/citta.js'
+import { cittaInLingua, eUnaRegione, percorsoCitta, tutteLeCitta } from '../lib/citta.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { useMembri, useVicino } from '../lib/letture.js'
 import { useLargo } from '../lib/largo.js'
-import { eUnaRegione } from '../lib/mappa.js'
+import { usePassaggio } from '../lib/passaggio.js'
 import { normalizza } from '../lib/slug.js'
 
 import s from './FasciaCitta.module.css'
@@ -35,6 +35,7 @@ const VISITATE = new Set(volumiFatti().map((v) => normalizza(v.citta)))
 export default function FasciaCitta({ persone = null }) {
   const { lang, t } = useI18n()
   const navigate = useNavigate()
+  const passa = usePassaggio()
   const largo = useLargo()
   const [ref, vicina] = useVicino()
   const { membri, errore } = useMembri(vicina)
@@ -74,15 +75,22 @@ export default function FasciaCitta({ persone = null }) {
               <li key={c.chiave}>
                 <Link
                   className={`${s.nome} ${VISITATE.has(c.chiave) ? s.visitata : ''}`.trim()}
-                  to={`/citta/${c.chiave}`}
+                  to={percorsoCitta(c.etichetta)}
                   onPointerEnter={() => setSopra(c.chiave)}
                   onFocus={() => setSopra(c.chiave)}
                   onBlur={() => setSopra(null)}
+                  onClick={(e) =>
+                    passa(e, percorsoCitta(c.etichetta), 'nome', e.currentTarget.firstElementChild)
+                  }
                 >
-                  {cittaInLingua(c.etichetta, lang)}
-                  <span className={s.conto} aria-hidden="true">
-                    {c.conteggio}
-                  </span>
+                  <span className={s.parola}>{cittaInLingua(c.etichetta, lang)}</span>
+                  {/* Il numero solo da due in su: trenta "1" uno accanto
+                      all'altro non dicono niente. */}
+                  {c.conteggio > 1 && (
+                    <span className={s.conto} aria-hidden="true">
+                      {c.conteggio}
+                    </span>
+                  )}
                   <span className="sr-only">
                     , {t(c.conteggio === 1 ? 'mappa.personaUna' : 'mappa.personeTante', { n: c.conteggio })}
                   </span>
@@ -107,7 +115,10 @@ export default function FasciaCitta({ persone = null }) {
             <MappaItalia
               luoghi={luoghi}
               cittaScelta={null}
-              onScegli={(chiave) => chiave && navigate(`/citta/${chiave}`)}
+              onScegli={(chiave) => {
+                const scelta = citta.find((c) => c.chiave === chiave)
+                if (scelta) navigate(percorsoCitta(scelta.etichetta))
+              }}
               legenda={false}
               invito={t('citta.apri')}
               evidenza={sopra}

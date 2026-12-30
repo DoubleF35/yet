@@ -4,7 +4,9 @@
   display: grid;
   gap: var(--space-7);
   padding-block-start: var(--section-gap);
-  scroll-margin-block-start: calc(var(--nav-h) - var(--section-gap) + var(--space-6));
+  /* L'ancora porta al titolo, non allo stacco che la sezione ha sopra. Sotto
+     la barra in alto si ferma da sola, vedi scroll-padding in global.css. */
+  scroll-margin-block-start: calc(var(--space-4) - var(--section-gap));
 }
 
 .testa {

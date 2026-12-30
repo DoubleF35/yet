@@ -11,6 +11,7 @@ import { etichettaRuolo } from '../lib/citta.js'
 import { formatDate, getMemberProfile, listUsers } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { messaggioErrore, useI18n } from '../lib/i18n.jsx'
+import { profiloInMemoria } from '../lib/letture.js'
 import { findMemberByKey, memberLinks, memberName, memberPath } from '../lib/members.jsx'
 import { condividi } from '../lib/share.js'
 
@@ -33,6 +34,11 @@ import s from './Profilo.module.css'
  *    ed e' l'unico modo senza tenere un campo `slug` nel database: Firestore
  *    non sa imporre l'unicita' di un campo fra documenti, quindi garantirla
  *    richiederebbe una seconda collection di prenotazione e una migrazione.
+ *
+ * CHI ARRIVA DA UNA SCHEDA non aspetta ne' l'una ne' l'altra: il profilo e'
+ * lo stesso che ha appena visto (lib/letture.js), quindi la pagina c'e'
+ * subito, e si rilegge solo quel documento per vedere se nel frattempo e'
+ * cambiato.
  *
  * NON e' una pagina protetta, e non deve esserlo: la vetrina e' pubblica. La
  * riservatezza sta a monte, nelle regole del database, che concedono la
@@ -68,7 +74,10 @@ function testo(valore) {
  * e' per questo che quando la lettura diretta non trova niente si ricade
  * comunque sulla ricerca per nome, invece di dire "non esiste".
  */
-async function risolviMembro(chiave) {
+async function risolviMembro(chiave, inMano) {
+  /* Chi sta in config/profili.js non ha un documento da rileggere. */
+  if (inMano) return inMano.dalCodice ? inMano : getMemberProfile(inMano.uid)
+
   const sembraUid = /[A-Z]/.test(chiave) && chiave.length >= 16
 
   if (sembraUid) {
@@ -165,8 +174,12 @@ export default function Profilo() {
   const { lang, t } = useI18n()
 
   const configured = isFirebaseConfigured !== false
-  const [stato, setStato] = useState(configured ? 'loading' : 'unconfigured')
-  const [membro, setMembro] = useState(null)
+  /* Nel primo disegno, e non in un effetto: la foto che arriva dalla scheda
+     cerca il suo posto appena la pagina cambia. */
+  const [membro, setMembro] = useState(() => (configured ? profiloInMemoria(chiave) : null))
+  const [stato, setStato] = useState(() =>
+    configured ? (membro ? 'ok' : 'loading') : 'unconfigured',
+  )
   const [errore, setErrore] = useState(null)
   const [esitoCondivisione, setEsitoCondivisione] = useState(null)
   /* Il contatore dei tentativi: cambiarlo rifa' l'effetto di caricamento.
@@ -187,18 +200,21 @@ export default function Profilo() {
     /* La guardia sullo smontaggio: la risposta puo' arrivare dopo che
        l'utente e' gia' andato altrove. */
     let vivo = true
-    setStato('loading')
+    const inMano = profiloInMemoria(chiave)
+    setStato(inMano ? 'ok' : 'loading')
     setErrore(null)
-    setMembro(null)
+    setMembro(inMano)
 
-    risolviMembro(chiave)
+    risolviMembro(chiave, inMano)
       .then((dati) => {
         if (!vivo) return
         setMembro(dati)
         setStato(dati ? 'ok' : 'missing')
       })
       .catch((err) => {
-        if (!vivo) return
+        /* Con il profilo gia' a schermo una rilettura che non riesce non e'
+           una notizia. */
+        if (!vivo || inMano) return
         setErrore(err)
         setStato('error')
       })
@@ -312,7 +328,7 @@ export default function Profilo() {
 
       <div className={s.profilo}>
         <div className={s.foto}>
-          <Avatar src={membro.photoURL} name={nome} fill />
+          <Avatar src={membro.photoURL} name={nome} fill subito />
         </div>
 
         <div className={s.colonna}>

@@ -13,7 +13,7 @@
  */
 
 import MAPPA from '../data/italia-mappa.json'
-import { ESONIMI, SEPARATORI, cittaDelReferente, chiaviDelMembro } from './citta.js'
+import { CAPOLUOGHI, ESONIMI, SEPARATORI, cittaDelReferente, chiaviDelMembro } from './citta.js'
 import { normalizza } from './slug.js'
 
 export { MAPPA }
@@ -55,61 +55,27 @@ function cerca(pezzo, comuni) {
   return senzaPrefisso !== nome && senzaPrefisso in comuni ? senzaPrefisso : null
 }
 
-/* Chi scrive una regione invece di una città ("Calabria", "Sicilia") sta
-   sul puntino del capoluogo, col nome che ha scritto lui. La regione si
-   accende e la persona conta, ma il capoluogo non diventa una città in più
-   della mappa: non è detto che abiti lì. Ci sono anche i nomi in inglese,
-   come per le città (ESONIMI), e le metà più usate da sole. */
-const CAPOLUOGHI = {
-  piemonte: 'torino',
-  piedmont: 'torino',
-  valledaosta: 'aosta',
-  valdaosta: 'aosta',
-  aostavalley: 'aosta',
-  lombardia: 'milano',
-  lombardy: 'milano',
-  trentinoaltoadige: 'trento',
-  trentinosudtirol: 'trento',
-  trentino: 'trento',
-  altoadige: 'bolzano',
-  sudtirol: 'bolzano',
-  southtyrol: 'bolzano',
-  veneto: 'venezia',
-  friuliveneziagiulia: 'trieste',
-  friuli: 'udine',
-  liguria: 'genova',
-  emiliaromagna: 'bologna',
-  emilia: 'bologna',
-  toscana: 'firenze',
-  tuscany: 'firenze',
-  umbria: 'perugia',
-  marche: 'ancona',
-  lazio: 'roma',
-  abruzzo: 'laquila',
-  abruzzi: 'laquila',
-  molise: 'campobasso',
-  campania: 'napoli',
-  puglia: 'bari',
-  puglie: 'bari',
-  apulia: 'bari',
-  basilicata: 'potenza',
-  lucania: 'potenza',
-  calabria: 'catanzaro',
-  sicilia: 'palermo',
-  sicily: 'palermo',
-  sardegna: 'cagliari',
-  sardinia: 'cagliari',
-}
-
-/** Se un posto scritto e' il nome di una regione ("Calabria"): non e' una
- *  citta', e il conto delle citta' della vetrina non lo conta. */
-export function eUnaRegione(testo) {
-  return normalizza(testo) in CAPOLUOGHI
-}
-
 function cercaRegione(pezzo, comuni) {
   const capoluogo = CAPOLUOGHI[normalizza(pezzo)]
   return capoluogo && capoluogo in comuni ? capoluogo : null
+}
+
+/**
+ * Dove cade un posto sulla mappa: il puntino del comune, o tutta la regione
+ * (`intera`) quando il posto e' una regione. Null per l'estero e per i nomi
+ * che il dizionario non conosce.
+ */
+export function postoSullaMappa(nome, comuni) {
+  const comune = cerca(nome, comuni)
+  const trovato = comune ?? cercaRegione(nome, comuni)
+  if (!trovato) return null
+  const base = comuni[trovato] * CAMPI_PUNTINO
+  return {
+    c: MAPPA.puntini[base],
+    r: MAPPA.puntini[base + 1],
+    regione: MAPPA.puntini[base + 2],
+    intera: comune === null,
+  }
 }
 
 /**

@@ -30,6 +30,7 @@ export default {
   nav: {
     home: 'Home',
     vetrina: 'Vetrina',
+    cantiere: 'Cantiere',
     eventi: 'Eventi',
     join: 'Join',
     contatti: 'Contatti',
@@ -117,49 +118,18 @@ export default {
   /* --- apertura --------------------------------------------------------- */
   hero: {
     entra: 'Entra in YET',
-    eventi: 'Guarda gli eventi',
     meta: 'Dai {eta} anni',
   },
 
   /* --- home ------------------------------------------------------------- */
   home: {
     titolo: 'Il club dei giovani che costruiscono qualcosa.',
-    lead:
-      'Dai 16 ai 23 anni, da tutta Italia. Porta quello che stai costruendo, o anche solo la voglia di farlo: conta l’attitudine, non il progetto già avviato.',
     altri: 'e altre {n} persone',
     didascalia: '{titolo} · {citta}, {data} · foto di {chi}',
     didascaliaSenzaFotografo: '{titolo} · {citta}, {data}',
-    numeriTitolo: 'YET in numeri',
-    numeroPersone: 'persone nella community',
-    numeroPersona: 'persona nella community',
-    numeroCitta: 'città, la prossima può essere la tua',
-    quotaValore: '0 €',
-    numeroQuota: 'di quota: solo qualche domanda',
-    numeroCittaBreve: 'città, per ora',
-    numeroQuotaBreve: 'di quota',
-    serateTesto: 'Ogni serata ha la sua pagina, con le foto.',
-    fotoInArrivo: 'le foto arrivano',
-    prossimoAnnuncio: 'Il prossimo incontro lo annunciamo qui e su Instagram.',
-    prossimoOrganizza: 'Vuoi organizzarne uno nella tua città?',
-    scrivici: 'Scrivici.',
-    seguiInstagram: 'Seguici su Instagram',
-    prossimoEtichetta: 'Prossimo incontro',
-    iscriviti: 'Iscriviti',
-    dettagli: 'Dettagli',
     personeTesto: 'Studenti, autodidatti, fondatori alle prime armi.',
     personeScorri: 'Scorri per vederne altre',
-    comeTitolo: 'Come si entra',
-    passo1Titolo: 'Accedi con Google',
-    passo1Testo: 'Niente password nuove: serve solo un account Google.',
-    passo2Titolo: 'Presentati',
-    passo2Testo:
-      'Una foto con te dentro, due righe su di te e qualche domanda su dove sei arrivato. Tre minuti.',
-    passo3Titolo: 'Ti scriviamo noi',
-    passo3Testo: 'Su WhatsApp o per email. Quando ti confermiamo, compari in vetrina.',
     leggi: 'Leggi la notizia',
-    contatorePersona: 'persona sta costruendo con noi',
-    contatorePersone: 'persone stanno costruendo con noi',
-    notizie: 'Notizie',
     unaNotizia: 'notizia',
     tanteNotizie: 'notizie',
     caricamento: 'Caricamento delle notizie in corso.',
@@ -201,6 +171,12 @@ export default {
     tutti: 'Tutti i {n} progetti',
     paginaLead:
       '{n} progetti di chi sta in YET. C’è chi ha già vinto qualcosa e chi ha appena cominciato: qui stanno nella stessa fila.',
+    unProgetto: '{n} progetto',
+    tantiProgetti: '{n} progetti',
+    cerca: 'Cerca un progetto, una persona o una città',
+    cercaEsempio: 'Libri, ghiaccio, Bologna…',
+    niente: 'Non lo costruisce nessuno.',
+    nienteTesto: 'Se ci stai pensando tu, comincia da qui.',
     fatto: 'Risultato:',
     chi: 'Ci lavora:',
     sito: 'Apri il sito',
@@ -208,7 +184,6 @@ export default {
     tuoManca: 'Il tuo progetto non è qui.',
     tuoTesto: 'Scrivilo nel tuo profilo: qui lo mettiamo noi.',
     tuoAzione: 'Scrivilo nel profilo',
-    descrizione: 'I progetti dei giovani di YET: cosa fanno, a che punto sono, chi ci lavora.',
   },
 
   /* --- i numeri in lettere -----------------------------------------------
@@ -266,21 +241,24 @@ export default {
     a: 'a {citta}',
     ad: 'ad {citta}',
     inRegione: 'in {citta}',
-    titoloPagina: 'YET {dove}',
-    descrizione: 'Chi c’è di YET {dove}, cosa ci abbiamo fatto e cosa ci si costruisce.',
+    unVolume: '{n} Volume',
+    tantiVolumi: '{n} Volumi',
     nessunVolume: '{Dove} non ci siamo mai visti.',
     volumi: 'Cosa ci abbiamo fatto',
     persone: 'Chi ci vive',
+    nessunaPersona: '{Dove} non abbiamo nessuno.',
+    tuttiInVetrina: 'Tutti e {n} in vetrina',
+    soloNelGruppoUna: 'Una persona è nel gruppo e non ha ancora un profilo sul sito.',
     soloNelGruppo: '{n} persone sono nel gruppo e non hanno ancora un profilo sul sito.',
     cantiere: 'Cosa ci si costruisce',
+    unAltroProgetto: 'Mostra un altro progetto',
+    altriProgetti: 'Mostra altri {n} progetti',
     portaTitolo: 'Porta un Volume {dove}',
-    portaServe: 'Cosa serve: un posto, una data, dieci persone.',
-    portaDiamo:
-      'Cosa ci mettiamo noi: la pagina della serata, le grafiche, e ti mettiamo in contatto con chi è in zona.',
+    portaServe: 'Servono un posto, una data e qualche persona. Il resto lo facciamo insieme.',
     portaAzione: 'Scrivici',
     altre: 'Le altre città',
     tutte: 'Tutte le città',
-    mancaTitolo: 'Di questa città non c’è nessuno.',
+    mancaTitolo: 'Qui non c’è nessuno.',
     mancaTesto: 'Se ci vivi tu, sei il primo. Se no, è il posto giusto per una serata.',
     erroreTitolo: 'Non riesco a caricare la città',
     caricamento: 'Caricamento della città in corso.',
@@ -403,7 +381,7 @@ export default {
     spentoTesto:
       'Manca la configurazione di Firebase. Non è un errore del sito: è il passo che manca alla prima installazione, ed è spiegato nel README.',
     erroreTitolo: 'Non riusciamo a caricare le notizie',
-    vuotoTitolo: 'Ancora nessuna notizia',
+    vuotoTitolo: 'Non ci sono notizie.',
     vuotoTesto:
       'Qui finiranno gli annunci e le cose che succedono nella community. Nel frattempo puoi già presentarti.',
     unaNotizia: 'notizia',
@@ -425,7 +403,6 @@ export default {
   incontri: {
     prossimi: 'Prossimi incontri',
     titolo: 'Incontri',
-    giaFatti: 'Già fatti',
     iscriviti: 'Iscriviti',
     dataDaDefinire: 'data da definire',
   },
@@ -446,15 +423,11 @@ export default {
 
   /* --- blocchi della home che mostrano cosa e' gia' successo --------------- */
   prova: {
-    numeroIncontri: 'incontri gi\u00e0 fatti',
-    numeroIncontro: 'incontro gi\u00e0 fatto',
     numeroCitta: 'citt\u00e0 da cui arrivano gli YET',
     numeroCittaUna: 'citt\u00e0, la prima di molte',
     serateOcchiello: 'Gi\u00e0 successo',
-    serateTitolo: 'Dove ci siamo visti',
     serateTesto:
       'Non \u00e8 un programma: \u00e8 quello che abbiamo gi\u00e0 fatto. Ogni serata ha la sua pagina.',
-    serateTutte: 'Tutti gli incontri',
     ospiti: 'Ci hanno ospitato e sono saliti a parlare',
   },
 
@@ -500,7 +473,6 @@ export default {
     mancanteTitolo: 'Questa serata non c\u2019\u00e8.',
     mancanteTesto:
       'L\u2019indirizzo non corrisponde a nessuna serata. Pu\u00f2 essere un link vecchio, o un refuso.',
-    guarda: 'Guarda la serata',
   },
 
   /* --- cancellazione del profilo ----------------------------------------- */
@@ -954,8 +926,6 @@ export default {
     legendaRegione: 'Regione con membri',
     legendaVuota: 'Ancora nessuno',
     toccaPerFiltrare: 'tocca per filtrare',
-    /* Nella home: il puntino porta alla vetrina di quella citta'. */
-    toccaPerVedere: 'tocca per vedere chi c’è',
     suggerimento: 'Tocca un puntino per filtrare',
   },
 
@@ -1000,7 +970,7 @@ export default {
       'Qualcosa è andato storto nel leggere l’elenco dei membri. Può essere la connessione.',
     erroreRete:
       'Non riusciamo a raggiungere il database dei profili. Può essere la connessione, oppure un blocco del browser: un’estensione che ferma i domini di Google, o la protezione antitracciamento in modalità rigorosa. Se ne hai una attiva, disattivala per questo sito e riprova.',
-    vuotoTitolo: 'Ancora nessun profilo',
+    vuotoTitolo: 'Non c’è nessun profilo.',
     vuotoTesto:
       'Nessuno si è ancora presentato. Puoi essere il primo: iscriviti, accedi e scrivi due righe su cosa stai costruendo.',
     chiOrganizza: 'Chi organizza',
@@ -1057,6 +1027,8 @@ export default {
      Si vede nella linguetta e nella cronologia, quindi è testo come gli
      altri. Il puntino centrale è quello del marchio, non un trattino. */
   titoli: {
+    cantiere: 'Il Cantiere · YET',
+    citta: 'YET {dove}',
     eventi: 'Eventi · YET',
     contatti: 'Contatti · YET',
     brand: 'Brand · YET',
@@ -1071,8 +1043,6 @@ export default {
     titolo: 'Cosa succede',
     lead:
       'Incontri, annunci e cose che stiamo costruendo. Facciamo eventi in tutta Italia: se vuoi organizzarne uno dove stai tu, scrivici.',
-    unIncontro: '{n} incontro',
-    tantiIncontri: '{n} incontri',
     organizzaTitolo: 'Un incontro YET nella tua città?',
     organizzaTesto:
       'Se vivi a Palermo o a Udine puoi trovare gente della tua stessa città e contribuire a fare eventi proprio dove sei tu.',
@@ -1191,7 +1161,7 @@ export default {
     erroreTitolo: 'Non riusciamo a caricare i partner',
     errorePermessi:
       'Il server ha rifiutato la lettura: le regole Firestore pubblicate sono più vecchie del sito.',
-    vuotoTitolo: 'Nessun partner, per ora',
+    vuotoTitolo: 'Non abbiamo partner.',
     vuotoTesto: 'Stiamo partendo adesso. Se volete essere i primi, il posto è libero e si vede.',
     apreSito: '{nome}, apre il sito in una nuova scheda',
     cosaOffriamo: 'Cosa offriamo',
@@ -1359,9 +1329,9 @@ export default {
       approvatoTitolo: 'Sei in vetrina',
       approvatoTesto:
         'Il tuo profilo lo vede chiunque apra la vetrina: quello che cambi qui si vede appena salvi.',
-      attesaTitolo: 'Candidatura mandata: ti scriviamo noi',
+      attesaTitolo: 'Non sei dentro.',
       attesaTesto:
-        'Finché non ti rispondiamo il profilo non lo vede nessuno. Intanto puoi cambiarlo quando vuoi: le modifiche restano.',
+        'La candidatura ci è arrivata, e ti scriviamo noi. Fino a quel momento il profilo lo vedi solo tu, e puoi cambiarlo quando vuoi: le modifiche restano.',
       rifiutataTitolo: 'Candidatura non approvata',
       rifiutataTesto:
         'Al momento il tuo profilo non è pubblicato in vetrina. Se pensi che sia un errore, o vuoi capire perché, scrivici: la decisione non è definitiva e si può rivedere.',
@@ -1607,7 +1577,7 @@ export default {
   /* --- pagina non trovata (la rotta *) ------------------------------------ */
   notFound: {
     codice: 'Errore 404',
-    titolo: 'Questa pagina non esiste.',
+    titolo: 'Questa pagina non c’è.',
     lead:
       'Forse il link era vecchio, o c’è un errore di battitura nell’indirizzo. Il resto del sito funziona: da qui torni a casa.',
     haiChiesto: 'Hai chiesto',

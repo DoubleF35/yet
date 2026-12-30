@@ -12,6 +12,12 @@
   transition: border-color var(--transition-slow);
 }
 
+/* In un passaggio animato (lib/passaggio.js) la barra resta ferma e sopra: un
+   pezzo che va al suo posto le passa sotto. */
+:global(:root[data-passaggio]) .header {
+  view-transition-name: barra;
+}
+
 /* Il fondo sta su uno PSEUDO-ELEMENTO e non sull'header: `backdrop-filter`
    rende l'elemento che lo porta il blocco contenitore dei discendenti in
    position: fixed, e il pannello del panino (fixed, fino al fondo dello

@@ -525,3 +525,17 @@ textarea.ui-input {
   color: var(--ink-2);
   text-align: center;
 }
+
+/* -------------------------------------------------------------------------
+   LA MAPPA SUL FONDO SCURO
+   MappaItalia e' disegnata per il foglio: qui i colori si girano, e il
+   fumetto che era scuro diventa chiaro. Cambiano solo le variabili, il
+   componente resta quello.
+   ---------------------------------------------------------------------- */
+
+.ui-mappa-scura {
+  --paper: var(--dark);
+  --mappa-vuota: #2d2924;
+  --mappa-abitata: #6d655b;
+  --ink: #faf8f4;
+}

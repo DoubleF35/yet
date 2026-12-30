@@ -1,0 +1,46 @@
+.manca {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+  border: 1px dashed var(--line-field);
+  border-radius: var(--radius-foto);
+}
+
+.testo {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.titolo {
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: var(--ls-tight);
+}
+
+.sotto {
+  max-inline-size: 40rem;
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.5;
+}
+
+.sotto a {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 48rem) {
+  .manca {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .conNumero {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}

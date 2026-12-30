@@ -435,3 +435,38 @@ main:focus,
     scroll-behavior: auto !important;
   }
 }
+
+/* -------------------------------------------------------------------------
+   IL PASSAGGIO DA UNA SCHEDA ALLA SUA PAGINA, vedi lib/passaggio.js
+
+   Il pezzo toccato va al suo posto, il resto della pagina si scioglie in
+   quella nuova. Chi ha chiesto meno movimento non arriva mai fin qui.
+   ---------------------------------------------------------------------- */
+
+/* Mentre si passa la pagina nuova risponde gia': il tocco non aspetta. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+/* La foto: la scheda e' quadrata e il profilo no. Riempie la cornice mentre
+   cambia forma, invece di stirarsi. */
+::view-transition-group(foto) {
+  overflow: clip;
+  border-radius: var(--radius-foto);
+}
+
+::view-transition-old(foto),
+::view-transition-new(foto) {
+  block-size: 100%;
+  object-fit: cover;
+}

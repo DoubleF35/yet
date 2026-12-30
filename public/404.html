@@ -5,17 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!--
-      RECUPERO DELLE PAGINE DEI MEMBRI, e solo di quelle.
+      RECUPERO DELLE PAGINE DEI MEMBRI E DELLE CITTA', e solo di quelle.
 
       scripts/prerender.mjs genera un file vero per ogni profilo approvato al
       momento del build, quindi /vetrina/federicofassio risponde 200 e non
       passa mai di qui. Chi viene approvato DOPO l'ultima pubblicazione pero'
       non ha ancora il suo file: il suo indirizzo esiste per l'applicazione ma
       non per GitHub Pages, che manda qui. Senza questo pezzo, un membro nuovo
-      avrebbe il link rotto fino al deploy successivo.
+      avrebbe il link rotto fino al deploy successivo. Lo stesso per una citta',
+      che ha la sua pagina da quando qualcuno la scrive nel profilo.
 
-      IL FILTRO E' STRETTO APPOSTA. Si recupera solo /vetrina/<un-segmento>,
-      cioe' l'unica forma di indirizzo che l'applicazione costruisce a runtime.
+      IL FILTRO E' STRETTO APPOSTA. Si recuperano solo /vetrina/<un-segmento> e
+      /citta/<un-segmento>, cioe' le sole forme di indirizzo che l'applicazione
+      costruisce a runtime.
       Tutto il resto continua a vedere la pagina qui sotto, con il suo 404
       vero. E' la differenza con la ricetta diffusa "404.html rimanda sempre
       all'app": quella fa rispondere una pagina buona a QUALUNQUE indirizzo
@@ -35,9 +37,9 @@
           window.location.replace('/partner')
           return
         }
-        var m = window.location.pathname.match(/^\/vetrina\/([^/]+)\/?$/)
-        if (m && m[1]) {
-          window.location.replace('/vetrina/?p=' + encodeURIComponent(m[1]))
+        var m = window.location.pathname.match(/^\/(vetrina|citta)\/([^/]+)\/?$/)
+        if (m && m[2]) {
+          window.location.replace('/' + m[1] + '/?p=' + encodeURIComponent(m[2]))
           return
         }
 
@@ -148,6 +150,14 @@
         background-color: currentColor;
       }
 
+      /* "Yet." come nel resto del sito: il nome del club, che in inglese vuol
+         dire "ancora". */
+      h1 .yet {
+        color: #b43b20;
+        font-weight: 900;
+        white-space: nowrap;
+      }
+
       h1 {
         margin: 0;
         font-size: clamp(2.75rem, 2.31rem + 1.878vw, 4rem);
@@ -225,8 +235,11 @@
       <img class="logo" src="/logo.png" alt="YET" width="486" height="291" />
 
       <p class="code">Errore 404</p>
-      <h1 data-it="Questa pagina non esiste." data-en="This page doesn’t exist.">
-        Questa pagina non esiste.
+      <h1>
+        <span data-it="Questa pagina non c’è." data-en="This page doesn’t exist."
+          >Questa pagina non c’è.</span
+        >
+        <span class="yet" lang="en">Yet.</span>
       </h1>
       <p
         class="lead"

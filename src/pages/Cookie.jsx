@@ -94,7 +94,8 @@ function CookieIt() {
           <p className={s.p}>
             Se non fai il login, questo sito salva sul tuo dispositivo solo i tre promemoria
             descritti qui sotto: la lingua che hai scelto, l’animazione iniziale già vista e
-            l’avviso sui cookie già letto. Nient’altro.
+            l’avviso sui cookie già letto. Se compili la tessera nella home, salva anche quella,
+            sempre e solo sul tuo dispositivo. Nient’altro.
           </p>
         </section>
 
@@ -151,6 +152,19 @@ function CookieIt() {
                     Ricordare che hai già letto l’avviso sui cookie e premuto «Va bene», per non
                     mostrartelo a ogni pagina. Contiene il valore <code className={s.code}>1</code>{' '}
                     e nient’altro: non identifica nessuno.
+                  </td>
+                  <td>Finché non svuoti i dati del browser</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code className={s.code}>yet_tessera</code>
+                  </th>
+                  <td>Questo sito</td>
+                  <td>
+                    Ritrovare la tessera che hai compilato nella home. Contiene quello che ci hai
+                    scritto tu: la frase, il nome, la città e se l’hai fatta. Resta sul tuo
+                    dispositivo e a noi non arriva. Viene creato <strong>solo</strong> se scrivi
+                    qualcosa.
                   </td>
                   <td>Finché non svuoti i dati del browser</td>
                 </tr>
@@ -271,7 +285,8 @@ function CookieEn() {
           <p className={s.p}>
             If you do not sign in, this site stores only the three reminders described below: the
             language you chose, the opening animation you have already seen and the cookie notice
-            you have already read. Nothing else.
+            you have already read. If you fill in the card on the home page it stores that too,
+            always and only on your device. Nothing else.
           </p>
         </section>
 
@@ -329,6 +344,19 @@ function CookieEn() {
                     Remembering that you have already read the cookie notice and pressed “Got it”,
                     so we do not show it on every page. It contains the value{' '}
                     <code className={s.code}>1</code> and nothing else: it identifies nobody.
+                  </td>
+                  <td>Until you clear your browser data</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code className={s.code}>yet_tessera</code>
+                  </th>
+                  <td>This site</td>
+                  <td>
+                    Finding again the card you filled in on the home page. It contains what you
+                    wrote yourself: the sentence, your name, your town and whether you did it. It
+                    stays on your device and never reaches us. It is created <strong>only</strong>{' '}
+                    if you write something.
                   </td>
                   <td>Until you clear your browser data</td>
                 </tr>

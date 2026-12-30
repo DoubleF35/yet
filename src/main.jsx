@@ -92,10 +92,11 @@ function ripristinaIndirizzo() {
      qualunque indirizzo, e senza questo controllo basterebbe appenderlo alla
      home per farle cambiare indirizzo sotto i piedi.
 
-     Le due voci sono le sole pagine che esistono come file e che hanno sotto
-     di se' un segmento variabile: la vetrina, con il nome di un membro, e
-     l'elenco delle candidature, con l'identificativo di una. */
-  const BASI = ['/vetrina/', '/admin/candidature/'].map(conBase)
+     Le tre voci sono le sole pagine che esistono come file e che hanno sotto
+     di se' un segmento variabile: la vetrina, con il nome di un membro; le
+     citta', col nome di una; l'elenco delle candidature, con l'identificativo
+     di una. */
+  const BASI = ['/vetrina/', '/citta/', '/admin/candidature/'].map(conBase)
   const base = BASI.find((b) => window.location.pathname === b)
   if (!base) return
 
@@ -107,7 +108,10 @@ ripristinaIndirizzo()
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <I18nProvider>
-      <BrowserRouter basename={BASE}>
+      {/* useTransitions={false}: la pagina nuova si disegna nel momento in cui
+          si cambia indirizzo. Serve ai passaggi animati (lib/passaggio.js), e
+          qui non toglie niente: nessuna pagina si carica a pezzi. */}
+      <BrowserRouter basename={BASE} useTransitions={false}>
         <AuthProvider>
           <App />
         </AuthProvider>

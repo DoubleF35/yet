@@ -1,0 +1,240 @@
+/* La pagina di una citta': l'apertura scura col nome, poi i volumi, le
+   persone, i progetti e le altre citta'. */
+
+/* --- l'apertura ----------------------------------------------------------- */
+
+.testata {
+  background-color: var(--dark);
+  color: var(--on-dark);
+}
+
+.dentro {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.testi {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-9);
+}
+
+.indietro {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-block-size: 44px;
+  color: var(--on-dark-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.indietro:hover {
+  color: var(--on-dark);
+}
+
+.indietro:focus-visible {
+  outline: var(--focus-ring-invert);
+  outline-offset: 4px;
+}
+
+/* Largo quanto la parola: e' il nome della fascia che cresce fin qui, e con
+   una scatola larga tutta la pagina si stirerebbe. */
+.nome {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  font-size: var(--text-frase);
+  font-weight: var(--weight-heavy);
+  line-height: 0.95;
+  letter-spacing: var(--ls-display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+:global(:root[data-passaggio='nome']) .nome {
+  view-transition-name: nome;
+}
+
+/* Il posto dei numeri c'e' da subito: arrivano un attimo dopo il nome. */
+.numeri {
+  min-block-size: 1.5em;
+  margin-block-start: var(--space-4);
+  color: var(--on-dark-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-dato);
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* --- le sezioni ----------------------------------------------------------- */
+
+.sezione {
+  padding-block-start: var(--space-10);
+}
+
+.titoloSezione {
+  composes: ui-titolo-sezione from global;
+  margin-block-end: var(--space-5);
+}
+
+.volumi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.scrivici {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
+}
+
+.persone,
+.progetti,
+.altre {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progetti {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.altri {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+  margin-block-start: var(--space-5);
+}
+
+.nota {
+  margin-block-start: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+.titoloSezione + .nota {
+  margin-block-start: 0;
+}
+
+/* --- le altre citta' ------------------------------------------------------ */
+
+.altre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.altra {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ink);
+  font-size: var(--text-heading-s);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--ls-tight);
+  text-decoration: none;
+}
+
+.altra:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+
+/* --- mentre si legge, e quando la citta' non c'e' ------------------------- */
+
+/* Scura e alta come l'apertura che sta per arrivare. */
+.attesa {
+  min-block-size: 60vh;
+  padding-block: var(--space-9);
+}
+
+.mancante {
+  padding-block-start: var(--space-10);
+}
+
+.mancanteTitolo {
+  composes: ui-titolo-pagina from global;
+  max-inline-size: 48rem;
+  text-wrap: balance;
+}
+
+.mancanteTesto {
+  max-inline-size: 36rem;
+  margin-block-start: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+}
+
+.mancanteAzioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+}
+
+.entra {
+  composes: ui-bottone ui-primario from global;
+}
+
+.scriviciChiaro {
+  composes: ui-bottone ui-secondario from global;
+}
+
+/* -------------------------------------------------------------------------
+   Dal tablet in su
+   ---------------------------------------------------------------------- */
+
+@media (min-width: 40rem) {
+  .progetti {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+/* La stessa soglia di SchedaMembro, che qui passa da riga a scheda. */
+@media (min-width: 48rem) {
+  .volumi {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-4);
+    margin-block-end: var(--space-7);
+  }
+
+  .persone {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7) var(--space-5);
+  }
+}
+
+@media (min-width: 60rem) {
+  .dentro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: var(--space-9);
+    padding-block: var(--space-7) var(--space-8);
+  }
+
+  .mappa {
+    composes: ui-mappa-scura from global;
+  }
+
+  .volumi {
+    column-gap: var(--space-5);
+  }
+
+  .persone {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .progetti {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

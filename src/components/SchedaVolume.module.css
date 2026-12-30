@@ -42,6 +42,10 @@ a.scheda:hover {
   transition: color var(--transition-fast);
 }
 
+:global(:root[data-passaggio='numero']) .arrivo {
+  view-transition-name: numero;
+}
+
 a.scheda:hover .cifra {
   color: var(--coral);
 }

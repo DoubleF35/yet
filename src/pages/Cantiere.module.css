@@ -1,0 +1,100 @@
+/* Il Cantiere: titolo, ricerca, tutte le schede. */
+
+.pagina {
+  padding-block-start: clamp(1.75rem, 0.914rem + 3.429vw, 4rem); /* 28 -> 64 */
+}
+
+.titolo {
+  composes: ui-titolo-pagina from global;
+}
+
+.lead {
+  max-inline-size: 42rem;
+  margin-block-start: clamp(0.875rem, 0.736rem + 0.571vw, 1.25rem); /* 14 -> 20 */
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+
+/* --- la ricerca ----------------------------------------------------------- */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-block: var(--space-7) var(--space-5);
+}
+
+.cerca {
+  position: relative;
+  flex: 1 1 18rem;
+  max-inline-size: 28rem;
+}
+
+.lente {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 18px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.campo {
+  composes: ui-input from global;
+  padding-inline: 48px 18px;
+  border-radius: var(--radius-pill);
+}
+
+.conto {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-dato);
+  text-transform: uppercase;
+}
+
+/* --- nessun progetto con quelle parole ------------------------------------ */
+
+.niente {
+  padding-block: var(--space-5) var(--space-6);
+}
+
+.nienteTitolo {
+  font-size: var(--text-display-m);
+  font-weight: var(--weight-heavy);
+  line-height: 1.05;
+  letter-spacing: var(--ls-display);
+  text-wrap: balance;
+}
+
+.nienteTesto {
+  margin-block-start: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+}
+
+/* --- le schede ------------------------------------------------------------ */
+
+.griglia {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .griglia {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 60rem) {
+  .griglia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
