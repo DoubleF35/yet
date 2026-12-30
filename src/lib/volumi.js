@@ -13,7 +13,9 @@ import { useGallerieCaricate, useIncontri } from './serate.js'
  * pannello. Se Firestore non risponde restano i volumi scritti nel codice.
  *
  * `foto` e' `{ dataUrl, alt }` per una foto caricata dal pannello, `{ slug,
- * scatto }` per una del repo, oppure null. `quanteFoto` le conta tutte e due.
+ * scatto }` per una del repo, oppure null. `quanteFoto` le conta tutte e due,
+ * ed e' null finche' il pannello non ha risposto: solo zero vuol dire che di
+ * quella serata le foto non ci sono.
  */
 export function useVolumi() {
   const { stato, prossimi, passati } = useIncontri()
@@ -24,9 +26,9 @@ export function useVolumi() {
       volumiFatti(passati).map((v) => ({
         ...v,
         foto: fotoDi(v, caricate),
-        quanteFoto: quanteFotoDi(v, caricate),
+        quanteFoto: quanteFotoDi(v, caricate, stato),
       })),
-    [passati, caricate],
+    [passati, caricate, stato],
   )
   const prossimo = useMemo(() => prossimoVolume(fatti, prossimi), [fatti, prossimi])
 
@@ -36,7 +38,7 @@ export function useVolumi() {
 /* Quella caricata dal pannello vince, come nel resto del sito: l'ha scelta
    qualcuno dopo. */
 function fotoDi(volume, caricate) {
-  const caricata = volume.meetupId ? caricate[volume.meetupId]?.copertina : null
+  const caricata = volume.meetupId ? caricate?.[volume.meetupId]?.copertina : null
   if (caricata) return caricata
 
   const galleria = volume.slug ? gallerie[volume.slug] : null
@@ -44,8 +46,12 @@ function fotoDi(volume, caricate) {
   return scatto ? { slug: volume.slug, scatto } : null
 }
 
-function quanteFotoDi(volume, caricate) {
+function quanteFotoDi(volume, caricate, stato) {
   const nelRepo = volume.slug ? (gallerie[volume.slug]?.scatti.length ?? 0) : 0
+  /* Senza il suo incontro non puo' avere foto caricate, ma che un incontro non
+     ce l'abbia si sa solo a calendario letto. */
+  const saputo = volume.meetupId ? caricate !== null : stato === 'pronto' || stato === 'spento'
+  if (!saputo) return nelRepo || null
   return nelRepo + (volume.meetupId ? (caricate[volume.meetupId]?.quante ?? 0) : 0)
 }
 

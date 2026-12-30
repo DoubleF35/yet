@@ -391,9 +391,11 @@ function Notizie({ sopraPronto }) {
       {stato === 'errore' && (
         <ErrorState
           title={t('notizie.erroreTitolo')}
-          message={
-            errore?.code === 'permission-denied' ? t('errori.regoleVecchie') : t('errori.generico')
-          }
+          message={t(
+            errore?.code === 'permission-denied'
+              ? 'errori.regoleVecchie'
+              : (errore?.chiaveI18n ?? 'errori.generico'),
+          )}
           onRetry={riprova}
         />
       )}

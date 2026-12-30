@@ -85,10 +85,13 @@ function useIncontriDelPannello() {
  * seconda, che scarica le immagini vere da /media. Se qualcosa non arriva
  * restano le foto nei file, e nessuno se ne accorge.
  *
- * @returns {{ [meetupId: string]: { quante: number, copertina: { dataUrl: string, alt: string } | null } }}
+ * Null finche' i conti non arrivano: "questa serata non ha foto" e "non lo so
+ * ancora" sono due cose diverse, e chi disegna la scheda deve poterle dire.
+ *
+ * @returns {{ [meetupId: string]: { quante: number, copertina: { dataUrl: string, alt: string } | null } } | null}
  */
 export function useGallerieCaricate() {
-  const [perIncontro, setPerIncontro] = useState({})
+  const [perIncontro, setPerIncontro] = useState(isFirebaseConfigured ? null : {})
 
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined
@@ -98,10 +101,9 @@ export function useGallerieCaricate() {
       .then(async (g) => {
         if (!vivo) return
         const voci = Object.entries(g).filter(([, x]) => x.foto.length > 0)
-        if (voci.length === 0) return
-
         const senzaCopertina = (x) => ({ quante: x.foto.length, copertina: null })
         setPerIncontro(Object.fromEntries(voci.map(([id, x]) => [id, senzaCopertina(x)])))
+        if (voci.length === 0) return
 
         const media = await getMedia(voci.map(([, x]) => x.foto[0]))
         if (!vivo) return

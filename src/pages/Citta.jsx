@@ -55,7 +55,7 @@ export default function Citta() {
   const { slug } = useParams()
   const { lang, t } = useI18n()
   const { membri, errore } = useMembri()
-  const { fatti, prossimo } = useVolumi()
+  const { stato, fatti, prossimo } = useVolumi()
   const chiave = chiaveDaIndirizzo(slug)
 
   const elenco = useMemo(() => tutteLeCitta(conChiStaSoloSullaMappa(membri ?? NESSUNO)), [membri])
@@ -88,7 +88,9 @@ export default function Citta() {
   }, [dove, t])
 
   if (!scritta) {
-    if (membri) return <Mancante elenco={elenco} />
+    /* Prima si guarda anche il calendario: il giorno in cui si annuncia la
+       prima serata in una citta' nuova, quella serata e' l'unica cosa che c'e'. */
+    if (membri && stato !== 'caricamento') return <Mancante elenco={elenco} />
     return (
       <div className={`${s.attesa} container`} aria-busy={!errore}>
         {errore ? (
@@ -139,11 +141,13 @@ export default function Citta() {
         )}
         {!inArrivo && (
           <Manca
+            /* "Non ci siamo mai visti" solo a calendario letto. L'altra frase e'
+               vera sempre, anche se il calendario non risponde. */
             titolo={
-              volumi.length > 0 ? (
-                <p>{t('citta.portaTitolo', { dove, citta: nome })}</p>
-              ) : (
+              volumi.length === 0 && (stato === 'pronto' || stato === 'spento') ? (
                 <Yet>{t('citta.nessunVolume', { dove, Dove: maiuscola(dove) })}</Yet>
+              ) : (
+                <p>{t('citta.portaTitolo', { dove, citta: nome })}</p>
               )
             }
             azione={

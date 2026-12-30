@@ -166,6 +166,22 @@ function esigiRisposta(snapshot) {
   return snapshot
 }
 
+/* Lo stesso caso per chi ascolta invece di leggere una volta: dopo un po' che
+   il server tace, onSnapshot consegna l'elenco vuoto che ha in memoria. Preso
+   per buono, il sito direbbe "non ci sono incontri" il giorno in cui ce n'e'
+   uno. Se poi la rete torna, lo snapshot dopo e' quello vero. */
+function esigiAscolto(consegna, onError) {
+  return (snapshot) => {
+    try {
+      esigiRisposta(snapshot)
+    } catch (e) {
+      onError?.(e)
+      return
+    }
+    consegna(snapshot)
+  }
+}
+
 /* L'errore di quando Firestore non si raggiunge, con la frase che lo spiega a
    chi legge. 'unavailable' e' il codice che usa Firestore stesso quando il
    servizio non risponde: chi controlla err.code non deve imparare un codice
@@ -319,12 +335,12 @@ export function listenNews({ onlyPublished = true } = {}, onData, onError) {
 
   return onSnapshot(
     q,
-    (snapshot) => {
+    esigiAscolto((snapshot) => {
       const items = snapshot.docs
         .map((d) => ({ id: d.id, ...d.data() }))
         .sort((a, b) => sortKey(b.createdAt) - sortKey(a.createdAt))
       onData?.(items)
-    },
+    }, onError),
     (error) => {
       // Il caso quasi certo alla prima esecuzione: le regole non sono state
       // deployate, oppure manca l'indice composto (published + createdAt).
@@ -1108,7 +1124,7 @@ export function listenMeetups({ onlyPublished = true } = {}, onData, onError) {
 
   return onSnapshot(
     q,
-    (snap) => {
+    esigiAscolto((snap) => {
       const tutti = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
 
       /* Il confronto e' sull'INIZIO DEL GIORNO, non sull'istante: un incontro
@@ -1130,7 +1146,7 @@ export function listenMeetups({ onlyPublished = true } = {}, onData, onError) {
         .sort((a, b) => (b._quando ?? 0) - (a._quando ?? 0))
 
       onData?.({ prossimi, passati, tutti: [...prossimi, ...passati] })
-    },
+    }, onError),
     (error) => onError?.(error),
   )
 }

@@ -21,7 +21,8 @@ const INSTAGRAM = SOCIALS.find((canale) => canale.id === 'instagram')?.href ?? n
  * la cosa piu' grande della scheda, piu' della foto.
  *
  * E' un link solo se la serata ha una pagina sua. Una serata senza foto lo
- * dice ("Niente foto. Yet.") invece di lasciare un riquadro vuoto.
+ * dice ("Niente foto. Yet.") invece di lasciare un riquadro vuoto, ma solo
+ * quando si sa che non ne ha: prima il riquadro aspetta.
  *
  * @param {object} volume un volume di lib/volumi.js.
  * @param {boolean} [conFoto] al posto dell'ora dice quante foto ci sono nella
@@ -81,6 +82,7 @@ function Copertina({ volume, sizes }) {
   if (volume.foto) {
     return <Foto slug={volume.foto.slug} scatto={volume.foto.scatto} sizes={sizes} />
   }
+  if (volume.quanteFoto !== 0) return null
   return (
     <Yet come="span" className={s.senzaFoto}>
       {t('volumi.senzaFoto')}

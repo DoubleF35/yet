@@ -149,12 +149,18 @@ function ordina(volumi) {
 /**
  * I volumi gia' fatti, dal numero piu' alto.
  *
+ * Uno scritto qui senza `meetupId` prende quello del suo incontro, se nel
+ * pannello c'e': per dare una foto a Pescara basta creare l'incontro con quel
+ * giorno e quella citta', e caricargliela.
+ *
  * @param {object[]} passati gli incontri gia' fatti del pannello. Senza,
  *   restano quelli scritti qui: e' quello che vede il build, e chi apre il
  *   sito quando Firestore non risponde.
  */
 export function volumiFatti(passati = [], adesso = new Date()) {
-  const scritti = SCRITTI.map(dalConfig).filter((v) => v.quando && v.quando <= adesso)
+  const scritti = SCRITTI.map(dalConfig)
+    .filter((v) => v.quando && v.quando <= adesso)
+    .map((v) => ({ ...v, meetupId: v.meetupId ?? passati.find((m) => stesso(v, m))?.id ?? null }))
   const nuovi = passati
     .filter((m) => String(m.title ?? '').trim() && !scritti.some((v) => stesso(v, m)))
     .map(dalPannello)
