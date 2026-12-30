@@ -1534,8 +1534,12 @@ yet/
 │   ├── hero-poster.jpg        960x720, fallback della intro
 │   ├── hands.png              162x291, le due lancette, elemento decorativo
 │   ├── icon-32/180/512.png    favicon
-│   └── eventi/<slug>/         le foto degli eventi, gia' ridotte in WebP:
-│                              le genera `npm run foto`, si committano
+│   ├── eventi/<slug>/         le foto degli eventi, gia' ridotte in WebP:
+│   │                          le genera `npm run foto`, si committano
+│   └── prova/                 pagina di lavoro, NON fa parte del sito: il
+│                              piano del rifacimento con gli schizzi. File
+│                              statici su /prova, nessun link, noindex.
+│                              Si toglie cancellando la cartella
 │
 ├── src/
 │   ├── main.jsx               entry: BrowserRouter + AuthProvider

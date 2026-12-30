@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!--
+  PAGINA DI LAVORO, NON FA PARTE DEL SITO.
+
+  E' il piano per rifare il sito, con gli schizzi delle sezioni nuove. Sta qui
+  per poterla guardare su yetcommunity.it/prova senza toccare le pagine vere.
+
+  - Non e' una rotta dell'applicazione: sono file statici, React non parte.
+  - Nessuna pagina del sito la collega e non e' nella sitemap.
+  - "noindex" qui sotto la tiene fuori dai motori di ricerca. Non e' un
+    segreto: chi ha l'indirizzo la apre. Dentro non c'e' niente che non sia
+    gia' pubblico nei profili e nelle pagine degli eventi.
+  - Le frasi "Non ho ancora..." attribuite ai membri sono BOZZE scritte per far
+    vedere l'effetto. Prima di usarle davvero vanno chieste a loro.
+
+  Per toglierla basta cancellare la cartella public/prova/.
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/icon-32.png">
+<title>Piano per il sito YET</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="testa">
+  <a class="testa-logo" href="#cima"><img src="/logo.png" alt="YET" width="60" height="36"></a>
+  <p class="testa-cosa">Piano per il sito <span class="testa-bozza">Bozza del 30.12.26 · il sito vero non è cambiato</span></p>
+  <nav class="testa-nav" aria-label="Sezioni della pagina">
+    <a href="#idea">L'idea</a>
+    <a href="#sito">Il sito</a>
+    <a href="#altri">Gli altri</a>
+    <a href="#fasi">Le fasi</a>
+    <a href="#voi">Da voi</a>
+  </nav>
+</header>
+
+<main id="cima">
+
+  <!-- ============ APERTURA: la tesi e lo schizzo della home ============ -->
+  <section class="apre colonna">
+    <p class="etichetta">Piano per il sito di YET</p>
+    <h1 class="tesi">YET vuol dire ancora. Il sito può partire da lì.</h1>
+    <p class="attacco">Qui sotto c'è l'idea, come cambia ogni pagina, cosa fanno le altre community e in che ordine lo farei. La prima cosa che vedi è come si aprirebbe la home.</p>
+
+    <figure class="schizzo">
+      <p class="schizzo-nome">Schizzo · la home, appena si apre</p>
+      <div class="foglio">
+        <div class="finta-nav" aria-hidden="true">
+          <img src="/logo.png" alt="" width="60" height="36">
+          <span class="finta-voci"><span>Vetrina</span><span>Cantiere</span><span>Eventi</span><span>Partner</span></span>
+          <span class="bottone bottone-pieno bottone-piccolo">Entra in YET</span>
+        </div>
+
+        <div class="palco">
+          <p class="frase frase-xl fatta posa" id="frase-home"><span class="no">Non</span> abbiamo <span class="no poi">ancora</span> vinto un hackathon dell'ESA.<svg class="segno" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg></p>
+          <p class="firma" id="firma-home">Federico e Lorenzo, Torino · IceRoute</p>
+        </div>
+
+        <div class="sotto-palco">
+          <p class="cose"><strong>YET è il club dei giovani che costruiscono qualcosa.</strong> Dai 16 ai 23 anni, da tutta Italia. Conta l'attitudine, non il progetto già avviato.</p>
+          <p class="bottoni" aria-hidden="true"><span class="bottone bottone-pieno">Entra in YET</span><span class="bottone">Guarda il Cantiere</span></p>
+        </div>
+
+        <div class="strisce">
+          <img src="/eventi/torino-connect-vol1/08-copertina-la-foto-di-gruppo-800.webp" alt="Foto di gruppo al primo incontro di Torino, davanti allo schermo con il logo YET" width="800" height="533">
+          <img src="/eventi/torino-yet-x-wave/08-foto-di-gruppo-800.webp" alt="Selfie dal palco di YET x Wave: quattro persone in primo piano e la sala piena dietro" width="800" height="600">
+          <img src="/eventi/torino-aperitivo-natale/01-copertina-tutti-al-tavolo-800.webp" alt="Una tavolata lunga all'Aperitivo di Natale" width="800" height="600">
+        </div>
+      </div>
+      <div class="comandi">
+        <button type="button" class="tasto" id="ferma" aria-pressed="false">Ferma</button>
+        <button type="button" class="tasto" id="prossima">Prossima frase</button>
+        <span class="conta" id="conta">1 di 5</span>
+      </div>
+      <figcaption>Le frasi le ho scritte io partendo dai profili pubblici, per far vedere l'effetto. Sul sito le scrive chi quelle cose le ha fatte. L'ultima è vuota: è di chi sta guardando.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ PERCHÉ ============ -->
+  <section class="colonna blocco" id="perche">
+    <p class="etichetta">Da dove parto</p>
+    <h2>Il sito oggi è ordinato. Gli mancano due cose.</h2>
+    <div class="due">
+      <div>
+        <h3>Non fa vedere il lavoro</h3>
+        <p>Il titolo dice che qui si costruisce qualcosa. In home però ci sono facce, città e foto delle serate. Cosa costruite non compare mai.</p>
+        <p>Eppure è già scritto nei profili. Li ho contati sui dati pubblici di oggi.</p>
+        <dl class="conti">
+          <div><dt>89</dt><dd>profili approvati</dd></div>
+          <div><dt>54</dt><dd>hanno scritto cosa costruiscono</dd></div>
+          <div><dt>53</dt><dd>cosa cercano</dd></div>
+          <div><dt>55</dt><dd>cosa sanno fare</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Non ha un segno suo</h3>
+        <p>Tolto il logo, la home ha la stessa scaletta di quasi tutti i siti di community: titolo, numeri, eventi, persone, come si entra, notizie.</p>
+        <p>Niente dice che è YET e non un altro club. E dentro il nome e il logo un'idea c'è già: il sito non la usa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ L'IDEA ============ -->
+  <section class="colonna blocco" id="idea">
+    <p class="etichetta">L'idea</p>
+    <h2>Non ho ancora.</h2>
+    <div class="due due-larga">
+      <div class="prosa">
+        <p>A 16 o a 22 anni nessuno ha finito. Quasi ovunque ti si chiede di presentarti come se fossi già arrivato. YET può essere il posto dove dici cosa ti manca, e dove si festeggia quando non ti manca più.</p>
+        <ol class="passi">
+          <li><strong>Entri e completi una frase.</strong> Comincia sempre con Non ho ancora.</li>
+          <li><strong>La frase sta sul tuo profilo</strong> e sulla tua tessera.</li>
+          <li><strong>Quando l'hai fatta, tocchi Fatto.</strong> La barra nera del logo cancella non e ancora. Resta la frase vera, con la data.</li>
+          <li><strong>Ne scrivi un'altra.</strong> Quelle fatte restano in fila sul profilo.</li>
+        </ol>
+        <p>Va bene anche per chi non ha un progetto: Non ho ancora trovato l'idea giusta è una frase valida. È quello che dite già voi, che conta l'attitudine.</p>
+        <p>In inglese funziona uguale, quindi il sito resta in due lingue.</p>
+        <p class="frase frase-s fatta inglese" lang="en">I have<span class="no">n't</span> shipped it <span class="no poi">yet</span>.<svg class="segno" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg></p>
+      </div>
+
+      <figure class="schizzo schizzo-prova">
+        <p class="schizzo-nome">Prova tu</p>
+        <div class="foglio foglio-prova">
+          <form class="prova" id="prova" autocomplete="off">
+            <div class="campo">
+              <label for="prova-inizio">Comincia con</label>
+              <select id="prova-inizio">
+                <option value="ho">Non ho ancora</option>
+                <option value="sono">Non sono ancora</option>
+                <option value="abbiamo">Non abbiamo ancora</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="prova-resto">Poi scrivi tu</label>
+              <input id="prova-resto" type="text" maxlength="60" value="trovato il primo cliente">
+            </div>
+          </form>
+          <p class="frase frase-l" id="prova-frase"><span class="no">Non</span> <span id="prova-aus">ho</span> <span class="no poi">ancora</span> <span id="prova-testo">trovato il primo cliente</span>.<svg class="segno" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg></p>
+          <p class="timbro" id="prova-timbro" hidden>Fatto il <span id="prova-data">30.12.26</span></p>
+          <p class="prova-tasti"><button type="button" class="bottone bottone-pieno" id="prova-fatto">Fatto</button></p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ COME DIVENTA IL SITO ============ -->
+  <section class="colonna blocco" id="sito">
+    <p class="etichetta">Come diventa il sito</p>
+    <h2>La frase regge tutto il resto.</h2>
+    <p class="attacco">Una cosa sola deve farsi notare, ed è la barra che cancella. Intorno il sito resta calmo com'è adesso, con lo stesso foglio chiaro, lo stesso carattere e lo stesso corallo. Aggiungo solo un carattere a spaziatura fissa per date e numeri, quello che vedi negli schizzi.</p>
+
+    <h3 class="sotto-titolo">La home, dall'alto in basso</h3>
+    <ol class="scaletta">
+      <li><span class="num">1</span><div><strong>Apertura</strong><p>Le frasi di chi è nel club, una alla volta. Sotto, una riga che dice cos'è YET e i due bottoni di adesso.</p></div><span class="stato stato-nuovo">Nuova</span></li>
+      <li><span class="num">2</span><div><strong>Il Cantiere</strong><p>Sei progetti veri, poi la pagina con tutti.</p></div><span class="stato stato-nuovo">Nuovo</span></li>
+      <li><span class="num">3</span><div><strong>I Volumi</strong><p>Le serate in fila con il loro numero. La prossima sta in testa.</p></div><span class="stato stato-cambia">Cambia</span></li>
+      <li><span class="num">4</span><div><strong>Persone e città</strong><p>La mappa di adesso, più grande. Ogni città si apre.</p></div><span class="stato stato-cambia">Cambia</span></li>
+      <li><span class="num">5</span><div><strong>Tocca a te</strong><p>Scrivi la tua frase, vedi la tessera, entri. Prende il posto di Come si entra.</p></div><span class="stato stato-nuovo">Nuovo</span></li>
+      <li><span class="num">6</span><div><strong>Chi ci ospita</strong><p>La riga dei partner.</p></div><span class="stato">Resta</span></li>
+    </ol>
+    <p class="nota">Escono dalla home la riga dei quattro numeri e l'elenco delle notizie. I numeri vanno dove dicono qualcosa (i progetti nel Cantiere, le persone sulla mappa). Le notizie finiscono dentro i Volumi.</p>
+
+    <!-- ---- Cantiere ---- -->
+    <h3 class="sotto-titolo">Il Cantiere</h3>
+    <figure class="schizzo">
+      <p class="schizzo-nome">Schizzo · una pagina nuova</p>
+      <div class="foglio">
+        <div class="foglio-testa">
+          <h4 class="foglio-titolo">Il Cantiere</h4>
+          <p class="foglio-sotto">Cosa si costruisce qui dentro.</p>
+        </div>
+        <ul class="progetti">
+          <li class="progetto">
+            <h5>IceRoute</h5>
+            <p>Legge il ghiaccio artico a bordo del satellite e manda a terra solo la mappa della rotta.</p>
+            <p class="prova-vera"><svg class="segno segno-fisso" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg>Ha vinto l'EO MakerSpace Hackathon dell'ESA</p>
+            <p class="chi"><span class="pallini" aria-hidden="true"><span>F</span><span>L</span></span>Federico e Lorenzo · Torino</p>
+          </li>
+          <li class="progetto">
+            <h5>BookFlow</h5>
+            <p>Scambio di libri usati tra studenti di liceo e università.</p>
+            <p class="prova-vera"><svg class="segno segno-fisso" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg>In oltre 450 scuole</p>
+            <p class="chi"><span class="pallini" aria-hidden="true"><span>G</span></span>Giulio · Milano</p>
+          </li>
+          <li class="progetto">
+            <h5>ResellStone</h5>
+            <p>Marketplace che mette in contatto marmisti e fornitori di tutta Italia.</p>
+            <p class="prova-vera"><svg class="segno segno-fisso" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg>Negli store iOS e Android</p>
+            <p class="chi"><span class="pallini" aria-hidden="true"><span>A</span><span>M</span></span>Alessandro e Manuel · Torino</p>
+          </li>
+          <li class="progetto">
+            <h5>SplitPlan AI</h5>
+            <p>Organizza i viaggi di gruppo delle aziende e calcola l'itinerario da sola.</p>
+            <p class="prova-vera"><svg class="segno segno-fisso" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg>Premiata da Confindustria Emilia-Romagna</p>
+            <p class="chi"><span class="pallini" aria-hidden="true"><span>N</span></span>Nicolò · Bologna</p>
+          </li>
+          <li class="progetto">
+            <h5>Matura</h5>
+            <p>Finanza personale per chi parte da zero.</p>
+            <p class="prova-vera"><svg class="segno segno-fisso" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg>In beta pubblica</p>
+            <p class="chi"><span class="pallini" aria-hidden="true"><span>M</span></span>Matteo · Torino</p>
+          </li>
+          <li class="progetto progetto-tuo">
+            <h5>Il tuo progetto</h5>
+            <p>Non è qui. <span class="yet">Yet.</span></p>
+            <p class="chi" aria-hidden="true"><span class="bottone bottone-piccolo">Aggiungilo dal profilo</span></p>
+          </li>
+        </ul>
+      </div>
+      <figcaption>Ogni scheda è un progetto, e chi lavora in due compare insieme. Sotto la descrizione sta la cosa che è già successa, con il segno corallo del logo. Chi non ha niente da segnare ha la scheda senza quella riga. Parto io: una quarantina di progetti li ho già tirati fuori dai profili. Voi correggete, poi ognuno aggiorna il suo.</figcaption>
+    </figure>
+
+    <!-- ---- Volumi ---- -->
+    <h3 class="sotto-titolo">I Volumi</h3>
+    <figure class="schizzo">
+      <p class="schizzo-nome">Schizzo · la pagina Eventi</p>
+      <div class="foglio">
+        <div class="foglio-testa">
+          <h4 class="foglio-titolo">I Volumi</h4>
+          <p class="foglio-sotto">Sette serate in quattro mesi, in quattro città.</p>
+        </div>
+        <ul class="volumi">
+          <li class="volume volume-prossimo">
+            <p class="vol-num"><span>Vol.</span>5</p>
+            <div class="vol-vuoto"><p>Non c'è una data. <span class="yet">Yet.</span></p></div>
+            <p class="vol-nome">Il prossimo</p>
+            <p class="vol-dove">Lo annunciamo qui e su Instagram</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>4</p>
+            <img src="/eventi/torino-aperitivo-natale/01-copertina-tutti-al-tavolo-800.webp" alt="La tavolata dell'Aperitivo di Natale" width="800" height="600">
+            <p class="vol-nome">Aperitivo di Natale</p>
+            <p class="vol-dove">Torino · Bar Biffi</p>
+            <p class="vol-quando">12.12.26 · 16:30</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>3.2</p>
+            <div class="vol-vuoto"><p>Niente foto. <span class="yet">Yet.</span></p></div>
+            <p class="vol-nome">Debate Night</p>
+            <p class="vol-dove">Genova</p>
+            <p class="vol-quando">17.12.26 · 16:30</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>3.1</p>
+            <div class="vol-vuoto"><p>Niente foto. <span class="yet">Yet.</span></p></div>
+            <p class="vol-nome">Debate Night</p>
+            <p class="vol-dove">Pescara</p>
+            <p class="vol-quando">11.12.26 · 16:30</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>3</p>
+            <div class="vol-vuoto"><p>Niente foto. <span class="yet">Yet.</span></p></div>
+            <p class="vol-nome">Debate Night</p>
+            <p class="vol-dove">Torino · I3P</p>
+            <p class="vol-quando">20.11.26 · 16:00</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>2<sup>?</sup></p>
+            <img src="/eventi/torino-yet-x-wave/08-foto-di-gruppo-800.webp" alt="Selfie dal palco di YET x Wave con la sala piena" width="800" height="600">
+            <p class="vol-nome">YET x Wave</p>
+            <p class="vol-dove">Torino · Feat House</p>
+            <p class="vol-quando">10.10.26 · 15:00</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>1.1</p>
+            <div class="vol-vuoto"><p>Le foto sono nel pannello</p></div>
+            <p class="vol-nome">YET Connect</p>
+            <p class="vol-dove">Roma · YellowBar</p>
+            <p class="vol-quando">18.09.26 · 17:30</p>
+          </li>
+          <li class="volume">
+            <p class="vol-num"><span>Vol.</span>1</p>
+            <img src="/eventi/torino-connect-vol1/08-copertina-la-foto-di-gruppo-800.webp" alt="Foto di gruppo al primo incontro di Torino" width="800" height="533">
+            <p class="vol-nome">YET Connect</p>
+            <p class="vol-dove">Torino · Blox Space</p>
+            <p class="vol-quando">13.09.26 · 17:30</p>
+          </li>
+        </ul>
+      </div>
+      <figcaption>La numerazione è già vostra: il numero intero è il format, il decimale è lo stesso format in un'altra città. Oggi le serate sono un elenco per data e questa cosa non si vede. Due cose le ho date per buone e vanno confermate. Il 2 a YET x Wave l'ho messo io. Pescara e Genova le ho contate come fatte perché erano in programma l'11 e il 17 dicembre: se sono saltate, le serate sono cinque e le città due.</figcaption>
+    </figure>
+
+    <!-- ---- Tessera ---- -->
+    <h3 class="sotto-titolo">La tessera</h3>
+    <figure class="schizzo">
+      <p class="schizzo-nome">Schizzo · in fondo alla home e nel modulo di ingresso</p>
+      <div class="foglio foglio-tessera">
+        <form class="tessera-modulo" id="tessera-modulo" autocomplete="off">
+          <h4 class="foglio-titolo">Tocca a te</h4>
+          <p class="foglio-sotto">Scrivi, e la tessera si riempie.</p>
+          <div class="campo">
+            <label for="t-nome">Come ti chiami</label>
+            <input id="t-nome" type="text" maxlength="28" value="Federico">
+          </div>
+          <div class="campo">
+            <label for="t-citta">Dove vivi</label>
+            <input id="t-citta" type="text" maxlength="24" value="Torino">
+          </div>
+          <div class="campo">
+            <label for="t-inizio">La tua frase comincia con</label>
+            <select id="t-inizio">
+              <option value="ho">Non ho ancora</option>
+              <option value="sono">Non sono ancora</option>
+              <option value="abbiamo">Non abbiamo ancora</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="t-resto">E continua con</label>
+            <input id="t-resto" type="text" maxlength="48" value="trovato il primo cliente">
+          </div>
+          <label class="spunta" for="t-fatta"><input id="t-fatta" type="checkbox"> L'ho fatta</label>
+        </form>
+
+        <div class="tessera" id="tessera">
+          <div class="tessera-dentro">
+          <p class="tessera-su"><img src="/logo.png" alt="YET" width="60" height="36"><span>Tessera n. 090</span></p>
+          <p class="frase frase-t" id="t-frase"><span class="no">Non</span> <span id="t-aus">ho</span> <span class="no poi">ancora</span> <span id="t-testo">trovato il primo cliente</span>.<svg class="segno" viewBox="0 0 162 292" aria-hidden="true"><polygon points="76,1 75,183 118,128 160,163 58,291 21,274 21,39"/></svg></p>
+          <div class="tessera-giu">
+            <p class="tessera-nome" id="t-nome-out">Federico</p>
+            <p class="tessera-citta" id="t-citta-out">Torino</p>
+            <p class="tessera-riga"><span id="t-stato">Dentro dal 30.12.26</span><span>yetcommunity.it</span></p>
+          </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Sul sito la tessera si scarica come immagine, nel formato delle storie di Instagram e in quello di LinkedIn. È anche l'anteprima che esce quando qualcuno manda il link del tuo profilo. Il modulo di ingresso la riempie mentre rispondi: finisci le domande e ce l'hai in mano. Il numero lo dà l'ordine di arrivo.</figcaption>
+    </figure>
+
+    <!-- ---- Città ---- -->
+    <h3 class="sotto-titolo">Le città</h3>
+    <figure class="schizzo">
+      <p class="schizzo-nome">Schizzo · due pagine di città</p>
+      <div class="foglio foglio-citta">
+        <div class="citta">
+          <p class="citta-nome">Torino</p>
+          <p class="citta-conti"><span>24 persone</span><span>Vol. 1, 2, 3 e 4</span></p>
+          <p class="citta-testo">Qui dentro: chi ci vive, cosa costruisce, le serate fatte e la prossima.</p>
+          <p class="bottoni" aria-hidden="true"><span class="bottone">Apri Torino</span></p>
+        </div>
+        <div class="citta citta-vuota">
+          <p class="citta-nome">Bologna</p>
+          <p class="citta-conti"><span>5 persone</span><span>Nessun Volume</span></p>
+          <p class="citta-testo">A Bologna non ci siamo mai visti. <span class="yet">Yet.</span></p>
+          <p class="citta-kit"><strong>Cosa serve:</strong> un posto, una data, dieci persone.<br><strong>Cosa ti diamo:</strong> la pagina della serata, le grafiche, i contatti di chi è in zona.</p>
+          <p class="bottoni" aria-hidden="true"><span class="bottone bottone-pieno">Porta un Volume a Bologna</span></p>
+        </div>
+      </div>
+      <figcaption>La mappa e i conti per città ci sono già. Manca il posto dove atterrare quando tocchi un puntino. Per le città senza serate la pagina diventa un invito a organizzarne una, con scritto cosa serve davvero.</figcaption>
+    </figure>
+
+    <!-- ---- Voce ---- -->
+    <h3 class="sotto-titolo">La voce</h3>
+    <div class="due">
+      <div class="prosa">
+        <p>Dove oggi il sito dice che una cosa non c'è, lo dice con il nome del club. Sono una dozzina di frasi in tutto e non costano niente.</p>
+        <p>Il tono resta quello che avete già: frasi corte, niente palco, niente slide. Sparisce solo quello che potrebbe stare sul sito di chiunque.</p>
+      </div>
+      <ul class="voci">
+        <li>Questa pagina non c'è. <span class="yet">Yet.</span><small>Pagina non trovata</small></li>
+        <li>Non c'è una data. <span class="yet">Yet.</span><small>Nessuna serata in programma</small></li>
+        <li>Non sei dentro. <span class="yet">Yet.</span><small>Candidatura in attesa</small></li>
+        <li>Niente foto. <span class="yet">Yet.</span><small>Serata senza resoconto</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ GLI ALTRI ============ -->
+  <section class="colonna blocco" id="altri">
+    <p class="etichetta">Cosa fanno gli altri</p>
+    <h2>I siti di community che si ricordano hanno cinque cose.</h2>
+    <p class="attacco">Ho guardato community di giovani che costruiscono, programmi su selezione, piattaforme per chi fa prodotti e le realtà italiane più vicine a voi.</p>
+    <p class="nota nota-metodo"><strong>Come ho lavorato.</strong> Da questo ambiente i siti degli altri non si aprono: la rete lascia passare solo pochi indirizzi. Quello che segue viene dalle ricerche di oggi e da quello che conosco di questi siti. Non li ho visti dal vivo, quindi su colori e impaginazione non dico niente.</p>
+
+    <ol class="cinque">
+      <li><strong>Hanno un nome per la loro cosa.</strong> You ship, we ship. Da -1 a 0. Never graduate. Nights &amp; weekends. Chi entra lo ripete.</li>
+      <li><strong>Fanno vedere il lavoro,</strong> prima delle facce.</li>
+      <li><strong>Hanno un ritmo.</strong> Stagioni, sessioni, numeri. Sai sempre a che punto si è.</li>
+      <li><strong>Il formato si può copiare</strong> in un'altra città, e c'è scritto come.</li>
+      <li><strong>Ti lasciano in mano qualcosa</strong> da far girare.</li>
+    </ol>
+    <p class="nota">YET la terza e la quarta le ha già nei fatti, con i Volumi e i decimali. Il sito però non le racconta. La prima, la seconda e la quinta mancano.</p>
+
+    <div class="tabella-scorre">
+      <table class="tabella">
+        <thead>
+          <tr><th scope="col">Chi</th><th scope="col">Cosa lo rende riconoscibile</th><th scope="col">Cosa prendo per YET</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Hack Club<small>liceali che programmano, in tutto il mondo</small></th>
+            <td>Una formula con un nome: You ship, we ship. Costruisci una cosa e ti arriva qualcosa in cambio. Il sito è open source e porta scritto quali membri l'hanno disegnato.</td>
+            <td>Un premio concreto per chi fa: la tessera. Dire che il sito lo costruisce chi è nel club.</td>
+          </tr>
+          <tr>
+            <th scope="row">Socratica<small>studenti che costruiscono, nata a Waterloo</small></th>
+            <td>Un formato semplice che chiunque può rifare: ci si trova la domenica, si lavora, alla fine si mostra. Più di quaranta gruppi nel mondo e una mappa per trovarli.</td>
+            <td>Il formato che gira. I vostri decimali sono la stessa cosa, serve la pagina che dica come portarlo in una città.</td>
+          </tr>
+          <tr>
+            <th scope="row">buildspace<small>oggi è chiuso</small></th>
+            <td>Stagioni di sei settimane chiamate nights &amp; weekends, un aggiornamento a settimana, e alla serata finale andava solo chi aveva tenuto il passo.</td>
+            <td>Il ritmo con un numero sopra: i Volumi.</td>
+          </tr>
+          <tr>
+            <th scope="row">WIP<small>chi fa prodotti da solo</small></th>
+            <td>Si scrive solo quello che si è fatto, mai i piani. Contano i giorni di fila.</td>
+            <td>Il Fatto con la data. I giorni di fila no: un club che si vede una volta al mese non ha bisogno di una gara quotidiana.</td>
+          </tr>
+          <tr>
+            <th scope="row">South Park Commons<small>tecnici tra un'azienda e l'altra</small></th>
+            <td>Ha dato un nome alla fase dei suoi membri: da -1 a 0, cioè prima ancora dell'idea.</td>
+            <td>Dare un nome alla fase. Per voi è Non ancora.</td>
+          </tr>
+          <tr>
+            <th scope="row">Recurse Center<small>ritiro per programmatori</small></th>
+            <td>Dice cosa non è, con una pagina che si chiama Not a bootcamp. Ha quattro regole di convivenza scritte in chiaro e un motto, Never graduate.</td>
+            <td>Dire cosa non è YET con le parole che usate già: niente palco, niente slide, niente selezione.</td>
+          </tr>
+          <tr>
+            <th scope="row">Indie Hackers<small>elenco di prodotti</small></th>
+            <td>Accanto a ogni prodotto c'è un numero vero, il fatturato, in alcuni casi verificato.</td>
+            <td>Il Cantiere: accanto a ogni progetto la cosa che è già successa.</td>
+          </tr>
+          <tr>
+            <th scope="row">Next.js Conf<small>conferenza per sviluppatori</small></th>
+            <td>Dal 2020 chi si iscrive riceve un biglietto con il suo nome, fatto per essere condiviso. L'hanno ripreso in tanti.</td>
+            <td>La tessera, che si riempie mentre ti iscrivi.</td>
+          </tr>
+          <tr>
+            <th scope="row">Sigma Squared<small>fondatori sotto i 26 anni</small></th>
+            <td>Si entra solo su invito. Capitoli in più di trenta paesi, che si vedono ogni sei settimane.</td>
+            <td>Le città con un ritmo. Sull'ingresso il contrario: YET è aperto, ed è una cosa da dire forte.</td>
+          </tr>
+          <tr>
+            <th scope="row">TeenVentures<small>Italia, sotto i 20 anni</small></th>
+            <td>Un programma gratuito con selezione. Nella prima edizione, nel 2026, venti ragazzi da nove città. La seconda parte a gennaio 2027.</td>
+            <td>È il vicino di casa. Loro sono un programma che comincia e finisce, voi un club aperto che continua. Il sito deve farlo capire in tre secondi.</td>
+          </tr>
+          <tr>
+            <th scope="row">Luma e Partiful<small>pagine per gli eventi</small></th>
+            <td>Sono fatte per il telefono e si reggono sulla lista di chi viene. Luma lo usate già per le iscrizioni.</td>
+            <td>Nei Volumi, far vedere chi c'era.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sotto-titolo">Cosa non copierei</h3>
+    <ul class="elenco">
+      <li><strong>Le classifiche.</strong> Nel torneo di Pioneer i progressi della settimana li votavano gli altri partecipanti, e i voti finivano in una graduatoria. In un club che dice che non c'è selezione stonerebbe.</li>
+      <li><strong>Le parole di tutti.</strong> Ecosistema, innovazione, talenti, network. Sul vostro sito non ci sono e non devono entrarci.</li>
+      <li><strong>I numeri che contano da zero</strong> quando arrivi, e il muro di loghi come prova principale.</li>
+    </ul>
+
+    <p class="fonti"><strong>Da dove vengono i fatti.</strong>
+      <a href="https://github.com/hackclub/v3">Hack Club, il codice del sito</a> ·
+      <a href="https://readme.hackclub.com/ysws">Hack Club, You ship we ship</a> ·
+      <a href="https://uwaterloo.ca/engineering/news/student-collective-brings-thousands-makers-together">Socratica, Università di Waterloo</a> ·
+      <a href="https://prithvibharadwaj.substack.com/p/the-buildspace-experience">buildspace, il racconto di un partecipante</a> ·
+      <a href="https://wip.co/help">WIP, come funziona</a> ·
+      <a href="https://blog.southparkcommons.com/p/what-do-spc-members-do">South Park Commons</a> ·
+      <a href="https://www.recurse.com/social-rules">Recurse Center, le regole</a> ·
+      <a href="https://dx.tips/non-fungible-tickets">I biglietti di Next.js Conf</a> ·
+      <a href="https://www.therecursive.com/what-if-todays-top-founders-were-friends-20-years-ago/">Sigma Squared</a> ·
+      <a href="https://startupitalia.eu/lifestyle/a-25-anni-crea-un-programma-di-imprenditoria-per-gli-adolescenti-italiani-mattia-oliva-il-mio-sogno-e-essere-il-modello-che-non-ho-avuto/">TeenVentures su StartupItalia</a> ·
+      <a href="https://medium.com/@anton_87731/pioneer-a-players-perspective-655fa0bbf6db">Pioneer, il racconto di un partecipante</a> ·
+      <a href="https://help.luma.com/p/luma-vs-partiful">Luma e Partiful</a>
+    </p>
+  </section>
+
+  <!-- ============ LE FASI ============ -->
+  <section class="colonna blocco" id="fasi">
+    <p class="etichetta">Le fasi</p>
+    <h2>In che ordine lo farei.</h2>
+    <p class="attacco">Ogni fase va online da sola e lascia il sito intero. Si può fermare dopo ognuna.</p>
+
+    <ol class="fasi">
+      <li class="fase">
+        <p class="fase-num">Fase 1</p>
+        <h3>Si vede cosa costruite</h3>
+        <p class="fase-dipende">Non dipende da nessuno: uso quello che c'è già nei profili.</p>
+        <ul>
+          <li>Il Cantiere, con i progetti che ho già raccolto.</li>
+          <li>I Volumi: le serate in fila con il loro numero, comprese le tre Debate Night.</li>
+          <li>Una pagina per ogni città.</li>
+          <li>La voce Yet. nei vuoti e nella pagina non trovata.</li>
+          <li>La home riordinata.</li>
+        </ul>
+        <p class="fase-voi"><strong>Da voi:</strong> la numerazione giusta, due righe e qualche foto delle Debate Night.</p>
+      </li>
+      <li class="fase">
+        <p class="fase-num">Fase 2</p>
+        <h3>La frase e la tessera</h3>
+        <p class="fase-dipende">Servono due campi nuovi nel profilo, quindi vanno ripubblicate le regole di Firebase. Sono due minuti, come le altre volte.</p>
+        <ul>
+          <li>Il campo Non ho ancora nel profilo e nel modulo di ingresso, con il Fatto e la data.</li>
+          <li>L'apertura della home con le frasi vere.</li>
+          <li>La tessera che si scarica e si condivide, con il numero.</li>
+          <li>La tessera come anteprima quando si manda il link di un profilo.</li>
+          <li>Nel pannello: le frasi nuove da guardare prima che escano.</li>
+        </ul>
+        <p class="fase-voi"><strong>Da voi:</strong> le prime dieci frasi, chieste nel gruppo. E l'ok di chi compare in apertura.</p>
+      </li>
+      <li class="fase">
+        <p class="fase-num">Fase 3</p>
+        <h3>Trovarsi</h3>
+        <p class="fase-dipende">Usa i testi che 53 e 55 profili hanno già scritto.</p>
+        <ul>
+          <li>La vetrina si filtra per cosa cerchi e cosa sai fare.</li>
+          <li>In ogni Volume, chi c'era.</li>
+          <li>Ognuno aggiorna il proprio progetto dal profilo.</li>
+          <li>La pagina Porta un Volume nella tua città.</li>
+          <li>Il passaggio dalla scheda al profilo diventa morbido, la foto resta dov'è e la pagina le cresce intorno.</li>
+        </ul>
+        <p class="fase-voi"><strong>Da voi:</strong> chi c'era alle serate passate, se ve lo ricordate.</p>
+      </li>
+    </ol>
+    <p class="nota"><strong>Una cosa che si può fare subito.</strong> Siete al 30 dicembre e all'Aperitivo di Natale vi siete raccontati il 2026. Un'immagine con l'anno di YET in numeri, da pubblicare nei primi giorni di gennaio: sette serate, quattro città, 89 profili, nati ad agosto. È mezza giornata e non tocca il sito.</p>
+  </section>
+
+  <!-- ============ DA VOI ============ -->
+  <section class="colonna blocco" id="voi">
+    <p class="etichetta">Cosa mi serve da voi</p>
+    <h2>Cinque risposte.</h2>
+    <ol class="domande">
+      <li><strong>La frase vi convince?</strong> Tutto il resto le gira intorno. Se no, la fase 1 si può fare lo stesso.</li>
+      <li><strong>La numerazione dei Volumi.</strong> YET x Wave è il 2?</li>
+      <li><strong>Il logo in vettoriale.</strong> Ho solo il PNG. Per far muovere la barra bene serve il disegno originale, in SVG, PDF o AI.</li>
+      <li><strong>Chi compare in apertura.</strong> Soprattutto se è minorenne, prima di metterlo in cima alla home va chiesto a lui.</li>
+      <li><strong>Foto e video delle serate.</strong> Le tre Debate Night non hanno niente. Se avete video brevi, anche verticali, servono.</li>
+    </ol>
+  </section>
+
+  <!-- ============ COSA NON FAREI ============ -->
+  <section class="colonna blocco" id="no">
+    <p class="etichetta">Cosa non farei</p>
+    <h2>Per essere unico non serve fare di più.</h2>
+    <ul class="elenco">
+      <li><strong>Effetti.</strong> Tridimensionale, cursori strani, pagine che scorrono da sole, sfumature. Li hanno tutti, pesano sul telefono e tra un anno sembrano vecchi.</li>
+      <li><strong>Punti e medaglie.</strong> La tessera basta.</li>
+      <li><strong>Una chat o un forum nel sito.</strong> Parlate già su WhatsApp, e lì funziona.</li>
+      <li><strong>Un altro rifacimento da capo.</strong> La grafica di adesso resta. Cambia quello che ci sta dentro.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="piede colonna">
+  <p>Bozza di lavoro per chi organizza YET. Non è nel menu del sito e non compare nei motori di ricerca.</p>
+</footer>
+
+<script src="pagina.js"></script>
+</body>
+</html>
