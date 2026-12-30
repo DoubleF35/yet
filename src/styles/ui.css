@@ -475,6 +475,16 @@ textarea.ui-input {
   letter-spacing: var(--ls-heading);
 }
 
+/* Il titolo di una sezione della home: Display/M, dello stesso peso della
+   frase che la apre. Le altre pagine hanno un titolo solo, grande, e sotto
+   bastano quelli di sezione. */
+.ui-titolo-grande {
+  font-size: var(--text-display-m);
+  font-weight: var(--weight-heavy);
+  line-height: 1;
+  letter-spacing: var(--ls-display);
+}
+
 .ui-lead-sezione {
   margin-block-start: var(--space-2);
   color: var(--ink-2);

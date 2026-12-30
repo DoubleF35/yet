@@ -1,0 +1,7 @@
+/* --coral-ink e non --coral: "Yet." e' testo, anche piccolo, e deve avere il
+   contrasto di un testo. */
+.yet {
+  color: var(--coral-ink);
+  font-weight: var(--weight-black);
+  white-space: nowrap;
+}

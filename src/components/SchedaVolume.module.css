@@ -1,0 +1,200 @@
+/* Un Volume: numero, foto, testo. */
+
+.scheda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.scheda {
+  border-radius: var(--radius-lg);
+}
+
+a.scheda:hover {
+  color: var(--ink);
+}
+
+/* --- il numero ----------------------------------------------------------- */
+
+.numero {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-block-size: 1lh;
+  font-size: var(--text-volume);
+  line-height: 0.9;
+}
+
+.vol {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-dato);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.cifra {
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.05em;
+  transition: color var(--transition-fast);
+}
+
+a.scheda:hover .cifra {
+  color: var(--coral);
+}
+
+/* --- il riquadro --------------------------------------------------------- */
+
+.riquadro {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-block-start: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--sunken);
+}
+
+.riquadro img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+a.scheda:hover .riquadro img {
+  transform: scale(1.03);
+}
+
+.senzaFoto,
+.senzaData {
+  place-self: center;
+  padding: var(--space-3);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.senzaFoto {
+  color: var(--ink-2);
+}
+
+.senzaData {
+  font-weight: var(--weight-semibold);
+}
+
+.tratteggiato {
+  border: 1px dashed var(--line-field);
+  background-color: transparent;
+}
+
+/* Il prossimo con una data: l'unico riquadro pieno di coral della pagina. */
+.acceso {
+  align-content: end;
+  gap: 2px;
+  padding: var(--space-4);
+  background-color: var(--coral-fill);
+  color: var(--on-coral);
+}
+
+.giorno {
+  font-size: calc(var(--text-volume) * 0.72);
+  font-weight: var(--weight-heavy);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.mese {
+  font-family: var(--font-mono);
+  font-size: var(--text-dato);
+  line-height: 1.4;
+}
+
+/* --- il testo ------------------------------------------------------------ */
+
+.testo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-block-start: var(--space-3);
+}
+
+.formato {
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: var(--ls-tight);
+}
+
+.dove,
+.annuncio {
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+.annuncio {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.25em;
+}
+
+.annuncio:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.data {
+  margin-block-start: var(--space-1);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+}
+
+/* Il bottone per iscriversi si allarga a tutta la scheda: con un incontro in
+   arrivo e' l'unica cosa da fare. */
+.iscriviti {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
+  margin-block-start: var(--space-3);
+}
+
+.iscriviti::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 60rem) {
+  .riquadro {
+    margin-block-start: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+
+  .testo {
+    margin-block-start: var(--space-4);
+  }
+
+  .formato {
+    font-size: var(--text-heading-s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riquadro img {
+    transition: none;
+  }
+
+  a.scheda:hover .riquadro img {
+    transform: none;
+  }
+}

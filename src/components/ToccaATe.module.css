@@ -1,0 +1,231 @@
+/* "Tocca a te": il modulo a sinistra, la tessera a destra. */
+
+.sezione {
+  display: grid;
+  gap: var(--space-7);
+  padding-block-start: var(--section-gap);
+  scroll-margin-block-start: calc(var(--nav-h) - var(--section-gap) + var(--space-6));
+}
+
+.testa {
+  min-inline-size: 0;
+}
+
+.titolo {
+  composes: ui-titolo-grande from global;
+}
+
+.lead {
+  margin-block-start: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+}
+
+/* --- il modulo ----------------------------------------------------------- */
+
+.modulo {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: 34rem;
+  margin-block-start: var(--space-6);
+}
+
+.gruppo {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.etichetta {
+  composes: ui-campo-etichetta from global;
+}
+
+.gruppo .etichetta {
+  margin-block-end: var(--space-2);
+  padding: 0;
+}
+
+.inizi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.inizio {
+  composes: ui-opzione from global;
+}
+
+.scelto {
+  composes: ui-opzione-scelta from global;
+}
+
+.inizio:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.campo {
+  composes: ui-campo from global;
+}
+
+.input {
+  composes: ui-input from global;
+}
+
+.due {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.fatta {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-block-size: 44px;
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.casella {
+  composes: ui-casella from global;
+}
+
+/* La spunta che fa passare la barra e' coral, come la lancetta che arriva. */
+.casella:checked {
+  border-color: var(--coral);
+  background-color: var(--coral);
+}
+
+/* --- come si entra davvero ------------------------------------------------ */
+
+.entra {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 34rem;
+  padding-block-start: var(--space-5);
+  border-block-start: var(--border);
+}
+
+.entraTitolo {
+  font-size: var(--text-ui-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.entraTesto {
+  margin-block-start: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.5;
+}
+
+.primario {
+  composes: ui-bottone ui-primario from global;
+}
+
+/* --- la tessera ----------------------------------------------------------- */
+
+.tessera {
+  inline-size: 100%;
+  max-inline-size: 25rem;
+  margin-inline: auto;
+}
+
+.canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-xl);
+}
+
+.comandi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.formati {
+  display: inline-flex;
+  margin-inline-end: auto;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--sunken);
+}
+
+.formato {
+  min-block-size: 38px;
+  padding-inline: 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-semibold);
+}
+
+.formato[aria-pressed='true'] {
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgba(20, 18, 15, 0.12);
+  color: var(--ink);
+}
+
+.scuro {
+  composes: ui-bottone ui-scuro ui-piccolo from global;
+}
+
+.testo {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+}
+
+.nota {
+  margin-block-start: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--text-ui-s);
+  line-height: 1.4;
+}
+
+@media (min-width: 40rem) {
+  .due {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .entra {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-5);
+  }
+}
+
+@media (min-width: 60rem) {
+  /* Due colonne, e a sinistra due righe: quanto la tessera e' piu' alta si
+     divide fra tutte e due, e il blocco resta a meta' della sua altezza.
+     Nel documento l'ordine e' quello del telefono: modulo, tessera, bottone. */
+  .sezione {
+    grid-template:
+      'testa tessera'
+      'entra tessera'
+      / minmax(0, 1fr) minmax(0, 25rem);
+    gap: var(--space-6) var(--space-9);
+  }
+
+  .testa {
+    grid-area: testa;
+    align-self: end;
+  }
+
+  .tessera {
+    grid-area: tessera;
+    margin-inline: 0;
+  }
+
+  .entra {
+    grid-area: entra;
+    align-self: start;
+    inline-size: 100%;
+  }
+}

@@ -91,7 +91,8 @@
 }
 
 .posto:hover,
-.posto:focus-visible {
+.posto:focus-visible,
+.inEvidenza {
   z-index: 1;
   scale: 1.25;
 }
@@ -208,7 +209,8 @@
   }
 
   .posto:hover,
-  .posto:focus-visible {
+  .posto:focus-visible,
+  .inEvidenza {
     scale: none;
   }
 }

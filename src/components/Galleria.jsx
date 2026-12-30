@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef } from 'react'
 
 import Icona from './Icona.jsx'
+import Yet from './Yet.jsx'
 import { useI18n } from '../lib/i18n.jsx'
 
 import s from './Galleria.module.css'
@@ -189,7 +190,7 @@ function SenzaFoto({ stato, onRiprova }) {
     )
   }
 
-  return <p className={s.vuoto}>{t('evento.senzaFoto')}</p>
+  return <Yet className={s.vuoto}>{t('evento.senzaFoto')}</Yet>
 }
 
 /**

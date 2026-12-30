@@ -1,0 +1,118 @@
+/* La frase che si barra. Tutto in em: la grandezza la decide chi la usa. */
+
+.frase {
+  display: block;
+  color: var(--ink);
+  font-weight: var(--weight-heavy);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* `inline` e non `inline-block`: in inglese la barra sta su "n't" di
+   "haven't", e un inline-block permetterebbe di andare a capo in mezzo alla
+   parola. */
+.barrata {
+  position: relative;
+  white-space: nowrap;
+}
+
+/* La barra e' quella nera del marchio: spessa, con le punte tonde, appena in
+   salita. Gira intorno al suo centro, cosi' passa in mezzo alla parola anche
+   quando la parola e' lunga; ma cresce da sinistra, come un tratto di
+   pennarello: lo spostamento a meta' e la scala, animati insieme, tengono
+   fermo il capo di sinistra. */
+.barrata::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.07em;
+  inset-block-start: 50%;
+  block-size: 0.15em;
+  margin-block-start: -0.03em;
+  border-radius: 999px;
+  background-color: var(--ink);
+  transform: rotate(-5deg) translateX(-50%) scaleX(0);
+}
+
+/* Le transizioni stanno solo sullo stato "fatta": quando la frase torna
+   all'inizio la barra deve sparire di colpo, non tornare indietro. */
+.fatta .barrata {
+  color: var(--ink-3);
+  transition: color 0.3s ease;
+}
+
+.fatta .barrata::after {
+  transform: rotate(-5deg) translateX(0) scaleX(1);
+  transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+.fatta .dopo,
+.fatta .dopo::after {
+  transition-delay: 0.28s;
+}
+
+.fine {
+  white-space: nowrap;
+}
+
+/* La lancetta: alta poco meno di una maiuscola, appoggiata sulla riga. */
+.segno {
+  display: inline-block;
+  inline-size: auto;
+  block-size: 0.74em;
+  max-inline-size: none;
+  margin-inline-start: 0.14em;
+  vertical-align: -0.04em;
+  visibility: hidden;
+}
+
+.fatta .segno {
+  visibility: visible;
+  animation: arriva 0.45s 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+/* Arriva ruotando, come una lancetta che scatta sull'ora. */
+@keyframes arriva {
+  from {
+    opacity: 0;
+    transform: translateY(-0.18em) rotate(-24deg) scale(0.8);
+  }
+}
+
+/* La riga da riempire, con il cursore che lampeggia. */
+.riga {
+  display: inline-block;
+  position: relative;
+  inline-size: min(5.2em, 100%);
+  block-size: 0.74em;
+  border-block-end: 0.07em solid var(--ink);
+  vertical-align: baseline;
+}
+
+.riga::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 0.08em;
+  inset-inline-start: 0.04em;
+  inline-size: 0.06em;
+  background-color: var(--coral);
+  animation: lampeggia 1.1s steps(1) infinite;
+}
+
+@keyframes lampeggia {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fatta .barrata,
+  .fatta .barrata::after {
+    transition: none;
+  }
+
+  .fatta .segno,
+  .riga::before {
+    animation: none;
+  }
+}

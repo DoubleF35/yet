@@ -1,9 +1,10 @@
 /* =========================================================================
-   Il resoconto di una serata, come la tavola "Evento — computer".
+   Il resoconto di una serata.
 
-   Dall'alto: il ritorno all'elenco, data e titolo, la copertina larga quanto
-   la colonna, il racconto con accanto la scheda (dove, chi e' intervenuto,
-   chi ha fatto le foto), il mosaico delle foto e, in fondo, due altre serate.
+   Dall'alto: il ritorno all'elenco, il numero col nome della serata, la
+   copertina larga quanto la colonna, il racconto con accanto la scheda (dove,
+   chi e' intervenuto, chi ha fatto le foto), il mosaico delle foto e, in
+   fondo, gli altri volumi.
 
    Niente spazio sotto l'ultima sezione: lo mette il pie' di pagina.
    ========================================================================= */
@@ -64,6 +65,12 @@
 .titolo {
   composes: ui-titolo-pagina from global;
   text-wrap: balance;
+}
+
+/* Il numero sta sopra il nome della serata, come sulla copertina di una
+   rivista, ed e' piu' grande di lui. */
+.numero {
+  margin-block-end: var(--space-2);
 }
 
 /* --- la copertina -------------------------------------------------------- */
@@ -221,7 +228,7 @@
   padding-block-start: var(--space-10);
 }
 
-/* --- le altre serate ----------------------------------------------------- */
+/* --- gli altri volumi ----------------------------------------------------- */
 
 .altri {
   display: grid;
@@ -237,153 +244,23 @@
 
 .altriLista {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* La scheda intera e' il link: il ::after del titolo la copre tutta. */
-.altra {
-  position: relative;
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  transition: border-color var(--transition-fast);
-}
-
-.altra:hover {
-  border-color: var(--line-strong);
-}
-
-.altraFoto {
-  container-type: inline-size;
-  overflow: hidden;
-  aspect-ratio: 3 / 2;
-  border-radius: var(--radius-md);
-  background-color: var(--sunken);
-}
-
-.altraImg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  transition: transform var(--transition-slow);
-}
-
-.altra:hover .altraImg {
-  transform: scale(1.04);
-}
-
-.altraSenzaFoto {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-1);
-  block-size: 100%;
-  padding: var(--space-2);
-  color: var(--ink-3);
-  text-align: center;
-}
-
-.altraSenzaFotoCitta {
-  font-size: min(var(--text-heading-m), 15cqi);
-  font-weight: var(--weight-bold);
-  line-height: 1.25;
-  letter-spacing: var(--ls-tight);
-}
-
-/* Nel riquadro piccolo del telefono la riga non ci sta leggibile: resta il
-   nome della citta', che basta a riconoscere la serata. */
-.altraSenzaFotoTesto {
-  display: none;
-  font-size: var(--text-ui-s);
-  font-weight: var(--weight-medium);
-  line-height: 1.3;
-}
-
-.altraTesto {
-  display: grid;
-  gap: var(--space-1);
-  min-inline-size: 0;
-}
-
-.altraMeta,
-.altraLuogo {
-  color: var(--ink-2);
-  font-size: var(--text-ui-s);
-  font-weight: var(--weight-medium);
-  line-height: 1.3;
-}
-
-.altraTitolo {
-  font-size: var(--text-heading-s);
-  font-weight: var(--weight-semibold);
-  line-height: 1.37;
-  letter-spacing: -0.005em;
-}
-
-.altraLink {
-  color: inherit;
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-.altraLink::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: var(--radius-lg);
-}
-
-.altra:hover .altraLink {
-  color: var(--coral-ink);
-}
-
-.altraLink:focus-visible {
-  outline: none;
-}
-
-.altraLink:focus-visible::after {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.altraFreccia {
-  color: var(--ink-3);
-  transition:
-    color var(--transition-fast),
-    translate var(--transition-fast);
-}
-
-.altra:hover .altraFreccia {
-  color: var(--ink);
-  translate: 3px 0;
-}
-
-/* Dal telefono largo in su il riquadro torna quello della tavola, 168 per
-   112, e la riga sotto il nome della citta' ci sta. */
-@media (min-width: 30rem) {
-  .altra {
-    grid-template-columns: 10.5rem minmax(0, 1fr) auto;
-    gap: 1.25rem;
-    padding: 14px 20px 14px 14px;
-  }
-
-  .altraSenzaFotoTesto {
-    display: block;
-  }
-}
-
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   .altriLista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-7) var(--space-4);
+  }
+}
+
+@media (min-width: 60rem) {
+  .altriLista {
+    column-gap: var(--space-5);
   }
 }
 
@@ -414,8 +291,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .copertina:hover .copertinaImg,
-  .altra:hover .altraImg {
+  .copertina:hover .copertinaImg {
     transform: none;
   }
 

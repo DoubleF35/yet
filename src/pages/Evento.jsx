@@ -3,20 +3,24 @@ import { Link, useParams } from 'react-router-dom'
 
 import Galleria, { Foto, Ingrandimento } from '../components/Galleria.jsx'
 import Icona from '../components/Icona.jsx'
+import SchedaVolume, { Numero, ProssimoVolume } from '../components/SchedaVolume.jsx'
+import Yet from '../components/Yet.jsx'
 import { eventoDiSlug } from '../config/eventi.js'
+import { volumeDiSlug } from '../config/volumi.js'
 import gallerie from '../data/gallerie.json'
 import { formatDateLong, getGalleriaEvento, getMedia } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
-import { unisciSerate, useGallerieCaricate } from '../lib/serate.js'
+import { useVolumi } from '../lib/volumi.js'
 
 import s from './Evento.module.css'
 
-/* Le serate in fondo alla pagina: due, una riga sul computer. */
-const ALTRE = 2
+/* I volumi in fondo alla pagina: tre, che col prossimo fanno una riga sul
+   computer e due sul telefono. */
+const ALTRI = 3
 
 /**
- * Il resoconto di una serata, come la tavola "Evento — computer".
+ * Il resoconto di una serata: il suo numero, il racconto, le foto.
  *
  * SI VEDE TUTTA SENZA FIREBASE, ed e' la regola che vale ancora. Testo e foto
  * del repo stanno nel bundle, quindi questa pagina compare:
@@ -40,6 +44,7 @@ export default function Evento() {
   const [aperta, setAperta] = useState(null)
 
   const evento = eventoDiSlug(slug)
+  const volume = volumeDiSlug(slug)
   const galleria = gallerie[slug] ?? null
   const { scatti: caricate, stato: statoCaricate, riprova } = useFotoCaricate(evento?.meetupId)
 
@@ -79,8 +84,13 @@ export default function Evento() {
         </Link>
 
         <header className={s.testata}>
+          {/* Col numero davanti il titolo e' solo il nome della serata: "Vol. 4,
+              Aperitivo di Natale" e non "Vol. 4, YET Vol. 4: Aperitivo...". */}
+          <h1 className={s.titolo}>
+            {volume && <Numero n={volume.numero} className={s.numero} />}
+            {volume?.formato ?? evento.titolo}
+          </h1>
           {meta && <p className={s.meta}>{meta}</p>}
-          <h1 className={s.titolo}>{evento.titolo}</h1>
         </header>
 
         {copertina ? (
@@ -180,7 +190,7 @@ export default function Evento() {
         onRiprova={riprova}
       />
 
-      <AltriIncontri slug={slug} />
+      <AltriVolumi slug={slug} />
 
       <Ingrandimento
         slug={slug}
@@ -204,18 +214,15 @@ function Voce({ etichetta, children }) {
 }
 
 /**
- * In fondo, le altre serate: chi arriva da un link condiviso trova subito
- * dove andare dopo.
+ * In fondo, gli altri volumi: chi arriva da un link condiviso trova subito
+ * dove andare dopo. Il primo e' quello che deve ancora succedere.
  */
-function AltriIncontri({ slug }) {
-  const { lang, t } = useI18n()
-  const caricate = useGallerieCaricate()
+function AltriVolumi({ slug }) {
+  const { t } = useI18n()
+  const { stato, fatti, prossimo } = useVolumi()
 
-  /* Solo i resoconti: un incontro senza pagina non e' un posto dove andare. */
-  const altre = unisciSerate([])
-    .filter((serata) => serata.slug !== slug)
-    .slice(0, ALTRE)
-  if (altre.length === 0) return null
+  /* Solo quelli con una pagina: gli altri non sono un posto dove andare. */
+  const altri = fatti.filter((v) => v.slug && v.slug !== slug).slice(0, ALTRI)
 
   return (
     <section className={`${s.altri} container`} aria-labelledby="altri-titolo">
@@ -223,41 +230,14 @@ function AltriIncontri({ slug }) {
         {t('evento.altri')}
       </h2>
       <ul className={s.altriLista}>
-        {altre.map((serata) => {
-          const copertina = caricate[serata.meetupId]?.copertina ?? null
-          const meta = [formatDateLong(serata.quando, lang), serata.citta].filter(Boolean).join(' · ')
-          return (
-            <li className={s.altra} key={serata.chiave}>
-              <div className={s.altraFoto} aria-hidden="true">
-                {copertina ? (
-                  <img className={s.altraImg} src={copertina.dataUrl} alt="" loading="lazy" decoding="async" />
-                ) : serata.copertinaFile ? (
-                  <Foto
-                    slug={serata.slug}
-                    scatto={serata.copertinaFile}
-                    classe={s.altraImg}
-                    sizes="11rem"
-                  />
-                ) : (
-                  <div className={s.altraSenzaFoto}>
-                    <span className={s.altraSenzaFotoCitta}>{serata.segnaposto}</span>
-                    <span className={s.altraSenzaFotoTesto}>{t('home.fotoInArrivo')}</span>
-                  </div>
-                )}
-              </div>
-              <div className={s.altraTesto}>
-                {meta && <p className={s.altraMeta}>{meta}</p>}
-                <h3 className={s.altraTitolo}>
-                  <Link className={s.altraLink} to={`/eventi/${serata.slug}`}>
-                    {serata.titolo}
-                  </Link>
-                </h3>
-                {serata.luogo && <p className={s.altraLuogo}>{serata.luogo}</p>}
-              </div>
-              <Icona nome="freccia-dx" size={20} className={s.altraFreccia} />
-            </li>
-          )
-        })}
+        <li>
+          <ProssimoVolume volume={prossimo} saputo={stato === 'pronto'} />
+        </li>
+        {altri.map((volume) => (
+          <li key={volume.chiave}>
+            <SchedaVolume volume={volume} />
+          </li>
+        ))}
       </ul>
     </section>
   )
@@ -269,7 +249,9 @@ function Mancante() {
   return (
     <div className={`${s.pagina} container`}>
       <div className={s.mancante}>
-        <h1 className={s.mancanteTitolo}>{t('evento.mancanteTitolo')}</h1>
+        <Yet come="h1" className={s.mancanteTitolo}>
+          {t('evento.mancanteTitolo')}
+        </Yet>
         <p className={s.mancanteTesto}>{t('evento.mancanteTesto')}</p>
         <Link className={s.mancanteAzione} to="/eventi">
           <Icona nome="freccia-sx" size={18} />

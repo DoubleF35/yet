@@ -87,6 +87,31 @@ export const ESONIMI = {
   syracuse: 'Siracusa',
 }
 
+/* Il contrario di ESONIMI: "Torino" -> "Turin", per chi legge in inglese. */
+const IN_INGLESE = new Map(
+  Object.entries(ESONIMI).map(([inglese, italiano]) => [
+    normalizza(italiano),
+    inglese.charAt(0).toUpperCase() + inglese.slice(1),
+  ]),
+)
+
+/** Il nome di una citta' nella lingua del sito. */
+export function cittaInLingua(etichetta, lang) {
+  return lang === 'en' ? (IN_INGLESE.get(normalizza(etichetta)) ?? etichetta) : etichetta
+}
+
+/**
+ * "a Torino", "ad Asti", "in Calabria".
+ *
+ * @param {string}   nome    la citta' come si mostra.
+ * @param {boolean}  regione se e' una regione: vuole "in".
+ * @param {Function} t       quello di useI18n().
+ */
+export function conPreposizione(nome, regione, t) {
+  if (regione) return t('citta.inRegione', { citta: nome })
+  return t(/^a/i.test(nome) ? 'citta.ad' : 'citta.a', { citta: nome })
+}
+
 /** Dove le persone mettono più di un posto ("Sondrio/Milano", "Torino e
     Milano") o una sigla e il paese ("Moncalieri (TO)", "Torino, Italia"). */
 export const SEPARATORI = /[/,;|()+&]|\s+e\s+|\s+-\s+/i

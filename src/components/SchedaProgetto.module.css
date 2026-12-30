@@ -1,0 +1,168 @@
+/* La scheda di un progetto. Le persone stanno in fondo, sempre alla stessa
+   altezza nella riga: la colonna sopra si allunga, non loro. */
+
+.scheda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  /* L'ancora (/cantiere#iceroute) si ferma sotto la barra in alto. */
+  scroll-margin-block-start: calc(var(--nav-h) + var(--space-5));
+  transition: border-color var(--transition-fast);
+}
+
+.intera:hover {
+  border-color: var(--line-field);
+}
+
+/* Chi arriva dal link di un progetto deve vedere quale. */
+.scheda:target {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 1px var(--coral);
+}
+
+.testata {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.nome {
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-black);
+  line-height: 1.15;
+  letter-spacing: var(--ls-heading);
+  overflow-wrap: anywhere;
+}
+
+/* Un bersaglio da 44 che pero' non allarga la scheda. */
+.sito {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: -12px -12px -12px 0;
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+
+.sito:hover {
+  background-color: var(--sunken);
+  color: var(--ink);
+}
+
+.cosa {
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-s);
+  line-height: 1.47;
+}
+
+.fatto {
+  display: flex;
+  gap: 10px;
+  margin-block-start: var(--space-3);
+  font-size: var(--text-body-s);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.lancetta {
+  flex: none;
+  inline-size: 9px;
+  block-size: 16px;
+  margin-block-start: 2px;
+}
+
+.chi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 28px;
+  margin-block-start: auto;
+  padding-block-start: var(--space-5);
+  box-sizing: content-box;
+}
+
+.facce {
+  display: flex;
+  flex: none;
+}
+
+.faccia {
+  display: grid;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.faccia > * {
+  border-radius: 50%;
+}
+
+.faccia + .faccia {
+  margin-inline-start: -8px;
+}
+
+.nomi {
+  min-inline-size: 0;
+  color: var(--ink-2);
+  font-size: var(--text-ui-s);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+}
+
+.persona {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.persona:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Con una persona sola il suo nome si allarga a tutta la scheda. */
+.stesa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.stesa:focus-visible {
+  outline: none;
+}
+
+.stesa:focus-visible::after {
+  border-radius: var(--radius-lg);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- quella di chi legge -------------------------------------------------- */
+
+.tua {
+  border-style: dashed;
+  border-color: var(--line-field);
+  background-color: transparent;
+}
+
+.manca {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-body-m);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.azione {
+  composes: ui-bottone ui-secondario ui-piccolo from global;
+}

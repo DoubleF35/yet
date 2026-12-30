@@ -15,7 +15,7 @@
 }
 
 .titolo {
-  composes: ui-titolo-sezione from global;
+  composes: ui-titolo-grande from global;
 }
 
 .lead {

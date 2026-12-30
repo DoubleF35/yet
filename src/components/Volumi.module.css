@@ -1,0 +1,68 @@
+.sezione {
+  padding-block-start: var(--section-gap);
+}
+
+.testata {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-block-end: var(--space-6);
+}
+
+.titolo {
+  composes: ui-titolo-grande from global;
+}
+
+.lead {
+  max-inline-size: 38rem;
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+.tuttiSopra {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  display: none;
+  flex: none;
+}
+
+.tuttiSotto {
+  composes: ui-bottone ui-secondario ui-piccolo ui-pieno from global;
+  margin-block-start: var(--space-6);
+}
+
+.griglia {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .griglia {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-4);
+  }
+}
+
+@media (min-width: 60rem) {
+  .testata {
+    margin-block-end: var(--space-7);
+  }
+
+  .griglia {
+    gap: var(--space-9) var(--space-5);
+  }
+
+  .tuttiSopra {
+    display: inline-flex;
+  }
+
+  .tuttiSotto {
+    display: none;
+  }
+}

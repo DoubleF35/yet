@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom'
 
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
-import { Foto } from '../components/Galleria.jsx'
 import Icona from '../components/Icona.jsx'
 import {
   AltreNotizie,
@@ -11,10 +10,11 @@ import {
   NewsSkeleton,
   useNotizieVisibili,
 } from '../components/NewsCard.jsx'
-import { NessunIncontroInArrivo } from '../components/Serate.jsx'
+import SchedaVolume, { Numero } from '../components/SchedaVolume.jsx'
+import Yet from '../components/Yet.jsx'
+import { SOCIALS } from '../config/socials.js'
 import { mediaIdsOf, safeUrl } from '../lib/attachments.js'
 import {
-  formatDateLong,
   formatMeetupDate,
   getMedia,
   listenNews,
@@ -23,26 +23,27 @@ import {
 import { useAuth } from '../lib/auth.jsx'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
-import { unisciSerate, useGallerieCaricate, useIncontri } from '../lib/serate.js'
+import { inLettere, maiuscola } from '../lib/numeri.js'
 import { useTroncato } from '../lib/troncato.js'
+import { contoDeiVolumi, useVolumi } from '../lib/volumi.js'
 
 import s from './Eventi.module.css'
 
+const INSTAGRAM = SOCIALS.find((canale) => canale.id === 'instagram')?.href ?? null
+
 /**
- * Tutto quello che succede in YET, come la tavola "Eventi — computer".
+ * Tutto quello che succede in YET.
  *
- * L'ordine e' quello delle note del file Figma: prima gli incontri in
- * programma, poi quelli gia' fatti, poi le notizie. Chi apre questa pagina
- * vuole sapere prima di tutto quando ci si vede.
+ * Prima gli incontri in programma, poi quelli gia' fatti, poi le notizie: chi
+ * apre questa pagina vuole sapere prima di tutto quando ci si vede.
  *
- * Le serate gia' fatte arrivano col bundle (config/eventi.js) e si vedono
- * anche se Firestore non risponde; gli incontri e le notizie arrivano dopo.
+ * Quelli gia' fatti sono i Volumi, tutti, con lo stesso numero che hanno
+ * nella home. Quelli scritti in config/volumi.js si vedono anche se Firestore
+ * non risponde; gli incontri nuovi e le notizie arrivano dopo.
  */
 export default function Eventi() {
   const { t } = useI18n()
-  const incontri = useIncontri()
-  const caricate = useGallerieCaricate()
-  const serate = unisciSerate(incontri.passati)
+  const volumi = useVolumi()
 
   /* `t` fra le dipendenze: cambiando lingua l'effetto rigira e la linguetta
      del browser si riscrive. */
@@ -63,12 +64,12 @@ export default function Eventi() {
 
       <AlPannello />
 
-      <Prossimi stato={incontri.stato} prossimi={incontri.prossimi} />
-      <GiaFatti serate={serate} caricate={caricate} />
+      <Prossimi stato={volumi.stato} prossimi={volumi.prossimi} numero={volumi.prossimo.numero} />
+      <GiaFatti fatti={volumi.fatti} />
       {/* Le notizie scendono fino a quella dell'ancora solo quando sopra non
           cambia piu' niente: altrimenti gli incontri, arrivando dopo, la
           spingerebbero di nuovo fuori dallo schermo. */}
-      <Notizie sopraPronto={incontri.stato !== 'caricamento'} />
+      <Notizie sopraPronto={volumi.stato !== 'caricamento'} />
       <Organizza />
     </>
   )
@@ -107,7 +108,7 @@ function incontroDellAncora(hash) {
   }
 }
 
-function Prossimi({ stato, prossimi }) {
+function Prossimi({ stato, prossimi, numero }) {
   const { t } = useI18n()
   const { hash } = useLocation()
 
@@ -151,10 +152,46 @@ function Prossimi({ stato, prossimi }) {
           ))}
         </ul>
       ) : (
-        /* Anche quando la lettura non riesce: dove li annunciamo resta vero. */
-        <NessunIncontroInArrivo />
+        <SenzaData numero={numero} saputo={stato === 'pronto'} />
       )}
     </section>
+  )
+}
+
+/**
+ * Nessun incontro in programma: il numero del prossimo, che la serie ce l'ha
+ * gia', e dove lo diremo.
+ *
+ * @param {boolean} saputo se il calendario e' stato letto. Quando la lettura
+ *   non riesce "non c'e' una data" non lo sappiamo: resta dove li annunciamo,
+ *   che e' vero comunque.
+ */
+function SenzaData({ numero, saputo }) {
+  const { t } = useI18n()
+
+  return (
+    <div className={s.senzaData}>
+      <Numero n={numero} />
+      <div className={s.senzaDataTesto}>
+        {saputo ? (
+          <Yet className={s.senzaDataTitolo}>{t('volumi.senzaData')}</Yet>
+        ) : (
+          <p className={s.senzaDataTitolo}>{t('volumi.ilProssimo')}</p>
+        )}
+        <p className={s.senzaDataSotto}>
+          {t('volumi.annuncio')}. {t('volumi.organizzalo')}{' '}
+          <Link className={s.senzaDataLink} to="/contatti">
+            {t('volumi.scrivici')}
+          </Link>
+        </p>
+      </div>
+      {INSTAGRAM && (
+        <a className={s.instagram} href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+          {t('volumi.segui')}
+          <span className="sr-only">{t('stati.nuovaScheda')}</span>
+        </a>
+      )}
+    </div>
   )
 }
 
@@ -257,110 +294,35 @@ function Prossimo({ incontro, aperto: apertoAllInizio = false }) {
    Gia' fatti
 ------------------------------------------------------------------------- */
 
-function GiaFatti({ serate, caricate }) {
+function GiaFatti({ fatti }) {
   const { t } = useI18n()
-  if (serate.length === 0) return null
+  if (fatti.length === 0) return null
+  const conto = contoDeiVolumi(fatti)
 
   return (
     <section className={`${s.fatti} container`} aria-labelledby="fatti-titolo">
-      <div className={s.fattiTestata}>
-        <h2 className={s.titoloSezione} id="fatti-titolo">
-          {t('incontri.giaFatti')}
-        </h2>
-        <p className={s.conta}>
-          {t(serate.length === 1 ? 'eventi.unIncontro' : 'eventi.tantiIncontri', {
-            n: serate.length,
-          })}
-        </p>
-      </div>
+      <h2 className={s.titoloSezione} id="fatti-titolo">
+        {t('volumi.titolo')}
+      </h2>
+      <p className={s.conto}>
+        {conto.serate > 1
+          ? t('volumi.conto', {
+              n: maiuscola(inLettere(conto.serate, t)),
+              mesi: inLettere(conto.mesi, t),
+              citta: inLettere(conto.citta, t),
+            })
+          : t('volumi.contoUna')}{' '}
+        {t('volumi.regola')}
+      </p>
 
-      <ul className={s.serate}>
-        {serate.map((serata) => (
-          <li key={serata.chiave}>
-            <Serata serata={serata} caricata={caricate[serata.meetupId] ?? null} />
+      <ul className={s.volumi}>
+        {fatti.map((volume) => (
+          <li key={volume.chiave}>
+            <SchedaVolume volume={volume} conFoto />
           </li>
         ))}
       </ul>
     </section>
-  )
-}
-
-/**
- * Una serata gia' fatta. Tutta la riga porta alla sua pagina, ma il link e'
- * uno solo, il titolo: chi naviga con Tab o per link sente "YET x Wave" una
- * volta, non tre. "Guarda la serata" e la foto sono la stessa porta, per chi
- * usa il mouse.
- */
-function Serata({ serata, caricata }) {
-  const { lang, t } = useI18n()
-
-  const meta = [formatDateLong(serata.quando, lang), serata.citta].filter(Boolean).join(' · ')
-  const dove = [serata.luogo, serata.indirizzo].filter(Boolean).join(' · ')
-  const foto = serata.fotoNeiFile + (caricata?.quante ?? 0)
-  const link = serata.slug ? `/eventi/${serata.slug}` : null
-
-  return (
-    <article className={`${s.serata} ${link ? s.serataConLink : ''}`.trim()}>
-      {/* La foto e' decorazione accanto al titolo: la descrizione vera degli
-          scatti sta nella pagina della serata. */}
-      <div className={s.serataFoto} aria-hidden="true">
-        {caricata?.copertina ? (
-          <img
-            className={s.serataImg}
-            src={caricata.copertina.dataUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        ) : serata.copertinaFile ? (
-          <Foto
-            slug={serata.slug}
-            scatto={serata.copertinaFile}
-            classe={s.serataImg}
-            sizes="(min-width: 60rem) 30rem, (min-width: 48rem) 40vw, 100vw"
-          />
-        ) : (
-          /* Niente foto: il nome della citta' tiene il posto. */
-          <div className={s.senzaFoto}>
-            <span className={s.senzaFotoCitta}>{serata.segnaposto}</span>
-            {link && <span className={s.senzaFotoTesto}>{t('home.fotoInArrivo')}</span>}
-          </div>
-        )}
-      </div>
-
-      <div className={s.serataTesto}>
-        {meta && <p className={s.serataMeta}>{meta}</p>}
-        <h3 className={s.serataTitolo}>
-          {link ? (
-            <Link className={s.serataLink} to={link}>
-              {serata.titolo}
-            </Link>
-          ) : (
-            serata.titolo
-          )}
-        </h3>
-        {dove && (
-          <p className={s.serataDove}>
-            <Icona nome="luogo" size={16} />
-            {dove}
-          </p>
-        )}
-        {serata.testo && <p className={s.serataRacconto}>{serata.testo}</p>}
-        {link && (
-          <p className={s.serataAzioni}>
-            <span className={s.guarda} aria-hidden="true">
-              {t('evento.guarda')}
-              <Icona nome="freccia-dx" size={16} />
-            </span>
-            {foto > 0 && (
-              <span className={s.quanteFoto}>
-                {t(foto === 1 ? 'galleria.unaFoto' : 'galleria.tanteFoto', { n: foto })}
-              </span>
-            )}
-          </p>
-        )}
-      </div>
-    </article>
   )
 }
 

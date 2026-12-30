@@ -178,6 +178,153 @@ export default {
     nonCollegateTesto2d: '. I dettagli sono nel README.',
   },
 
+  /* --- l'apertura della home --------------------------------------------
+     La frase grande sta in config/frasi.js: qui c'e' quello che le sta
+     intorno. */
+  apertura: {
+    chiSiamo: 'YET è il club dei giovani che costruiscono qualcosa.',
+    lead: 'Dai 16 ai 23 anni, da tutta Italia. Conta l’attitudine, non il progetto già avviato.',
+    cantiere: 'Guarda il Cantiere',
+    laTua: 'La prossima è la tua',
+    ferma: 'Ferma le frasi',
+    riparti: 'Fai ripartire le frasi',
+    prossima: 'Prossima frase',
+    elenco: 'Cose che qualcuno di noi non aveva ancora fatto, e poi ha fatto:',
+    fatta: 'Fatto.',
+  },
+
+  /* --- il Cantiere -------------------------------------------------------
+     I progetti stanno in config/cantiere.js. */
+  cantiere: {
+    titolo: 'Il Cantiere',
+    lead: 'Cosa si costruisce qui dentro.',
+    tutti: 'Tutti i {n} progetti',
+    paginaLead:
+      '{n} progetti di chi sta in YET. C’è chi ha già vinto qualcosa e chi ha appena cominciato: qui stanno nella stessa fila.',
+    fatto: 'Risultato:',
+    chi: 'Ci lavora:',
+    sito: 'Apri il sito',
+    tuo: 'Il tuo',
+    tuoManca: 'Il tuo progetto non è qui.',
+    tuoTesto: 'Scrivilo nel tuo profilo: qui lo mettiamo noi.',
+    tuoAzione: 'Scrivilo nel profilo',
+    descrizione: 'I progetti dei giovani di YET: cosa fanno, a che punto sono, chi ci lavora.',
+  },
+
+  /* --- i numeri in lettere -----------------------------------------------
+     Fino a dodici, dentro una frase, un numero si scrive. Da tredici in su si
+     torna alle cifre (vedi lib/numeri.js). */
+  numeri: {
+    n2: 'due',
+    n3: 'tre',
+    n4: 'quattro',
+    n5: 'cinque',
+    n6: 'sei',
+    n7: 'sette',
+    n8: 'otto',
+    n9: 'nove',
+    n10: 'dieci',
+    n11: 'undici',
+    n12: 'dodici',
+  },
+
+  /* --- i Volumi ----------------------------------------------------------
+     Il numero degli incontri. Le voci stanno in config/volumi.js. */
+  volumi: {
+    titolo: 'I Volumi',
+    volume: 'Vol. {n}',
+    conto: '{n} serate in {mesi} mesi, in {citta} città.',
+    contoUna: 'Una serata, per ora.',
+    regola: 'Il numero intero è un format nuovo, il decimale è lo stesso in un’altra città.',
+    tutti: 'Tutti gli eventi',
+    ilProssimo: 'Il prossimo',
+    senzaData: 'Non c’è una data.',
+    annuncio: 'Lo annunciamo qui e su Instagram',
+    organizzalo: 'Vuoi organizzarlo tu, nella tua città?',
+    scrivici: 'Scrivici',
+    segui: 'Seguici su Instagram',
+    senzaFoto: 'Niente foto.',
+    iscriviti: 'Iscriviti',
+    dettagli: 'Dettagli',
+    unaFoto: '{n} foto',
+    tanteFoto: '{n} foto',
+  },
+
+  /* --- le citta' ---------------------------------------------------------
+     La fascia scura della home e le pagine /citta/<nome>. */
+  citta: {
+    fasciaTitolo: '{persone} persone, da {n} città.',
+    fasciaSenza: 'Da tutta Italia.',
+    fasciaTesto: 'Scegli la tua: chi ci vive, cosa ci abbiamo fatto, cosa ci si costruisce.',
+    fasciaLegenda: 'In chiaro, dove ci siamo già visti.',
+    apri: 'apri la sua pagina',
+    nonCe: 'La tua non c’è?',
+    nonCeAzione: 'Portacela tu',
+    /* "a Torino", "ad Asti", "in Calabria": la preposizione cambia, quindi
+       sta in chiavi sue. Nelle frasi qui sotto {dove} e' una di queste tre, e
+       {Dove} la stessa con la maiuscola, per quando apre la frase. */
+    a: 'a {citta}',
+    ad: 'ad {citta}',
+    inRegione: 'in {citta}',
+    titoloPagina: 'YET {dove}',
+    descrizione: 'Chi c’è di YET {dove}, cosa ci abbiamo fatto e cosa ci si costruisce.',
+    nessunVolume: '{Dove} non ci siamo mai visti.',
+    volumi: 'Cosa ci abbiamo fatto',
+    persone: 'Chi ci vive',
+    soloNelGruppo: '{n} persone sono nel gruppo e non hanno ancora un profilo sul sito.',
+    cantiere: 'Cosa ci si costruisce',
+    portaTitolo: 'Porta un Volume {dove}',
+    portaServe: 'Cosa serve: un posto, una data, dieci persone.',
+    portaDiamo:
+      'Cosa ci mettiamo noi: la pagina della serata, le grafiche, e ti mettiamo in contatto con chi è in zona.',
+    portaAzione: 'Scrivici',
+    altre: 'Le altre città',
+    tutte: 'Tutte le città',
+    mancaTitolo: 'Di questa città non c’è nessuno.',
+    mancaTesto: 'Se ci vivi tu, sei il primo. Se no, è il posto giusto per una serata.',
+    erroreTitolo: 'Non riesco a caricare la città',
+    caricamento: 'Caricamento della città in corso.',
+  },
+
+  /* --- "Tocca a te" e la tessera ------------------------------------------ */
+  tessera: {
+    titolo: 'Tocca a te',
+    lead: 'Cosa non hai ancora fatto? Scrivilo, e la tessera si riempie.',
+    inizio: 'La tua frase comincia con',
+    ho: 'Non ho ancora',
+    sono: 'Non sono ancora',
+    abbiamo: 'Non abbiamo ancora',
+    /* Le stesse tre, intere: fra ~ le parole che la barra cancella. Senza
+       quelle la frase deve restare giusta. */
+    fraseHo: '~Non~ ho ~ancora~ {resto}',
+    fraseSono: '~Non~ sono ~ancora~ {resto}',
+    fraseAbbiamo: '~Non~ abbiamo ~ancora~ {resto}',
+    resto: 'E continua con',
+    esempioHo: 'lanciato la mia app',
+    esempioSono: 'salito su un palco',
+    esempioAbbiamo: 'trovato il primo cliente',
+    fatta: 'L’ho fatta',
+    nome: 'Come ti chiami',
+    citta: 'Dove vivi',
+    formato: 'Formato dell’immagine',
+    storie: 'Storie',
+    feed: 'Feed',
+    scarica: 'Scarica',
+    condividi: 'Condividi',
+    errore: 'Non riesco a preparare l’immagine. Prova con un altro browser.',
+    anteprima: 'La tua tessera',
+    numero: 'TESSERA N. {n}',
+    senzaNumero: 'TESSERA',
+    fuori: 'NON SONO DENTRO. YET.',
+    dentro: 'DENTRO DAL {data}',
+    fattoIl: 'FATTO IL {data}',
+    nomeVuoto: 'Il tuo nome',
+    cittaVuota: 'La tua città',
+    passiTitolo: 'Per averla davvero',
+    passi: 'Accedi con Google, ti presenti in tre minuti, ti scriviamo noi. Nessuna quota.',
+    resta: 'Quello che scrivi resta sul tuo dispositivo: a noi non arriva.',
+  },
+
   /* --- stati comuni ----------------------------------------------------- */
   stati: {
     riprova: 'Riprova',
@@ -339,7 +486,7 @@ export default {
     presenti: 'Presenti',
     dove: 'Dove',
     ospiti: 'Sono intervenuti',
-    senzaFoto: 'Le foto di questa serata non ci sono ancora.',
+    senzaFoto: 'Le foto di questa serata non ci sono.',
     caricoFoto: 'Sto caricando le foto della serata…',
     erroreFoto: 'Non riesco a caricare le foto della serata. Di solito è la connessione, o un blocco nel browser.',
     riprova: 'Riprova',
@@ -349,8 +496,8 @@ export default {
     /* L'etichetta della riga col nome del fotografo, nella scheda accanto
        al racconto. */
     fotoDiEtichetta: 'Foto di',
-    altri: 'Altri incontri',
-    mancanteTitolo: 'Questo incontro non c\u2019\u00e8',
+    altri: 'Gli altri Volumi',
+    mancanteTitolo: 'Questa serata non c\u2019\u00e8.',
     mancanteTesto:
       'L\u2019indirizzo non corrisponde a nessuna serata. Pu\u00f2 essere un link vecchio, o un refuso.',
     guarda: 'Guarda la serata',

@@ -484,8 +484,15 @@ export async function listLuoghiMembri() {
       body: JSON.stringify({
         structuredQuery: {
           /* Il nome serve solo a conProfiliDelCodice, per non contare due
-             volte chi sta nel codice e poi si iscrive davvero. */
-          select: { fields: [{ fieldPath: 'location' }, { fieldPath: 'displayName' }] },
+             volte chi sta nel codice e poi si iscrive davvero; la data
+             d'iscrizione al numero sulla tessera di chi e' gia' dentro. */
+          select: {
+            fields: [
+              { fieldPath: 'location' },
+              { fieldPath: 'displayName' },
+              { fieldPath: 'createdAt' },
+            ],
+          },
           from: [{ collectionId: USERS }],
           where: {
             fieldFilter: {
@@ -507,6 +514,7 @@ export async function listLuoghiMembri() {
       uid: riga.document.name.split('/').pop(),
       displayName: riga.document.fields?.displayName?.stringValue ?? '',
       location: riga.document.fields?.location?.stringValue ?? '',
+      createdAt: riga.document.fields?.createdAt?.timestampValue ?? null,
     }))
 }
 

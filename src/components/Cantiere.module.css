@@ -1,0 +1,73 @@
+.sezione {
+  padding-block-start: var(--section-gap);
+}
+
+.testata {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-block-end: var(--space-5);
+}
+
+.titolo {
+  composes: ui-titolo-grande from global;
+}
+
+.lead {
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+.tuttiSopra {
+  composes: ui-bottone ui-testo ui-piccolo from global;
+  display: none;
+}
+
+.tuttiSotto {
+  composes: ui-bottone ui-secondario ui-piccolo ui-pieno from global;
+  margin-block-start: var(--space-4);
+}
+
+.griglia {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sul telefono tre progetti e il posto per il tuo: sei schede una sotto
+   l'altra sono due schermi e mezzo, e nessuno arriva in fondo. */
+@media (max-width: 39.99rem) {
+  .griglia > li:nth-child(n + 4):not(:last-child) {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .griglia {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+@media (min-width: 60rem) {
+  .testata {
+    margin-block-end: var(--space-6);
+  }
+
+  .griglia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tuttiSopra {
+    display: inline-flex;
+  }
+
+  .tuttiSotto {
+    display: none;
+  }
+}

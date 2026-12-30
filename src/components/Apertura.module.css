@@ -1,0 +1,301 @@
+/* L'apertura della home: la frase grande, la firma con i comandi, chi siamo
+   con i due bottoni, tre foto. */
+
+.apertura {
+  padding-block-start: clamp(1.75rem, 0.9rem + 3.4vw, 3.75rem);
+}
+
+/* --- la scena ------------------------------------------------------------ */
+
+.palco {
+  display: grid;
+  font-size: var(--text-frase);
+}
+
+.posto {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s 0.2s;
+}
+
+/* Prima esce quella di prima, poi entra questa: due frasi enormi una sopra
+   l'altra, anche solo per un istante, non si leggono. */
+.inScena {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.24s ease 0.2s,
+    visibility 0s 0.2s;
+}
+
+/* --- la firma e i comandi ------------------------------------------------ */
+
+.sotto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 44px;
+  margin-block-start: var(--space-4);
+}
+
+.firma,
+.laTua,
+.posizione {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-dato);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.firma {
+  text-transform: uppercase;
+  animation: compare 0.3s 0.2s ease both;
+}
+
+/* Sul telefono il progetto va sotto al nome, sempre: a capo da solo solo
+   quando non ci sta farebbe ballare la riga da una frase all'altra. */
+.progetto {
+  display: block;
+}
+
+.laTua {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  color: var(--coral-ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  animation: compare 0.3s 0.2s ease both;
+}
+
+.laTua:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@keyframes compare {
+  from {
+    opacity: 0;
+  }
+}
+
+.comandi {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-end: -12px;
+}
+
+.posizione {
+  margin-inline-end: var(--space-2);
+}
+
+.comando {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.comando:hover {
+  background-color: var(--sunken);
+  color: var(--ink);
+}
+
+/* --- chi siamo ----------------------------------------------------------- */
+
+.chiSiamo {
+  display: grid;
+  gap: var(--space-5);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--border);
+}
+
+.titolo {
+  max-inline-size: 26ch;
+  font-size: var(--text-heading-m);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  letter-spacing: var(--ls-heading);
+}
+
+.lead {
+  max-inline-size: 33rem;
+  margin-block-start: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+.azioni {
+  display: grid;
+  gap: 10px;
+}
+
+.primario {
+  composes: ui-bottone ui-primario from global;
+}
+
+.secondario {
+  composes: ui-bottone ui-secondario from global;
+}
+
+/* --- le foto ------------------------------------------------------------- */
+
+.foto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foto > li:first-child {
+  grid-column: 1 / -1;
+}
+
+.fotoLink {
+  display: block;
+  border-radius: var(--radius-lg);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.fotoLink:hover {
+  color: var(--ink);
+}
+
+/* La foto sta in assoluto: le sue misure vere non devono poter allungare la
+   griglia, la forma la da' la cornice. */
+.cornice {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  background-color: var(--sunken);
+}
+
+.foto > li:first-child .cornice {
+  aspect-ratio: 3 / 2;
+}
+
+.cornice img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fotoLink:hover .cornice img {
+  transform: scale(1.025);
+}
+
+.didascalia {
+  display: block;
+  margin-block-start: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.credito {
+  color: var(--ink-3);
+}
+
+@media (min-width: 40rem) {
+  .progetto {
+    display: inline;
+  }
+
+  .progetto::before {
+    content: ' · ';
+  }
+
+  .azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+}
+
+@media (min-width: 48rem) {
+  .foto {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-block-start: var(--space-7);
+  }
+
+  .foto > li:first-child {
+    grid-column: auto;
+  }
+
+  /* Tutte e tre alte uguali: la prima e' larga il doppio, meno lo stacco. */
+  .cornice {
+    aspect-ratio: 1 / 1.16;
+  }
+
+  .foto > li:first-child .cornice {
+    aspect-ratio: auto;
+    block-size: calc(100% - 1.4 * var(--text-label) - 10px);
+  }
+
+  .foto > li:first-child,
+  .foto > li:first-child .fotoLink {
+    block-size: 100%;
+  }
+
+  .cornice {
+    border-radius: var(--radius-foto);
+  }
+}
+
+@media (min-width: 60rem) {
+  .sotto {
+    margin-block-start: var(--space-5);
+  }
+
+  .chiSiamo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-8);
+  }
+
+  .titolo {
+    max-inline-size: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posto,
+  .inScena,
+  .cornice img {
+    transition: none;
+  }
+
+  .firma,
+  .laTua {
+    animation: none;
+  }
+
+  .fotoLink:hover .cornice img {
+    transform: none;
+  }
+}

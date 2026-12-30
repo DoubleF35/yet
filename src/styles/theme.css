@@ -79,6 +79,7 @@
   --dark-hover: #2e2a25; /* il bottone scuro sotto il puntatore */
   --on-dark: #faf8f4;
   --on-dark-2: #b9b0a5; /* 8.7:1 sul fondo scuro */
+  --on-dark-3: #857c71; /* spento, ma ancora leggibile: 4.6 a 1 sul nero */
   --on-dark-line: rgba(250, 248, 244, 0.16);
 
   /* I puntini della mappa. Decorativi: l'informazione la portano i punti
@@ -138,14 +139,19 @@
   /* -----------------------------------------------------------------------
      2. TIPOGRAFIA
 
-     Un carattere solo, Schibsted Grotesk, servito dal nostro dominio.
-     Lo stack di ripiego conta: su rete lenta il testo arriva prima del font.
+     Schibsted Grotesk per tutto, servito dal nostro dominio. Lo stack di
+     ripiego conta: su rete lenta il testo arriva prima del font.
+
+     DM Mono, a spaziatura fissa, solo per quello che si legge come un dato:
+     il numero di un Volume, una data, una firma, la tessera. Mai per una
+     frase.
      --------------------------------------------------------------------- */
 
   --font-sans:
     'Schibsted Grotesk Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
     'Helvetica Neue', 'Noto Sans', 'Liberation Sans', Arial, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* La scala di Figma, con lo stesso nome degli stili di testo del file.
      Le misure grandi scendono sul telefono: il valore minimo e' quello delle
@@ -165,6 +171,19 @@
   --text-label: 0.75rem; /* 12 */
   --text-number-l: clamp(2rem, 1.824rem + 0.751vw, 2.5rem); /* 32 -> 40 */
   --text-number-m: 1.75rem; /* 28 */
+
+  /* La frase dell'apertura: tre righe sul computer, quattro sul telefono. */
+  --text-frase: clamp(2.5rem, 1.3rem + 6.8vw, 7rem); /* 40 -> 112 */
+
+  /* Il nome di una citta' nella fascia scura. */
+  --text-citta: clamp(1.625rem, 1.25rem + 1.55vw, 2.625rem); /* 26 -> 42 */
+
+  /* Il numero di un Volume. */
+  --text-volume: clamp(3.25rem, 2.2rem + 4.4vw, 6rem); /* 52 -> 96 */
+
+  /* I dati in DM Mono: a occhio e' piu' largo di Schibsted, un gradino in
+     meno pareggia. */
+  --text-dato: 0.8125rem; /* 13 */
 
   /* La scala fluida di prima, per i moduli che la usano ancora.
      375px -> 1440px: 14/15, 16/17, 18/21, 21/26, 24/33, 29/41, 34/52, 40/80 */

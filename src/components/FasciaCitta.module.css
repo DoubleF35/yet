@@ -1,0 +1,128 @@
+/* La fascia scura: i nomi delle citta', grandi, e accanto la mappa. */
+
+.fascia {
+  margin-block-start: var(--section-gap);
+  padding-block: var(--space-11);
+  background-color: var(--dark);
+  color: var(--on-dark);
+  scroll-margin-block-start: var(--nav-h);
+}
+
+.titolo {
+  composes: ui-titolo-grande from global;
+  color: var(--on-dark);
+}
+
+.lead {
+  margin-block-start: var(--space-3);
+  color: var(--on-dark-2);
+  font-size: var(--text-body-m);
+  line-height: 1.53;
+}
+
+/* Finche' i nomi non arrivano il posto e' gia' preso: sotto non deve saltare
+   niente. */
+.nomi {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 1.125rem;
+  min-block-size: 24rem;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nome {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-block-size: 44px;
+  color: var(--on-dark-3);
+  font-size: var(--text-citta);
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  letter-spacing: var(--ls-display);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.visitata,
+.nome:hover,
+.nome:focus-visible {
+  color: var(--on-dark);
+}
+
+.nome:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.14em;
+}
+
+.nome:focus-visible {
+  outline: var(--focus-ring-invert);
+  outline-offset: 4px;
+}
+
+.conto {
+  display: inline-block;
+  padding-block-start: 0.35em;
+  color: var(--on-dark-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.sotto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin-block-start: var(--space-6);
+  color: var(--on-dark-2);
+  font-size: var(--text-body-s);
+  line-height: 1.5;
+}
+
+.portala {
+  color: var(--on-dark);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.25em;
+}
+
+.portala:hover {
+  color: var(--on-dark);
+  text-decoration-color: var(--coral);
+}
+
+.portala:focus-visible {
+  outline: var(--focus-ring-invert);
+}
+
+@media (min-width: 60rem) {
+  .dentro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+    align-items: center;
+    gap: var(--space-9);
+  }
+
+  .nomi {
+    column-gap: 1.75rem;
+    min-block-size: 27rem;
+  }
+
+  /* La mappa e' disegnata per la carta: qui i colori si girano, e il fumetto
+     che era scuro diventa chiaro. Cambiano solo le variabili, il componente
+     resta quello. */
+  .mappa {
+    --paper: var(--dark);
+    --mappa-vuota: #2d2924;
+    --mappa-abitata: #6d655b;
+    --ink: #faf8f4;
+
+    align-self: center;
+  }
+}

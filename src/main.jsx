@@ -17,6 +17,11 @@ import { BrowserRouter } from 'react-router-dom'
    altri 52 kB. Il sottoinsieme lo sceglie il browser dalla unicode-range. */
 import '@fontsource-variable/schibsted-grotesk/wght.css'
 
+/* DM Mono, per i dati: numeri dei Volumi, date, firme, la tessera. Solo il
+   sottoinsieme latino e due pesi, 14 kB l'uno, serviti da qui come l'altro. */
+import '@fontsource/dm-mono/latin-400.css'
+import '@fontsource/dm-mono/latin-500.css'
+
 /* GLI STILI COMUNI PRIMA DEI COMPONENTI, ed e' l'ordine a contare. Il CSS
    finisce nella pagina nell'ordine in cui i file vengono importati: theme.css
    e global.css stavano dopo App.jsx, quindi dopo i moduli di tutti i

@@ -1,83 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { eventiRecenti } from '../config/eventi.js'
 import { incontriDalCodice } from '../config/prossimi.js'
-import gallerie from '../data/gallerie.json'
 import { getGallerie, getMedia, listenMeetups } from './db.js'
 import { isFirebaseConfigured } from './firebase.js'
-
-/**
- * Le serate gia' fatte, come le vede chi visita il sito.
- *
- * Le usano in due: la home ne mostra le ultime tre, la pagina Eventi tutte.
- * Stanno qui perche' le due liste devono dire la stessa cosa: scritte due
- * volte, prima o poi una conta una serata che l'altra non vede.
- *
- * DUE FONTI, E SERVONO TUTTE E DUE
- *
- * I RESOCONTI stanno in config/eventi.js: le serate con una pagina loro, il
- * racconto e le foto nel repo. Arrivano col bundle, quindi la lista c'e'
- * anche se Firestore non risponde.
- *
- * Gli INCONTRI stanno su Firestore e li aggiungono gli admin dal pannello.
- * Non tutti diventano un resoconto, quindi le due liste si uniscono e si
- * ordinano per data. Il legame e' `meetupId`: un incontro che ha gia' il suo
- * resoconto non compare due volte, e vince il resoconto, che e' la versione
- * controllata (su Firestore la prima serata si chiama ancora "YET - Contact
- * Vol.1", con un refuso).
- *
- * Una serata senza resoconto non ha una pagina: chi la disegna non ci mette
- * un link, e non promette foto "in arrivo" che non avrebbero dove arrivare.
- *
- * @param {object[]} passati   gli incontri gia' fatti, da listenMeetups.
- * @param {object[]} resoconti di solito quelli del config; si passano a mano
- *                             solo per provare la funzione.
- */
-export function unisciSerate(passati = [], resoconti = eventiRecenti()) {
-  const giaRaccontati = new Set(resoconti.map((e) => e.meetupId).filter(Boolean))
-
-  const daResoconto = resoconti.map((e) => {
-    const galleria = gallerie[e.slug] ?? null
-    return {
-      chiave: e.slug,
-      slug: e.slug,
-      meetupId: e.meetupId ?? null,
-      titolo: e.titolo,
-      citta: e.citta ?? '',
-      luogo: e.luogo ?? '',
-      indirizzo: e.indirizzo ?? '',
-      quando: e.data ? new Date(e.data) : null,
-      segnaposto: e.citta || e.titolo,
-      testo: e.racconto?.[0] ?? '',
-      fotoNeiFile: galleria?.scatti.length ?? 0,
-      copertinaFile: galleria?.scatti.find((x) => x.base === galleria.copertina) ?? null,
-    }
-  })
-
-  const daIncontro = passati
-    .filter((m) => !giaRaccontati.has(m.id))
-    .map((m) => ({
-      chiave: `incontro:${m.id}`,
-      slug: null,
-      meetupId: m.id,
-      titolo: String(m.title ?? '').trim(),
-      citta: '',
-      luogo: m.place ?? '',
-      indirizzo: '',
-      quando: m._quando ?? null,
-      /* La citta' di un incontro non la sappiamo: al posto della foto va
-         l'ultimo pezzo del posto ("Talent Garden, Milano" -> "Milano"). */
-      segnaposto: String(m.place ?? '').split(',').pop().trim() || String(m.title ?? '').trim(),
-      testo: String(m.body ?? '').trim(),
-      fotoNeiFile: 0,
-      copertinaFile: null,
-    }))
-    .filter((m) => m.titolo)
-
-  return [...daResoconto, ...daIncontro].sort(
-    (a, b) => (b.quando?.getTime() ?? 0) - (a.quando?.getTime() ?? 0),
-  )
-}
 
 /**
  * I prossimi incontri: quelli del pannello e quelli scritti in

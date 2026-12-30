@@ -105,28 +105,40 @@ export function useLuoghi(membri, pronto, citta, attivo = true) {
  *                     e non interruttori, perché non restano mai premuti.
  * @param onScegli     riceve la chiave da filtrare, o '' per tornare a "Tutti"
  * @param legenda      se mostrare la legenda sotto (sul telefono non c'è posto)
+ * @param evidenza     la chiave di una citta' da accendere adesso, perche' il
+ *                     puntatore sta sul suo nome da un'altra parte (l'elenco
+ *                     accanto alla mappa, nella home).
  * @param invito       cosa succede toccando un posto, scritto nel fumetto.
  *                     Di norma "tocca per filtrare"; la home, che porta alla
  *                     vetrina, dice un'altra cosa.
  */
-export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = true, invito = null }) {
+export default function MappaItalia({
+  luoghi,
+  cittaScelta,
+  onScegli,
+  legenda = true,
+  invito = null,
+  evidenza = null,
+}) {
   const { t } = useI18n()
   const [sopra, setSopra] = useState(null)
   const svgRef = useRef(null)
 
   const regioneSopra = sopra?.tipo === 'regione' ? sopra.regione : sopra?.punto.regione ?? -1
   const regioneScelta = luoghi?.punti.find((p) => p.filtro && p.filtro === cittaScelta)?.regione ?? -1
+  const inEvidenza = (evidenza && luoghi?.punti.find((p) => p.filtro === evidenza)) || null
+  const regioneInEvidenza = inEvidenza?.regione ?? -1
 
   const classeDi = useCallback(
     (i) =>
       [
         s.regione,
         luoghi?.perRegione[i] > 0 && s.abitata,
-        (i === regioneSopra || i === regioneScelta) && s.accesa,
+        (i === regioneSopra || i === regioneScelta || i === regioneInEvidenza) && s.accesa,
       ]
         .filter(Boolean)
         .join(' '),
-    [luoghi, regioneSopra, regioneScelta],
+    [luoghi, regioneSopra, regioneScelta, regioneInEvidenza],
   )
 
   /* Sopra una regione il fumetto segue il puntatore, cella per cella. Sopra
@@ -197,7 +209,7 @@ export default function MappaItalia({ luoghi, cittaScelta, onScegli, legenda = t
             <button
               key={punto.indice}
               type="button"
-              className={s.posto}
+              className={`${s.posto} ${punto === inEvidenza ? s.inEvidenza : ''}`.trim()}
               style={{
                 left: `${((punto.c + 0.5) / MAPPA.colonne) * 100}%`,
                 top: `${((punto.r + 0.5) / MAPPA.righe) * 100}%`,
