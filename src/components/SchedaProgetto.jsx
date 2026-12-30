@@ -27,8 +27,10 @@ import s from './SchedaProgetto.module.css'
  *   posto vuoto invece di far saltare la scheda quando arriva.
  * @param {'h2'|'h3'} titolo il livello del nome: h3 sotto il titolo di una
  *   sezione, h2 dove sopra c'e' gia' quello della pagina.
+ * @param {boolean} conCitta falso nella pagina di una citta', dove sarebbe la
+ *   stessa su ogni scheda.
  */
-export default function SchedaProgetto({ progetto, titolo: Titolo = 'h3' }) {
+export default function SchedaProgetto({ progetto, titolo: Titolo = 'h3', conCitta = true }) {
   const { lang, t } = useI18n()
   const nome = nellaLingua(progetto.nome, lang)
   const fatto = nellaLingua(progetto.fatto, lang)
@@ -65,14 +67,16 @@ export default function SchedaProgetto({ progetto, titolo: Titolo = 'h3' }) {
       )}
 
       <div className={s.chi}>
-        {progetto.persone?.length > 0 && <Chi persone={progetto.persone} stesa={uno} />}
+        {progetto.persone?.length > 0 && (
+          <Chi persone={progetto.persone} stesa={uno} conCitta={conCitta} />
+        )}
       </div>
     </article>
   )
 }
 
 /** Le facce e i primi nomi, con la citta' quando e' una sola per tutti. */
-function Chi({ persone, stesa }) {
+function Chi({ persone, stesa, conCitta }) {
   const { lang, t } = useI18n()
   const inFila = useElencoNomi(lang)
 
@@ -105,7 +109,9 @@ function Chi({ persone, stesa }) {
             parte
           ),
         )}
-        {citta.length === 1 && <span className={s.citta}> · {cittaInLingua(citta[0], lang)}</span>}
+        {conCitta && citta.length === 1 && (
+          <span className={s.citta}> · {cittaInLingua(citta[0], lang)}</span>
+        )}
       </p>
     </>
   )
@@ -116,7 +122,7 @@ function Chi({ persone, stesa }) {
  * prende quando sta per vedersi. Una faccia pesa venti kilobyte, e i progetti
  * sono decine.
  */
-export function VoceProgetto({ progetto, titolo }) {
+export function VoceProgetto({ progetto, titolo, conCitta }) {
   const [ref, vicina] = useVicino('300px')
   const profili = useProfili(progetto.persone?.map((p) => p.uid) ?? [], vicina)
 
@@ -124,6 +130,7 @@ export function VoceProgetto({ progetto, titolo }) {
     <li ref={ref}>
       <SchedaProgetto
         titolo={titolo}
+        conCitta={conCitta}
         progetto={{
           ...progetto,
           persone: progetto.persone?.map((p) => profili.get(p.uid) ?? p) ?? null,

@@ -55,7 +55,7 @@
 }
 
 .compatta .btn {
-  min-inline-size: 0;
+  min-inline-size: 24px;
   min-block-size: 44px;
   padding-inline: 2px;
   border: 0;

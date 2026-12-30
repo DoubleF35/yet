@@ -93,8 +93,9 @@ export default function Citta() {
       <div className={`${s.attesa} container`} aria-busy={!errore}>
         {errore ? (
           <ErrorState
+            titolo="h1"
             title={t('citta.erroreTitolo')}
-            message={t('errori.generico')}
+            message={t('errori.reteFirestore')}
             onRetry={() => window.location.reload()}
           />
         ) : (
@@ -272,7 +273,7 @@ function Progetti({ progetti }) {
       </h2>
       <ul className={s.progetti}>
         {visti.map((progetto) => (
-          <VoceProgetto progetto={progetto} key={progetto.id} />
+          <VoceProgetto progetto={progetto} conCitta={false} key={progetto.id} />
         ))}
       </ul>
       {altri > 0 && (

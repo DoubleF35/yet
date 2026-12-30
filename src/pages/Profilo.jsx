@@ -7,7 +7,7 @@ import Icona from '../components/Icona.jsx'
 import { useAuth } from '../lib/auth.jsx'
 import { indirizzoIntero } from '../lib/base.js'
 import { conProfiliDelCodice } from '../config/profili.js'
-import { etichettaRuolo } from '../lib/citta.js'
+import { cittaInLingua, etichettaRuolo } from '../lib/citta.js'
 import { formatDate, getMemberProfile } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { messaggioErrore, useI18n } from '../lib/i18n.jsx'
@@ -262,6 +262,7 @@ export default function Profilo() {
               (vedi esigiRisposta in lib/db.js), e il `message` grezzo e'
               scritto per chi programma. */}
           <ErrorState
+            titolo="h1"
             title={t('profilo.erroreTitolo')}
             message={messaggioErrore(t, errore, 'profilo.erroreTesto')}
             onRetry={riprova}
@@ -280,7 +281,7 @@ export default function Profilo() {
   const sonoIo = Boolean(user && user.uid === membro.uid)
   const inAttesa = membro.status !== 'approved'
   const ruolo = etichettaRuolo(membro, t)
-  const dove = testo(membro.location)
+  const dove = cittaInLingua(testo(membro.location), lang)
 
   /* "Roma · Nel club dal 13 settembre 2026". La data c'e' solo se c'e':
      createdAt torna dal server un istante dopo la creazione del profilo, e

@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { cittaInLingua } from '../lib/citta.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { CAMPI_PUNTINO, MAPPA, caricaComuni, luoghiDeiMembri, postoSullaMappa } from '../lib/mappa.js'
 import s from './MappaItalia.module.css'
@@ -100,8 +101,9 @@ export function useLuoghi(membri, pronto, citta, attivo = true) {
  * @param luoghi       il risultato di useLuoghi, o null finché non c'è
  * @param cittaScelta  la chiave della città filtrata adesso, o ''. Null
  *                     quando la mappa non filtra niente ma porta altrove,
- *                     come nella home: allora i posti sono bottoni semplici
- *                     e non interruttori, perché non restano mai premuti.
+ *                     come nella home: lì accanto c'è l'elenco con gli stessi
+ *                     posti, quindi la mappa è solo per chi la guarda e resta
+ *                     fuori dal giro del Tab.
  * @param onScegli     riceve la chiave da filtrare, o '' per tornare a "Tutti"
  * @param legenda      se mostrare la legenda sotto (sul telefono non c'è posto)
  * @param evidenza     la chiave di una citta' da accendere adesso, perche' il
@@ -119,9 +121,10 @@ export default function MappaItalia({
   invito = null,
   evidenza = null,
 }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const [sopra, setSopra] = useState(null)
   const svgRef = useRef(null)
+  const soloPerGliOcchi = cittaScelta === null
 
   const regioneSopra = sopra?.tipo === 'regione' ? sopra.regione : sopra?.punto.regione ?? -1
   const regioneScelta = luoghi?.punti.find((p) => p.filtro && p.filtro === cittaScelta)?.regione ?? -1
@@ -165,7 +168,8 @@ export default function MappaItalia({
     fumetto = {
       c: sopra.punto.c,
       r: sopra.punto.r,
-      titolo: sopra.punto.etichetta,
+      persone: sopra.punto.persone,
+      titolo: cittaInLingua(sopra.punto.etichetta, lang),
       testo: sopra.punto.filtro
         ? `${persone(sopra.punto.persone)} · ${invito ?? t('mappa.toccaPerFiltrare')}`
         : persone(sopra.punto.persone),
@@ -181,7 +185,7 @@ export default function MappaItalia({
   }
 
   return (
-    <div className={s.mappa}>
+    <div className={s.mappa} aria-hidden={soloPerGliOcchi || undefined}>
       <div
         className={s.tela}
         style={{ aspectRatio: `${MAPPA.colonne} / ${MAPPA.righe}` }}
@@ -214,9 +218,10 @@ export default function MappaItalia({
                 top: `${((punto.r + 0.5) / MAPPA.righe) * 100}%`,
                 '--persone': punto.persone,
               }}
-              aria-pressed={cittaScelta === null ? undefined : scelto}
+              tabIndex={soloPerGliOcchi ? -1 : undefined}
+              aria-pressed={scelto}
               aria-label={t(scelto ? 'mappa.postoAriaScelto' : 'mappa.postoAria', {
-                citta: punto.etichetta,
+                citta: cittaInLingua(punto.etichetta, lang),
                 persone: persone(punto.persone),
               })}
               onPointerEnter={() => setSopra({ tipo: 'punto', punto })}
@@ -239,6 +244,7 @@ export default function MappaItalia({
             style={{
               left: `${((fumetto.c + 0.5) / MAPPA.colonne) * 100}%`,
               top: `${((fumetto.r + 0.5) / MAPPA.righe) * 100}%`,
+              '--persone': fumetto.persone,
             }}
             aria-hidden="true"
           >

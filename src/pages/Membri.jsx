@@ -8,6 +8,7 @@ import SchedaMembro from '../components/SchedaMembro.jsx'
 import { PERSONE_SOLO_NEL_GRUPPO, conChiStaSoloSullaMappa } from '../config/gruppo.js'
 import { useAuth } from '../lib/auth.jsx'
 import {
+  cittaInLingua,
   cittaValida,
   eUnaRegione,
   filtriCitta,
@@ -76,7 +77,7 @@ function etichettaFiltro(etichetta, quanti, t) {
 
 export default function Membri() {
   const { user } = useAuth()
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
 
   /* `=== false` e non `!`: se il flag arrivasse undefined preferiamo provare
      a leggere e mostrare un errore vero, invece di accusare l'ambiente. */
@@ -149,7 +150,10 @@ export default function Membri() {
      parametro sulla stessa pagina non deve sparire per un filtro. */
   const [searchParams, setSearchParams] = useSearchParams()
   const cittaScelta = cittaValida(searchParams.get('citta'), citta)
-  const etichettaScelta = citta.find((f) => f.chiave === cittaScelta)?.etichetta ?? ''
+  const etichettaScelta = cittaInLingua(
+    citta.find((f) => f.chiave === cittaScelta)?.etichetta ?? '',
+    lang,
+  )
 
   const scegliCitta = useCallback(
     (chiave) => {
@@ -368,7 +372,7 @@ export default function Membri() {
                     aria-label={etichettaFiltro(t('vetrina.filtroTutti'), count, t)}
                     onClick={() => scegliCitta('')}
                   >
-                    {t('vetrina.filtroTutti')}
+                    {t('vetrina.filtroTutti')}{' '}
                     <span className={s.conta}>{count}</span>
                   </button>
                   {pillole.map((filtro, i) => (
@@ -378,10 +382,10 @@ export default function Membri() {
                       type="button"
                       className={s.filtro}
                       aria-pressed={cittaScelta === filtro.chiave}
-                      aria-label={etichettaFiltro(filtro.etichetta, filtro.conteggio, t)}
+                      aria-label={etichettaFiltro(cittaInLingua(filtro.etichetta, lang), filtro.conteggio, t)}
                       onClick={() => scegliCitta(filtro.chiave)}
                     >
-                      {filtro.etichetta}
+                      {cittaInLingua(filtro.etichetta, lang)}{' '}
                       <span className={s.conta}>{filtro.conteggio}</span>
                     </button>
                   ))}
@@ -390,10 +394,10 @@ export default function Membri() {
                       type="button"
                       className={s.filtro}
                       aria-pressed="true"
-                      aria-label={etichettaFiltro(cittaFuoriRiga.etichetta, cittaFuoriRiga.conteggio, t)}
+                      aria-label={etichettaFiltro(etichettaScelta, cittaFuoriRiga.conteggio, t)}
                       onClick={() => scegliCitta('')}
                     >
-                      {cittaFuoriRiga.etichetta}
+                      {etichettaScelta}{' '}
                       <span className={s.conta}>{cittaFuoriRiga.conteggio}</span>
                     </button>
                   )}

@@ -160,15 +160,20 @@ function currentRole() {
 function esigiRisposta(snapshot) {
   const vuoto = 'empty' in snapshot ? snapshot.empty : !snapshot.exists()
   if (vuoto && snapshot.metadata?.fromCache) {
-    const e = new Error('[YET] Firestore non raggiungibile: risposta vuota dalla cache locale.')
-    /* 'unavailable' e' il codice che usa Firestore stesso quando il servizio
-       non risponde: chi controlla err.code non deve imparare un codice
-       nostro. */
-    e.code = 'unavailable'
-    e.chiaveI18n = 'errori.reteFirestore'
-    throw e
+    throw nonRisponde('risposta vuota dalla cache locale')
   }
   return snapshot
+}
+
+/* L'errore di quando Firestore non si raggiunge, con la frase che lo spiega a
+   chi legge. 'unavailable' e' il codice che usa Firestore stesso quando il
+   servizio non risponde: chi controlla err.code non deve imparare un codice
+   nostro. */
+function nonRisponde(perche) {
+  const e = new Error(`[YET] Firestore non raggiungibile: ${perche}.`)
+  e.code = 'unavailable'
+  e.chiaveI18n = 'errori.reteFirestore'
+  return e
 }
 
 function notConfigured() {
@@ -505,8 +510,12 @@ export async function listLuoghiMembri() {
         },
       }),
     },
-  )
-  if (!risposta.ok) throw new Error(`Firestore ha risposto ${risposta.status}`)
+  ).catch((e) => {
+    /* Senza rete `fetch` dice "Failed to fetch", in inglese e a chi non
+       programma non dice niente. */
+    throw nonRisponde(e.message)
+  })
+  if (!risposta.ok) throw nonRisponde(`ha risposto ${risposta.status}`)
 
   const righe = await risposta.json()
   return (Array.isArray(righe) ? righe : [])

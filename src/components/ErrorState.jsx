@@ -12,8 +12,10 @@ import s from './ErrorState.module.css'
  * @param {string}   title      cosa non è riuscito, in parole d'uso comune
  * @param {string}   [message]  il dettaglio
  * @param {Function} [onRetry]  se manca, il bottone non compare
+ * @param {'p'|'h1'} [titolo]   h1 quando al posto dell'errore ci sarebbe la
+ *   pagina intera: senza, resterebbe una pagina senza un titolo
  */
-export default function ErrorState({ title, message, onRetry, className = '' }) {
+export default function ErrorState({ title, message, onRetry, className = '', titolo: Titolo = 'p' }) {
   const { t } = useI18n()
 
   return (
@@ -23,7 +25,7 @@ export default function ErrorState({ title, message, onRetry, className = '' }) 
          quando lo screen reader avrà finito quel che stava leggendo. */
       role="alert"
     >
-      <p className={s.title}>{title}</p>
+      <Titolo className={s.title}>{title}</Titolo>
       {message ? <p className={s.message}>{message}</p> : null}
 
       {typeof onRetry === 'function' ? (

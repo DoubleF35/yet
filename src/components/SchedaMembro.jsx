@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 import Avatar from './Avatar.jsx'
 import Icona from './Icona.jsx'
-import { etichettaRuolo } from '../lib/citta.js'
+import { cittaInLingua, etichettaRuolo } from '../lib/citta.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { profiloInMemoria } from '../lib/letture.js'
 import { memberName, memberPath } from '../lib/members.jsx'
@@ -40,11 +40,11 @@ export default function SchedaMembro({
   a = null,
   conCitta = true,
 }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const passa = usePassaggio()
   const nome = memberName(persona, t('vetrina.nomeRipiego'))
   const ruolo = tuo ? t('vetrina.tuoProfilo') : etichettaRuolo(persona, t)
-  const dove = conCitta ? String(persona.location ?? '').trim() : ''
+  const dove = conCitta ? cittaInLingua(String(persona.location ?? '').trim(), lang) : ''
   const bio = String(persona.bio ?? '').trim()
   const verso = a ?? memberPath(persona)
 

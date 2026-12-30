@@ -160,7 +160,10 @@ export function ProssimoVolume({ volume, saputo = true }) {
       <span className={`${s.riquadro} ${s.acceso}`}>
         <span className={s.giorno}>{quando.giorno}</span>
         <span className={s.mese}>
-          {quando.settimana} · {quando.mese} · {quando.ora}
+          <span>
+            {quando.settimana} · {quando.mese}
+          </span>{' '}
+          <span>{quando.ora}</span>
         </span>
       </span>
       <span className={s.testo}>

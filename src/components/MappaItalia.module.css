@@ -46,13 +46,16 @@
 
 /* --- i posti ------------------------------------------------------------- */
 
-.posto {
+.posto,
+.fumetto {
   /* La misura cresce con la RADICE delle persone, non con il numero: cosi'
      la superficie del cerchio e' proporzionale alla gente, che e' come
      l'occhio legge un cerchio. Con la crescita lineare Torino coprirebbe
      mezzo Piemonte. */
-  --taglia: calc(0.7rem + (sqrt(var(--persone)) - 1) * 0.42rem);
+  --taglia: calc(0.7rem + (sqrt(var(--persone, 1)) - 1) * 0.42rem);
+}
 
+.posto {
   position: absolute;
   display: grid;
   place-items: center;
@@ -62,7 +65,7 @@
   translate: -50% -50%;
   border: 2px solid var(--paper);
   border-radius: var(--radius-pill);
-  background-color: var(--coral);
+  background-color: var(--coral-fill);
   box-shadow: var(--shadow-1);
   color: var(--on-coral);
   font: inherit;
@@ -114,6 +117,10 @@
 /* --- il fumetto ---------------------------------------------------------- */
 
 .fumetto {
+  /* Dal centro del posto al suo bordo ingrandito, piu' un po' d'aria: senza,
+     il fumetto di Torino copriva mezzo "26". */
+  --scarto: max(14px, calc(var(--taglia) * 0.625 + 6px));
+
   position: absolute;
   z-index: 3;
   display: grid;
@@ -122,25 +129,25 @@
   max-inline-size: 15rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
-  background-color: var(--dark);
+  background-color: var(--fumetto, var(--dark));
   box-shadow: var(--shadow-pop);
   pointer-events: none;
-  translate: calc(-100% - 14px) -50%;
+  translate: calc(-100% - var(--scarto)) -50%;
 }
 
 .fumetto[data-lato='destra'] {
-  translate: 14px -50%;
+  translate: var(--scarto) -50%;
 }
 
 .fumettoTitolo {
-  color: var(--on-dark);
+  color: var(--fumetto-testo, var(--on-dark));
   font-size: var(--text-ui-s);
   font-weight: var(--weight-semibold);
   line-height: 1.3;
 }
 
 .fumettoTesto {
-  color: var(--on-dark-2);
+  color: var(--fumetto-testo-2, var(--on-dark-2));
   font-size: var(--text-ui-s);
   font-weight: var(--weight-medium);
   line-height: 1.3;

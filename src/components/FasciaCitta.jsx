@@ -47,15 +47,7 @@ export default function FasciaCitta({ persone = null }) {
   const quante = citta.filter((c) => !eUnaRegione(c.chiave)).length
 
   const letti = membri !== null
-  const lette = useLuoghi(tutti, letti, citta, largo && letti)
-  const luoghi = useMemo(
-    () =>
-      lette && {
-        ...lette,
-        punti: lette.punti.map((p) => ({ ...p, etichetta: cittaInLingua(p.etichetta, lang) })),
-      },
-    [lette, lang],
-  )
+  const luoghi = useLuoghi(tutti, letti, citta, largo && letti)
 
   if (errore) return null
 

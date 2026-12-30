@@ -85,6 +85,11 @@ export const ESONIMI = {
   padua: 'Padova',
   mantua: 'Mantova',
   syracuse: 'Siracusa',
+  london: 'Londra',
+  paris: 'Parigi',
+  berlin: 'Berlino',
+  barcelona: 'Barcellona',
+  lisbon: 'Lisbona',
 }
 
 /* Il contrario di ESONIMI: "Torino" -> "Turin", per chi legge in inglese. */

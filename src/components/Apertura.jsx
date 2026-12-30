@@ -8,6 +8,7 @@ import { eventoDiSlug } from '../config/eventi.js'
 import { FRASI, frasePulita } from '../config/frasi.js'
 import { volumiFatti } from '../config/volumi.js'
 import gallerie from '../data/gallerie.json'
+import { cittaInLingua } from '../lib/citta.js'
 import { useI18n } from '../lib/i18n.jsx'
 import { prefersReducedMotion } from '../lib/motion.js'
 
@@ -147,7 +148,7 @@ export default function Apertura() {
 
 /** Tre serate vere, intere e senza velo. Ognuna porta alla sua pagina. */
 function Fotografie() {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const numeri = new Map(volumiFatti().map((v) => [v.slug, v.numero]))
 
   const foto = FOTO.map(({ slug, base }) => ({
@@ -179,7 +180,7 @@ function Fotografie() {
             <span className={s.didascalia}>
               {numeri.has(slug) && t('volumi.volume', { n: numeri.get(slug) })}
               {' · '}
-              {evento.citta}
+              {cittaInLingua(evento.citta, lang)}
               {evento.fotografo && (
                 <span className={s.credito}>
                   {' · '}

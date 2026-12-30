@@ -8,6 +8,7 @@ import Yet from '../components/Yet.jsx'
 import { eventoDiSlug } from '../config/eventi.js'
 import { volumeDiSlug } from '../config/volumi.js'
 import gallerie from '../data/gallerie.json'
+import { cittaInLingua } from '../lib/citta.js'
 import { formatDateLong, getGalleriaEvento, getMedia } from '../lib/db.js'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { useI18n } from '../lib/i18n.jsx'
@@ -73,7 +74,9 @@ export default function Evento() {
   const copertina =
     galleria?.scatti.find((x) => x.base === galleria.copertina) ?? caricate[0] ?? null
   const credito = evento.fotografo?.nome ? t('evento.fotoDi', { chi: evento.fotografo.nome }) : null
-  const meta = [formatDateLong(evento.data, lang), evento.citta].filter(Boolean).join(' · ')
+  const meta = [formatDateLong(evento.data, lang), cittaInLingua(evento.citta, lang)]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <>

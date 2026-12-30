@@ -177,9 +177,9 @@ function PrivacyIt() {
 
         {/* ---------------------------------------------------------------- */}
         <section className={s.section}>
-          <h2 className={s.h2}>Perché possiamo farlo, e per quanto</h2>
+          <h2 className={s.h2} id="tabella-privacy">Perché possiamo farlo, e per quanto</h2>
 
-          <div className={s.tableWrap}>
+          <div className={s.tableWrap} role="region" aria-labelledby="tabella-privacy" tabIndex={0}>
             <table className={s.table}>
               <thead>
                 <tr>
@@ -492,9 +492,9 @@ function PrivacyEn() {
 
         {/* ---------------------------------------------------------------- */}
         <section className={s.section}>
-          <h2 className={s.h2}>Why we may do this, and for how long</h2>
+          <h2 className={s.h2} id="tabella-privacy">Why we may do this, and for how long</h2>
 
-          <div className={s.tableWrap}>
+          <div className={s.tableWrap} role="region" aria-labelledby="tabella-privacy" tabIndex={0}>
             <table className={s.table}>
               <thead>
                 <tr>

@@ -100,7 +100,7 @@ function CookieIt() {
         </section>
 
         <section className={s.section}>
-          <h2 className={s.h2}>Cosa viene salvato, nel dettaglio</h2>
+          <h2 className={s.h2} id="tabella-cookie">Cosa viene salvato, nel dettaglio</h2>
           <p className={s.p}>
             Tecnicamente non sono nemmeno «cookie»: sono spazi di memoria del browser
             (<code className={s.code}>localStorage</code> e <code className={s.code}>IndexedDB</code>
@@ -108,7 +108,7 @@ function CookieIt() {
             però, sono le stesse, quindi te li elenchiamo comunque.
           </p>
 
-          <div className={s.tableWrap}>
+          <div className={s.tableWrap} role="region" aria-labelledby="tabella-cookie" tabIndex={0}>
             <table className={s.table}>
               <thead>
                 <tr>
@@ -291,7 +291,7 @@ function CookieEn() {
         </section>
 
         <section className={s.section}>
-          <h2 className={s.h2}>What is stored, in detail</h2>
+          <h2 className={s.h2} id="tabella-cookie">What is stored, in detail</h2>
           <p className={s.p}>
             Technically these are not even “cookies”: they are browser storage areas
             (<code className={s.code}>localStorage</code> and{' '}
@@ -299,7 +299,7 @@ function CookieEn() {
             with every request. The rules are the same, though, so we list them anyway.
           </p>
 
-          <div className={s.tableWrap}>
+          <div className={s.tableWrap} role="region" aria-labelledby="tabella-cookie" tabIndex={0}>
             <table className={s.table}>
               <thead>
                 <tr>

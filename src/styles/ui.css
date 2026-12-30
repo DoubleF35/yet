@@ -538,4 +538,7 @@ textarea.ui-input {
   --mappa-vuota: #2d2924;
   --mappa-abitata: #6d655b;
   --ink: #faf8f4;
+  --fumetto: var(--on-dark);
+  --fumetto-testo: var(--dark);
+  --fumetto-testo-2: var(--ink-2);
 }
